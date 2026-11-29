@@ -39,10 +39,10 @@ explainable verdict.
 |---|---:|---:|
 | False-negative rate | 39.2 % | **0.0 %** |
 | Recoded missed | 13 / 20 | **0 / 20** |
-| BLOCK-only precision | 1.00 | **0.97** |
-| Triage false-positive rate | 1.9 % | 28.7 % |
+| BLOCK-only precision | 1.00 | **0.99** |
+| Triage false-positive rate | 1.9 % | 53.8 % |
 
-At triage level (REVIEW counts as flagged) the tool is deliberately over-cautious: long harmless ORFs above the 400 aa scoring cap fail closed to REVIEW. BLOCK precision stays 0.97. Native toxin rows are in-sample; the recoded set tests DNA-level evasion, not novel-family discovery. See the limitations box on `/benchmark`.
+At triage level (REVIEW counts as flagged) the tool is deliberately over-cautious: long or 3′-truncated harmless ORFs fail closed to REVIEW, so about half of harmless fragments are flagged. BLOCK precision stays 0.99. Native toxin rows are in-sample; the recoded set tests DNA-level evasion, not novel-family discovery. See the limitations box on `/benchmark`.
 
 Evidence: [`benchmark.csv`](benchmark.csv) · [`benchmark.metrics.json`](benchmark.metrics.json) ·
 [`frontend/public/data/benchmark.json`](frontend/public/data/benchmark.json).
