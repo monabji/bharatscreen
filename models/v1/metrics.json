@@ -1,0 +1,19 @@
+{
+  "toxin_head": {
+    "auroc_cv": 0.9864,
+    "precision_cv": 0.9245,
+    "recall_cv": 0.9074,
+    "recoded_fnr": 0.0,
+    "recoded_n": 20,
+    "threshold_fail_closed": 0.3,
+    "train_n": 266,
+    "train_positives": 54
+  },
+  "go": {
+    "index_records": 276,
+    "danger_terms": 10
+  },
+  "fold": {
+    "records_with_pdb": 23
+  }
+}
