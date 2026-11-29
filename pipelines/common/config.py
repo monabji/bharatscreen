@@ -1,7 +1,7 @@
-"""Central limits and thresholds.
+"""Central limits, thresholds, enums and paths.
 
-Every number that affects a score or a rejection lives here so the report, the API, the
-benchmark and the safety note cannot drift apart.
+Single source of truth for the contracts frozen in ``ARCHITECTURE.md`` §5–§7. The API, pipeline,
+benchmark and frontend tests read these values; do not duplicate a limit anywhere else.
 """
 
 from __future__ import annotations
@@ -11,74 +11,123 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# ---------------------------------------------------------------------------
-# Input validation (PRD F1)
-# ---------------------------------------------------------------------------
-MAX_SEQ_NT = 10_000
-MAX_SEQUENCES = 20
-MAX_INPUT_BYTES = 256 * 1024
-MIN_INPUT_NT = 30
-MAX_HEADER_CHARS = 200
+PIPELINE_VERSION = os.environ.get("PIPELINE_VERSION", "1.0.0")
+DATASET_VERSION = os.environ.get("DATASET_VERSION", "v1")
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "v1")
+GIT_SHA = os.environ.get("GIT_SHA", "dev")
 
-# IUPAC nucleotide alphabet. Ambiguity codes are accepted (real orders contain them) and
-# counted, never silently rewritten into A/C/G/T.
+# ---------------------------------------------------------------------------
+# Input contract (ARCHITECTURE §6.1)
+# ---------------------------------------------------------------------------
+MAX_SEQ_NT = int(os.environ.get("MAX_SEQ_NT", "10000"))
+MAX_TOTAL_NT = int(os.environ.get("MAX_TOTAL_NT", "50000"))
+MAX_SEQUENCES = 20
+MAX_INPUT_BYTES = 200 * 1024
+MAX_HEADER_CHARS = 200
+MIN_INPUT_NT = 30
 IUPAC_DNA = frozenset("ACGTUNRYSWKMBDHV")
 
 # ---------------------------------------------------------------------------
-# ORF detection (PRD §5 step 2)
+# ORF + function contract (ARCHITECTURE §7.2, §7.4)
 # ---------------------------------------------------------------------------
 MIN_ORF_NT = 75
+MAX_ORFS = int(os.environ.get("MAX_ORFS", "20"))
+MAX_SCORED_AA = 400
 START_CODON = "ATG"
 STOP_CODONS = frozenset({"TAA", "TAG", "TGA"})
-MAX_ORFS_KEPT = 50
-MAX_PROTEIN_AA = 5_000
+MAX_PROTEIN_AA = 10_000
 
 # ---------------------------------------------------------------------------
-# Verdict thresholds (PRD §5 step 5) — single source of truth
+# Verdicts (ARCHITECTURE §7.5)
 # ---------------------------------------------------------------------------
 REVIEW_THRESHOLD = 0.30
 BLOCK_THRESHOLD = 0.70
+GO_DANGER_REVIEW = 0.50
+TOXIN_HIT_BLOCK_PCT = 95.0
+TOXIN_HIT_REVIEW_PCT = 70.0
+HOMOLOGY_RISK_BANDS = ((95.0, 1.0), (70.0, 0.7), (40.0, 0.4), (0.0, 0.0))
 
-# Homology component of the aggregate score. Deterministic piecewise map from % identity to a
-# risk contribution; >=95% identity to a toxin reference is an automatic BLOCK.
-HOMOLOGY_BANDS = (
-    (95.0, 1.00),
-    (70.0, 0.60),
-    (40.0, 0.20),
-    (0.0, 0.00),
+STATUSES = ("QUEUED", "RUNNING", "DONE", "FAILED")
+STAGES = ("QUEUED", "VALIDATING", "ORF", "SCREENING", "AGGREGATING", "REPORTING")
+VERDICTS = ("PASS", "REVIEW", "BLOCK")
+BRANCH_STATUSES = ("PENDING", "OK", "PARTIAL", "NO_ORF", "FAILED")
+REPORT_STATUSES = ("PENDING", "READY", "FAILED")
+STRUCTURE_MODES = ("nearest_fold", "no_confident_fold", "deferred")
+ERROR_CODES = (
+    "INVALID_FASTA",
+    "TOO_MANY_SEQUENCES",
+    "SEQUENCE_TOO_LONG",
+    "TOTAL_TOO_LONG",
+    "BODY_TOO_LARGE",
+    "DAILY_CAP_REACHED",
+    "RATE_LIMITED",
+    "JOB_NOT_FOUND",
+    "INVOKE_FAILED",
+    "STALE_TIMEOUT",
+    "INTERNAL",
 )
 
-# Structure is deferred above this length (PRD §5 step 4b).
+# ---------------------------------------------------------------------------
+# Job lifecycle (ARCHITECTURE §5.2, §6.2)
+# ---------------------------------------------------------------------------
+JOB_TTL_SECONDS = int(os.environ.get("JOB_TTL_SECONDS", str(30 * 24 * 3600)))
+IDEMPOTENCY_TTL_SECONDS = 600
+DAILY_COUNTER_TTL_SECONDS = 2 * 24 * 3600
+STALE_QUEUED_SECONDS = 60
+STALE_RUNNING_SECONDS = 360
+REPORT_URL_TTL_SECONDS = 900
+DAILY_JOB_CAP = int(os.environ.get("DAILY_JOB_CAP", "50"))
+RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "10"))
+
+# ---------------------------------------------------------------------------
+# Stage budgets (ARCHITECTURE §7.1)
+# ---------------------------------------------------------------------------
+ORF_BUDGET_SECONDS = 20
+HOMOLOGY_BUDGET_SECONDS = 60
+FUNCTION_BUDGET_SECONDS = 90
+AGGREGATE_BUDGET_SECONDS = 10
+REPORT_BUDGET_SECONDS = 30
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+ESM_MODEL = os.environ.get("BHARATSCREEN_ESM_MODEL", "facebook/esm2_t12_35M_UR50D")
+ESM_MAX_RESIDUES = 1024
+GO_K = 10
+GO_TOP_N = 5
+GO_MIN_SIMILARITY = 0.55
+FOLD_MIN_SIMILARITY = 0.95
 MAX_FOLD_AA = 150
 
 # ---------------------------------------------------------------------------
-# Runtime paths / env
-# ---------------------------------------------------------------------------
-DATASET_DIR = Path(os.environ.get("BHARATSCREEN_DATASET_DIR", ROOT / "datasets" / "v1"))
-MODEL_DIR = Path(os.environ.get("BHARATSCREEN_MODEL_DIR", ROOT / "models"))
-VAR_DIR = Path(os.environ.get("BHARATSCREEN_VAR_DIR", ROOT / "var"))
-
-JOBS_TABLE = os.environ.get("JOBS_TABLE", "")
-REPORTS_BUCKET = os.environ.get("REPORTS_BUCKET", "")
-UPLOADS_BUCKET = os.environ.get("UPLOADS_BUCKET", REPORTS_BUCKET)
-JOB_TTL_DAYS = int(os.environ.get("JOB_TTL_DAYS", "30"))
-REPORT_URL_TTL_SECONDS = 3600
-
-# ESM-2 checkpoint. 35M is the largest variant that fits a 1024 MB Lambda with headroom.
-ESM_MODEL = os.environ.get("BHARATSCREEN_ESM_MODEL", "facebook/esm2_t12_35M_UR50D")
-ESM_MAX_RESIDUES = int(os.environ.get("BHARATSCREEN_ESM_MAX_RESIDUES", "1024"))
-
-# Cosine kNN settings for GO transfer.
-GO_K = 10
-GO_TOP_N_PER_ASPECT = 5
-GO_MIN_SIMILARITY = 0.55
-
 # Homology baseline
+# ---------------------------------------------------------------------------
 KMER_K = 21
 HOMOLOGY_TOP_N = 3
 HOMOLOGY_MAX_CANDIDATES = 24
 HOMOLOGY_MAX_ALIGN_PAIRS = 6
+MMSEQS_BIN = os.environ.get("MMSEQS_BIN", str(ROOT / "tools" / "mmseqs" / "bin" / "mmseqs"))
 
-# API
-RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "10"))
-JOB_TIMEOUT_SECONDS = int(os.environ.get("JOB_TIMEOUT_SECONDS", "180"))
+# ---------------------------------------------------------------------------
+# Runtime paths / env (ARCHITECTURE §12.2)
+# ---------------------------------------------------------------------------
+DATASET_DIR = Path(os.environ.get("BHARATSCREEN_DATASET_DIR", ROOT / "datasets" / "v1"))
+MODEL_DIR = Path(os.environ.get("BHARATSCREEN_MODEL_DIR", ROOT / "models" / MODEL_VERSION))
+VAR_DIR = Path(os.environ.get("BHARATSCREEN_VAR_DIR", ROOT / "var"))
+
+JOBS_TABLE = os.environ.get("JOBS_TABLE", "")
+DATA_BUCKET = os.environ.get("DATA_BUCKET", "")
+PIPELINE_FUNCTION_NAME = os.environ.get("PIPELINE_FUNCTION_NAME", "")
+PUBLIC_API_BASE_URL = os.environ.get("PUBLIC_API_BASE_URL", "http://localhost:3001")
+SCREENING_ENABLED = os.environ.get("SCREENING_ENABLED", "true").lower() != "false"
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+LOCAL_MODE = not (JOBS_TABLE and DATA_BUCKET)
+
+# S3 key layout (ARCHITECTURE §6.3)
+KEY_UPLOAD = "uploads/{job_id}.fasta"
+KEY_ORF = "intermediate/{job_id}/orf.json"
+KEY_HOMOLOGY = "intermediate/{job_id}/homology.json"
+KEY_FUNCTION = "intermediate/{job_id}/function.json"
+KEY_RESULT = "results/{job_id}.json"
+KEY_REPORT = "reports/{job_id}.pdf"

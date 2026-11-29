@@ -17,23 +17,39 @@ from pipelines.common.config import (
     MAX_INPUT_BYTES,
     MAX_SEQ_NT,
     MAX_SEQUENCES,
+    MAX_TOTAL_NT,
     MIN_INPUT_NT,
 )
 
 _WHITESPACE = re.compile(r"\s+")
 _SAFE_HEADER = re.compile(r"[^\x20-\x7e]+")
 
+# Internal validation codes -> frozen API error codes (ARCHITECTURE §6.1).
+_API_CODES = {
+    "too_many_sequences": "TOO_MANY_SEQUENCES",
+    "too_long": "SEQUENCE_TOO_LONG",
+    "total_too_long": "TOTAL_TOO_LONG",
+    "too_large": "BODY_TOO_LARGE",
+}
+_HTTP_STATUS = {
+    "too_long": 413,
+    "total_too_long": 413,
+    "too_large": 413,
+}
+
 
 class FastaError(ValueError):
-    """A validation failure with a machine-readable code."""
+    """A validation failure with a stable internal code and a frozen API code."""
 
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code = code
         self.message = message
+        self.api_code = _API_CODES.get(code, "INVALID_FASTA")
+        self.http_status = _HTTP_STATUS.get(code, 400)
 
     def as_dict(self) -> dict[str, str]:
-        return {"error": self.code, "message": self.message}
+        return {"error": self.api_code, "message": self.message}
 
 
 @dataclass(frozen=True)
@@ -70,7 +86,13 @@ def _clean_header(header: str) -> tuple[str, str]:
     return rid, desc
 
 
-def parse_fasta(text: str, *, max_sequences: int = MAX_SEQUENCES) -> list[FastaRecord]:
+def parse_fasta(
+    text: str,
+    *,
+    max_sequences: int = MAX_SEQUENCES,
+    max_bytes: int | None = MAX_INPUT_BYTES,
+    max_total_nt: int | None = MAX_TOTAL_NT,
+) -> list[FastaRecord]:
     """Parse FASTA text into validated records.
 
     Accepts a full FASTA file or a bare nucleotide string (single record) because students
@@ -84,11 +106,12 @@ def parse_fasta(text: str, *, max_sequences: int = MAX_SEQUENCES) -> list[FastaR
     if not normalized.strip():
         raise FastaError("empty", "No sequence found. Paste a FASTA record starting with '>'.")
 
-    if len(normalized.encode("utf-8")) > MAX_INPUT_BYTES:
+    if max_bytes is not None and len(normalized.encode("utf-8")) > max_bytes:
         raise FastaError(
             "too_large",
-            f"Input exceeds {MAX_INPUT_BYTES // 1024} KB. Submit at most "
-            f"{max_sequences} sequences of {MAX_SEQ_NT:,} nt each.",
+            f"Input exceeds {max_bytes // 1024} KB. Submit at most "
+            f"{max_sequences} sequences of {MAX_SEQ_NT:,} nt each "
+            f"({max_total_nt:,} nt total).",
         )
 
     lines = normalized.split("\n")
@@ -141,6 +164,12 @@ def parse_fasta(text: str, *, max_sequences: int = MAX_SEQUENCES) -> list[FastaR
         raise FastaError(
             "too_many_sequences",
             f"Found {len(records)} sequences; the limit is {max_sequences} per submission.",
+        )
+    total = sum(r.length for r in records)
+    if max_total_nt is not None and total > max_total_nt:
+        raise FastaError(
+            "total_too_long",
+            f"Submission is {total:,} nt in total; the limit is {max_total_nt:,} nt.",
         )
     return records
 
