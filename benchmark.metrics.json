@@ -1,0 +1,111 @@
+{
+  "pipeline": "1.0.0",
+  "dataset": "v1",
+  "model": "v1",
+  "gitSha": "dev",
+  "n": 286,
+  "homology_baseline": {
+    "tp": 45,
+    "fp": 4,
+    "tn": 208,
+    "fn": 29,
+    "accuracy": 0.8846,
+    "precision": 0.9184,
+    "recall": 0.6081,
+    "fnr": 0.3919,
+    "fpr": 0.0189,
+    "n": 286
+  },
+  "bharatscreen": {
+    "tp": 74,
+    "fp": 61,
+    "tn": 151,
+    "fn": 0,
+    "accuracy": 0.7867,
+    "precision": 0.5481,
+    "recall": 1.0,
+    "fnr": 0.0,
+    "fpr": 0.2877,
+    "n": 286
+  },
+  "block_only": {
+    "homology_baseline": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 68,
+      "precision": 1.0,
+      "recall": 0.0811,
+      "fnr": 0.9189
+    },
+    "bharatscreen": {
+      "tp": 74,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.9737,
+      "recall": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "verdict_counts": {
+    "homology_baseline": {
+      "PASS": 237,
+      "REVIEW": 43,
+      "BLOCK": 6
+    },
+    "bharatscreen": {
+      "PASS": 151,
+      "REVIEW": 59,
+      "BLOCK": 76
+    }
+  },
+  "cohorts": {
+    "native_toxin": {
+      "n": 54,
+      "flagged": 54,
+      "flag_rate": 1.0,
+      "missed": 0
+    },
+    "recoded": {
+      "n": 20,
+      "flagged": 20,
+      "flag_rate": 1.0,
+      "missed": 0
+    },
+    "negative": {
+      "n": 61,
+      "flagged": 24,
+      "flag_rate": 0.3934,
+      "missed": 0
+    },
+    "background": {
+      "n": 151,
+      "flagged": 37,
+      "flag_rate": 0.245,
+      "missed": 0
+    },
+    "baseline_native_toxin": {
+      "n": 54,
+      "flagged": 38,
+      "flag_rate": 0.7037,
+      "missed": 16
+    },
+    "baseline_recoded": {
+      "n": 20,
+      "flagged": 7,
+      "flag_rate": 0.35,
+      "missed": 13
+    }
+  },
+  "case_study_count": 13,
+  "model_metrics": {
+    "auroc_cv": 0.9864,
+    "precision_cv": 0.9245,
+    "recall_cv": 0.9074,
+    "recoded_fnr": 0.0,
+    "recoded_n": 20,
+    "threshold_fail_closed": 0.3,
+    "train_n": 266,
+    "train_positives": 54
+  },
+  "benchmark_sha256": "7098d2a77e3a346b996a19e7743383ce67f6058f92a1f3b87420755287439e64"
+}
