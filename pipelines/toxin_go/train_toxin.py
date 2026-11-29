@@ -263,7 +263,10 @@ def main() -> int:
             "sha256": _sha256(MODEL_DIR / "esm2_onnx" / "model_int8.onnx"),
         },
     }
-    (MODEL_DIR / "model_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    payload = json.dumps(manifest, indent=2) + "\n"
+    (MODEL_DIR / "model_manifest.json").write_text(payload)
+    # Frozen S3/health contract name (ARCHITECTURE §6.3).
+    (MODEL_DIR / "manifest.json").write_text(payload)
     print(f"Artifacts written to {MODEL_DIR}")
     print(json.dumps(metrics, indent=2))
     return 0

@@ -8,7 +8,7 @@ fail=0
 
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 
-check "models: manifest" "test -f '$ROOT/models/v1/model_manifest.json'"
+check "models: manifest" "test -f '$ROOT/models/v1/manifest.json'"
 check "models: onnx int8" "test -f '$ROOT/models/v1/esm2_onnx/model_int8.onnx'"
 check "models: toxin head" "test -f '$ROOT/models/v1/toxin_head.npz'"
 check "models: go index" "test -f '$ROOT/models/v1/go_index.npz'"

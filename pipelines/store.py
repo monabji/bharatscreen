@@ -508,7 +508,7 @@ class DynamoStore:
             checks["dynamodb"] = "fail"
         try:
             self.s3.head_object(
-                Bucket=self.bucket, Key=f"models/{MODEL_VERSION}/model_manifest.json"
+                Bucket=self.bucket, Key=f"models/{MODEL_VERSION}/manifest.json"
             )
         except Exception:
             checks["s3"] = "fail"
