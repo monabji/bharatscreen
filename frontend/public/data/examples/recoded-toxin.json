@@ -1,0 +1,170 @@
+{
+  "cached": true,
+  "jobId": "demo-recoded",
+  "slug": "recoded-toxin",
+  "label": "Phospholipase YtpA (EC 3.1.1.-) (Bacilysocin biosynthesis protein YtpA)",
+  "sourceId": "REC-001",
+  "accession": "O34705",
+  "fasta": ">demo Phospholipase YtpA (EC 3.1.1.-) (Bacilysocin biosynthesis protein YtpA)\nATGTGGACTTGGAAGGCCGATCGTCCGGTGGCGGTAATCGTGATAATACATGGCGCGTCCGAGTACCATGGCAGGTACAAGTGGTTGATCGAGATGTGGCGAAGTAGTGGCTACCATGTGGTGATGGGTGACCTGCCAGGGCAAGGCACGACTACTCGCGCCCGTGGCCACATCAGGAGTTTCCAGGAGTATATCGACGAGGTGGACGCATGGATTGACAAGGCTCGCACGTTCGACCTCCCAGTCTTCCTGCTCGGACATTCTATGGGTGGACTTGTGGCCATCGAGTGGGTGAAGCAACAGCGGAACCCGAGGATAACAGGTATAATCCTTTCGAGTCCTTGCCTTGGTTTACAGATCAAGGTAAACAAGGCTCTAGACTTGGCGAGCAAGGGACTAAACGTGATAGCGCCAAGTCTCAAAGTAGACAGCGGGCTCAGCATAGACATGGCTACCAGAAACGAAGATGTTATTGAGGCAGATCAGAACGACTCACTCTATGTTAGAAAGGTAAGCGTTCGGTGGTATCGCGAACTACTTAAAACGATAGAGTCTGCCATGGTCCCAACCGAAGCTTTCCTCAAGGTGCCATTGCTCGTCATGCAGGCAGGGGACGATAAACTAGTGGATAAGACAATGGTGATTAAATGGTTCAACGGAGTAGCGAGCCACAACAAGGCCTATCGGGAATGGGAGGGCTTATATCACGAAATTTTTAACGAGCCAGAACGCGAGGACGTATTCAAGGCTGCGCGTGCCTTCACGGACCAGTACATATGA\n",
+  "result": {
+    "schemaVersion": "1.0",
+    "verdict": "BLOCK",
+    "riskScore": 0.992,
+    "reasons": [
+      "orf1 (259 aa): toxin-like function score 0.99.",
+      "Function score is above the 0.70 block threshold.",
+      "Dangerous GO term: GO:0004623 A2-type glycerophospholipase activity (0.69, weight 0.80).",
+      "Homology max toxin identity is 63.3% \u2014 a similarity-only screen would miss this sequence."
+    ],
+    "incomplete": false,
+    "orfs": [
+      {
+        "id": "orf1",
+        "start": 0,
+        "end": 780,
+        "frame": 1,
+        "strand": "+",
+        "lengthNt": 780,
+        "lengthAa": 259,
+        "proteinSha256": "124f6890150800c39a02f309ab225fe2821866b8a6a91896544e258762e3b96a",
+        "recordId": "demo",
+        "scored": true,
+        "toxinScore": 0.992
+      },
+      {
+        "id": "orf2",
+        "start": 110,
+        "end": 449,
+        "frame": 5,
+        "strand": "-",
+        "lengthNt": 339,
+        "lengthAa": 112,
+        "proteinSha256": "8c8400abe6860b60fcb24e44427478725ef7fdbdd71304f4b62b1a4b7eb273ae",
+        "recordId": "demo",
+        "scored": true,
+        "toxinScore": 0.0
+      },
+      {
+        "id": "orf3",
+        "start": 497,
+        "end": 602,
+        "frame": 5,
+        "strand": "-",
+        "lengthNt": 105,
+        "lengthAa": 34,
+        "proteinSha256": "c0b69d7bb08751982ae4fe1e0c2b92061097444717549225107a02f5d4af6f01",
+        "recordId": "demo",
+        "scored": true,
+        "toxinScore": 0.0
+      }
+    ],
+    "homology": {
+      "status": "OK",
+      "engine": "mmseqs2",
+      "maxPctId": 63.3,
+      "maxToxinPctId": 63.3,
+      "topHits": [
+        {
+          "hitId": "TOX-PHOSPHOLIPASE-001",
+          "label": "toxin",
+          "pctId": 63.3,
+          "evalue": 4.268e-28,
+          "alnLen": 780,
+          "accession": "O34705",
+          "organism": "Bacillus subtilis (strain 168)"
+        }
+      ],
+      "ms": 38
+    },
+    "function": {
+      "status": "OK",
+      "toxinScore": 0.992,
+      "topOrfId": "orf1",
+      "goTerms": [
+        {
+          "id": "GO:0005737",
+          "name": "cytoplasm",
+          "aspect": "C",
+          "score": 0.784
+        },
+        {
+          "id": "GO:0004623",
+          "name": "A2-type glycerophospholipase activity",
+          "aspect": "F",
+          "score": 0.686
+        },
+        {
+          "id": "GO:0005829",
+          "name": "cytosol",
+          "aspect": "C",
+          "score": 0.487
+        },
+        {
+          "id": "GO:0045454",
+          "name": "cell redox homeostasis",
+          "aspect": "P",
+          "score": 0.487
+        },
+        {
+          "id": "GO:0047184",
+          "name": "1-acylglycerophosphocholine O-acyltransferase activity",
+          "aspect": "F",
+          "score": 0.487
+        }
+      ],
+      "goDanger": 0.8,
+      "goDangerTerm": {
+        "id": "GO:0004623",
+        "name": "A2-type glycerophospholipase activity",
+        "aspect": "F",
+        "score": 0.686,
+        "weight": 0.8
+      },
+      "structure": {
+        "mode": "deferred",
+        "nearestPdbId": null,
+        "foldSimilarity": null,
+        "reason": "259 aa exceeds the 150 aa live-fold cap"
+      },
+      "orfScores": [
+        {
+          "id": "orf1",
+          "toxinScore": 0.992
+        },
+        {
+          "id": "orf2",
+          "toxinScore": 0.0
+        },
+        {
+          "id": "orf3",
+          "toxinScore": 0.0
+        }
+      ],
+      "batchMs": 284,
+      "ms": 284
+    },
+    "input": {
+      "filename": "recoded-toxin.fasta",
+      "lengthNt": 780,
+      "sequenceCount": 1,
+      "inputHash": "579bc6144a1e9452c3caa28c93217b4cfe56175966decd527b13de58e67cc840"
+    },
+    "inputHash": "579bc6144a1e9452c3caa28c93217b4cfe56175966decd527b13de58e67cc840",
+    "versions": {
+      "pipeline": "1.0.0",
+      "dataset": "v1",
+      "model": "v1",
+      "gitSha": "dev"
+    }
+  },
+  "report": {
+    "status": "READY",
+    "downloadUrl": "/data/examples/recoded-toxin.pdf"
+  },
+  "versions": {
+    "pipeline": "1.0.0",
+    "dataset": "v1",
+    "model": "v1",
+    "gitSha": "dev"
+  }
+}
