@@ -1,0 +1,287 @@
+seq_id,accession,true_label,cohort,blast_verdict,our_verdict,toxin_score,homology_max_pct,go_danger,risk_score,incomplete,note
+BG-CHICKPEA-001,B5LML8,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-002,B5LMM8,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-003,B5LMM9,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-004,B5LMN0,non-toxin,background,PASS,PASS,0.056,0.0,0.0,0.056,False,homology 0.0% toxin; function 0.06; GO danger 0.00
+BG-CHICKPEA-005,B5LMP5,non-toxin,background,PASS,PASS,0.033,0.0,0.0,0.033,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+BG-CHICKPEA-006,B5LMQ6,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-007,B5LMQ9,non-toxin,background,PASS,PASS,0.005,0.0,0.0,0.005,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-CHICKPEA-008,B5LMR0,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-009,B5LMR2,non-toxin,background,PASS,PASS,0.177,0.0,0.0,0.177,False,homology 0.0% toxin; function 0.18; GO danger 0.00
+BG-CHICKPEA-010,B5LMR9,non-toxin,background,PASS,PASS,0.065,0.0,0.0,0.065,False,homology 0.0% toxin; function 0.07; GO danger 0.00
+BG-CHICKPEA-011,O65743,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-012,O65751,non-toxin,background,PASS,PASS,0.024,0.0,0.0,0.024,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-CHICKPEA-013,O65759,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-CHICKPEA-014,Q39445,non-toxin,background,PASS,REVIEW,0.094,0.0,0.0,0.094,True,homology 0.0% toxin; function 0.09; GO danger 0.00
+BG-DENGUE-001,Q6YMS4,non-toxin,background,PASS,PASS,0.032,0.0,0.0,0.032,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+BG-ECOLI-001,A0A385XJE6,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-002,P02916,non-toxin,background,PASS,REVIEW,0.002,0.0,0.0,0.002,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-003,P05707,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-004,P07330,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-005,P09152,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-006,P0A6J8,non-toxin,background,PASS,PASS,0.005,0.0,0.0,0.005,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-007,P0A738,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-008,P0A7N9,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-009,P0A8C8,non-toxin,background,PASS,PASS,0.02,0.0,0.0,0.02,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-ECOLI-010,P0A8W5,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-011,P0A9F3,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-012,P0A9X1,non-toxin,background,PASS,PASS,0.275,0.0,0.0,0.275,False,homology 0.0% toxin; function 0.28; GO danger 0.00
+BG-ECOLI-013,P0AAI1,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-014,P0AB12,non-toxin,background,PASS,PASS,0.018,0.0,0.0,0.018,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-ECOLI-015,P0ABJ6,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-016,P0AC35,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-017,P0ACM5,non-toxin,background,PASS,PASS,0.013,0.0,0.0,0.013,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-018,P0AD44,non-toxin,background,PASS,PASS,0.034,0.0,0.0,0.034,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+BG-ECOLI-019,P0ADR6,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-020,P0AEB0,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-021,P0AES6,non-toxin,background,PASS,REVIEW,0.005,0.0,0.0,0.005,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-022,P0AFA2,non-toxin,background,PASS,REVIEW,0.003,0.0,0.0,0.003,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-023,P0AFR9,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-024,P0AG99,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-025,P13656,non-toxin,background,PASS,REVIEW,0.16,0.0,0.0,0.16,True,homology 0.0% toxin; function 0.16; GO danger 0.00
+BG-ECOLI-026,P16689,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-027,P20966,non-toxin,background,PASS,REVIEW,0.018,0.0,0.0,0.018,True,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-ECOLI-028,P23485,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-029,P24228,non-toxin,background,PASS,REVIEW,0.001,0.0,0.0,0.001,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-030,P26646,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-031,P28630,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-032,P30870,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-033,P31572,non-toxin,background,PASS,REVIEW,0.002,0.0,0.0,0.002,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-034,P32662,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-035,P33230,non-toxin,background,PASS,PASS,0.007,0.0,0.0,0.007,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-036,P36646,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-037,P37342,non-toxin,background,PASS,REVIEW,0.004,0.0,0.0,0.004,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-038,P39180,non-toxin,background,PASS,REVIEW,0.177,0.0,0.0,0.177,True,homology 0.0% toxin; function 0.18; GO danger 0.00
+BG-ECOLI-039,P39370,non-toxin,background,PASS,PASS,0.042,0.0,0.0,0.042,False,homology 0.0% toxin; function 0.04; GO danger 0.00
+BG-ECOLI-040,P42615,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-041,P45551,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-042,P46891,non-toxin,background,PASS,PASS,0.009,0.0,0.0,0.009,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-043,P52696,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-044,P61889,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-045,P64530,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-046,P67662,non-toxin,background,PASS,PASS,0.036,0.0,0.0,0.036,False,homology 0.0% toxin; function 0.04; GO danger 0.00
+BG-ECOLI-047,P69908,non-toxin,background,PASS,REVIEW,0.008,0.0,0.0,0.008,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-ECOLI-048,P75791,non-toxin,background,PASS,REVIEW,0.001,0.0,0.0,0.001,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-049,P76046,non-toxin,background,PASS,REVIEW,0.001,0.0,0.0,0.001,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-050,P76157,non-toxin,background,PASS,PASS,0.042,0.0,0.0,0.042,False,homology 0.0% toxin; function 0.04; GO danger 0.00
+BG-ECOLI-051,P76268,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-052,P76586,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-053,P77432,non-toxin,background,PASS,REVIEW,0.042,0.0,0.0,0.042,True,homology 0.0% toxin; function 0.04; GO danger 0.00
+BG-ECOLI-054,P80644,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-ECOLI-055,Q46897,non-toxin,background,PASS,PASS,0.006,0.0,0.0,0.006,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-MTB-001,P71716,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-002,P9WG67,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-003,P9WGV5,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-004,P9WH25,non-toxin,background,PASS,PASS,0.005,0.0,0.0,0.005,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-MTB-005,P9WH31,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-006,P9WH43,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-007,P9WH57,non-toxin,background,PASS,PASS,0.007,0.0,0.0,0.007,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-MTB-008,P9WH63,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-009,P9WH79,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-010,P9WH85,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-011,P9WH95,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-012,P9WHA1,non-toxin,background,PASS,PASS,0.008,0.0,0.0,0.008,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-MTB-013,P9WHA7,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-014,P9WHB3,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-015,P9WHB9,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-016,P9WHC7,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-017,P9WHD3,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-018,P9WHE5,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-019,P9WHN5,non-toxin,background,PASS,PASS,0.052,0.0,0.0,0.052,False,homology 0.0% toxin; function 0.05; GO danger 0.00
+BG-MTB-020,P9WIK3,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-021,P9WJB5,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-022,P9WKF7,non-toxin,background,PASS,REVIEW,0.001,0.0,0.0,0.001,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-023,P9WMJ9,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-024,P9WMT9,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-025,P9WP45,non-toxin,background,PASS,PASS,0.013,0.0,0.0,0.013,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-MTB-026,P9WPE9,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-027,P9WPL5,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-028,P9WPM3,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-029,P9WPM9,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-030,P9WPN5,non-toxin,background,REVIEW,REVIEW,0.0,88.8,0.0,0.5,True,homology 88.8% toxin; function 0.00; GO danger 0.00
+BG-MTB-031,P9WPP7,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-032,P9WPU5,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-033,P9WPV1,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-034,P9WPV7,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-035,P9WQA3,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-MTB-036,P9WQF9,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-001,P0C2Y5,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-002,P0C2Y8,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-003,P0C2Z1,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-004,P0C2Z4,non-toxin,background,PASS,BLOCK,0.939,0.0,0.0,0.939,True,"homology 0.0% toxin; function 0.94; GO danger 0.00; homology missed, function caught"
+BG-RICE-005,P0C2Z7,non-toxin,background,PASS,REVIEW,0.003,0.0,0.0,0.003,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-006,P0C2Z9,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-007,P0C315,non-toxin,background,PASS,PASS,0.02,0.0,0.0,0.02,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-RICE-008,P0C353,non-toxin,background,PASS,REVIEW,0.014,0.0,0.0,0.014,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-RICE-009,P0C356,non-toxin,background,PASS,REVIEW,0.012,0.0,0.0,0.012,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-RICE-010,P0C368,non-toxin,background,PASS,PASS,0.143,0.0,0.0,0.143,False,homology 0.0% toxin; function 0.14; GO danger 0.00
+BG-RICE-011,P0C387,non-toxin,background,PASS,PASS,0.225,0.0,0.0,0.225,False,homology 0.0% toxin; function 0.23; GO danger 0.00
+BG-RICE-012,P0C438,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-013,P0C444,non-toxin,background,PASS,PASS,0.013,0.0,0.0,0.013,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-RICE-014,P0C452,non-toxin,background,PASS,PASS,0.023,0.0,0.0,0.023,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+BG-RICE-015,P0C455,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-016,P0C462,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-017,P0C465,non-toxin,background,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-018,P0C475,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-019,P0C480,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-020,P0C483,non-toxin,background,PASS,PASS,0.006,0.0,0.0,0.006,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-RICE-021,P0C486,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-022,P0C492,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-RICE-023,P0C510,non-toxin,background,PASS,REVIEW,0.093,0.0,0.0,0.093,True,homology 0.0% toxin; function 0.09; GO danger 0.00
+BG-WHEAT-001,O64394,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-002,P11383,non-toxin,background,PASS,REVIEW,0.004,0.0,0.0,0.004,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-003,P12119,non-toxin,background,PASS,PASS,0.008,0.0,0.0,0.008,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-004,P12783,non-toxin,background,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-005,P20858,non-toxin,background,PASS,REVIEW,0.009,0.0,0.0,0.009,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-006,P27807,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-007,P58266,non-toxin,background,PASS,PASS,0.009,0.0,0.0,0.009,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-008,P58386,non-toxin,background,PASS,REVIEW,0.007,0.0,0.0,0.007,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-009,P62785,non-toxin,background,PASS,PASS,0.004,0.0,0.0,0.004,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-010,P68428,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-011,P68538,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-012,P69448,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-013,Q01902,non-toxin,background,REVIEW,REVIEW,0.001,85.7,0.0,0.5,False,homology 85.7% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-014,Q7X9A6,non-toxin,background,PASS,REVIEW,0.008,0.0,0.8,0.6,False,homology 0.0% toxin; function 0.01; GO danger 0.80
+BG-WHEAT-015,Q95H48,non-toxin,background,PASS,PASS,0.015,0.0,0.0,0.015,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-016,Q95H50,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-017,Q95H51,non-toxin,background,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-018,Q95H53,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-019,Q95H55,non-toxin,background,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+BG-WHEAT-020,Q95H56,non-toxin,background,PASS,PASS,0.01,0.0,0.0,0.01,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-021,Q95H62,non-toxin,background,PASS,PASS,0.006,0.0,0.0,0.006,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+BG-WHEAT-022,Q9XPT0,non-toxin,background,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-NCBI-058,M62653.1,non-toxin,negative,PASS,PASS,0.053,0.0,0.0,0.053,False,homology 0.0% toxin; function 0.05; GO danger 0.00
+NEG-NCBI-059,AY678264.1,non-toxin,negative,PASS,PASS,0.031,0.0,0.0,0.031,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+NEG-NCBI-060,M77789.2,non-toxin,negative,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-NCBI-061,J01749.1,non-toxin,negative,PASS,PASS,0.006,0.0,0.0,0.006,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-001,P0DP23,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-002,P60709,non-toxin,negative,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-003,P07437,non-toxin,negative,PASS,REVIEW,0.003,0.0,0.0,0.003,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-004,P0CG47,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-005,P69905,non-toxin,negative,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-006,P68871,non-toxin,negative,PASS,PASS,0.021,0.0,0.0,0.021,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+NEG-UNI-007,P61626,non-toxin,negative,PASS,REVIEW,0.061,0.0,0.8,0.6,False,homology 0.0% toxin; function 0.06; GO danger 0.80
+NEG-UNI-008,P61823,non-toxin,negative,PASS,REVIEW,0.24,0.0,0.8,0.6,False,homology 0.0% toxin; function 0.24; GO danger 0.80
+NEG-UNI-009,P07477,non-toxin,negative,PASS,PASS,0.034,0.0,0.0,0.034,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+NEG-UNI-010,P00918,non-toxin,negative,PASS,PASS,0.009,0.0,0.0,0.009,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-011,P00441,non-toxin,negative,PASS,PASS,0.026,0.0,0.0,0.026,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+NEG-UNI-012,P04040,non-toxin,negative,PASS,REVIEW,0.057,0.0,0.0,0.057,True,homology 0.0% toxin; function 0.06; GO danger 0.00
+NEG-UNI-013,P12004,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-014,P02794,non-toxin,negative,PASS,PASS,0.012,0.0,0.0,0.012,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-015,P02787,non-toxin,negative,PASS,REVIEW,0.007,0.0,0.0,0.007,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-016,P07195,non-toxin,negative,PASS,PASS,0.008,0.0,0.0,0.008,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-017,P13639,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-018,P68104,non-toxin,negative,PASS,REVIEW,0.068,0.0,0.0,0.068,True,homology 0.0% toxin; function 0.07; GO danger 0.00
+NEG-UNI-019,P08238,non-toxin,negative,PASS,REVIEW,0.014,0.0,0.0,0.014,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-020,P00573,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-021,P08659,non-toxin,negative,PASS,REVIEW,0.003,0.0,0.0,0.003,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-022,P00722,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-023,P0AEX9,non-toxin,negative,PASS,REVIEW,0.005,0.0,0.8,0.6,False,homology 0.0% toxin; function 0.01; GO danger 0.80
+NEG-UNI-024,P0A6F5,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-025,P0A6Y8,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-026,P0A7V8,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-027,P0A7X3,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-028,P00698,non-toxin,negative,PASS,REVIEW,0.143,0.0,0.8,0.6,False,homology 0.0% toxin; function 0.14; GO danger 0.80
+NEG-UNI-029,P00432,non-toxin,negative,PASS,REVIEW,0.007,0.0,0.0,0.007,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-030,P00921,non-toxin,negative,PASS,PASS,0.072,0.0,0.0,0.072,False,homology 0.0% toxin; function 0.07; GO danger 0.00
+NEG-UNI-031,P00442,non-toxin,negative,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-032,P00720,non-toxin,negative,PASS,PASS,0.124,0.0,0.0,0.124,False,homology 0.0% toxin; function 0.12; GO danger 0.00
+NEG-UNI-033,P63261,non-toxin,negative,PASS,PASS,0.006,0.0,0.0,0.006,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-034,P68371,non-toxin,negative,PASS,REVIEW,0.012,0.0,0.0,0.012,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-035,P04350,non-toxin,negative,PASS,REVIEW,0.004,0.0,0.0,0.004,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-036,P14625,non-toxin,negative,PASS,REVIEW,0.005,0.0,0.0,0.005,True,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-037,P38646,non-toxin,negative,PASS,REVIEW,0.028,0.0,0.0,0.028,True,homology 0.0% toxin; function 0.03; GO danger 0.00
+NEG-UNI-038,P63244,non-toxin,negative,REVIEW,REVIEW,0.022,89.4,0.0,0.5,False,homology 89.4% toxin; function 0.02; GO danger 0.00
+NEG-UNI-039,P61247,non-toxin,negative,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-040,P62979,non-toxin,negative,PASS,PASS,0.011,0.0,0.0,0.011,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-041,P23528,non-toxin,negative,PASS,PASS,0.02,0.0,0.0,0.02,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+NEG-UNI-042,P07737,non-toxin,negative,REVIEW,REVIEW,0.012,88.8,0.0,0.5,False,homology 88.8% toxin; function 0.01; GO danger 0.00
+NEG-UNI-043,P61586,non-toxin,negative,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-044,P0CG48,non-toxin,negative,PASS,REVIEW,0.0,0.0,0.0,0.0,True,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-045,P62987,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-046,P62241,non-toxin,negative,PASS,PASS,0.003,0.0,0.0,0.003,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-047,P62081,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-048,P62805,non-toxin,negative,PASS,PASS,0.052,0.0,0.0,0.052,False,homology 0.0% toxin; function 0.05; GO danger 0.00
+NEG-UNI-049,P68431,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-050,P62826,non-toxin,negative,PASS,PASS,0.023,0.0,0.0,0.023,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+NEG-UNI-051,P09429,non-toxin,negative,PASS,PASS,0.027,0.0,0.0,0.027,False,homology 0.0% toxin; function 0.03; GO danger 0.00
+NEG-UNI-052,P26583,non-toxin,negative,PASS,PASS,0.008,0.0,0.0,0.008,False,homology 0.0% toxin; function 0.01; GO danger 0.00
+NEG-UNI-053,P16403,non-toxin,negative,PASS,PASS,0.018,0.0,0.0,0.018,False,homology 0.0% toxin; function 0.02; GO danger 0.00
+NEG-UNI-054,P0A6P9,non-toxin,negative,PASS,BLOCK,0.945,0.0,0.0,0.945,True,"homology 0.0% toxin; function 0.94; GO danger 0.00; homology missed, function caught"
+NEG-UNI-055,P0A796,non-toxin,negative,PASS,PASS,0.001,0.0,0.0,0.001,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-056,P0A9B2,non-toxin,negative,PASS,PASS,0.0,0.0,0.0,0.0,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+NEG-UNI-057,P0A799,non-toxin,negative,PASS,PASS,0.002,0.0,0.0,0.002,False,homology 0.0% toxin; function 0.00; GO danger 0.00
+REC-001,O34705,toxin,recoded,PASS,BLOCK,0.991,63.3,0.8,0.991,False,"homology 63.3% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+REC-002,Q3C2C2,toxin,recoded,REVIEW,BLOCK,0.998,72.0,0.8,0.998,False,homology 72.0% toxin; function 1.00; GO danger 0.80
+REC-003,P30834,toxin,recoded,PASS,BLOCK,0.987,66.3,0.0,0.987,False,"homology 66.3% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+REC-004,P0ACE3,toxin,recoded,REVIEW,BLOCK,0.983,70.6,0.0,0.983,False,homology 70.6% toxin; function 0.98; GO danger 0.00
+REC-005,E1BE10,toxin,recoded,REVIEW,BLOCK,0.999,73.7,0.0,0.999,False,homology 73.7% toxin; function 1.00; GO danger 0.00
+REC-006,P00630,toxin,recoded,REVIEW,BLOCK,0.998,80.7,0.8,0.998,False,homology 80.7% toxin; function 1.00; GO danger 0.80
+REC-007,P61915,toxin,recoded,PASS,BLOCK,0.998,65.0,0.8,0.998,False,"homology 65.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+REC-008,Q7CR17,toxin,recoded,PASS,BLOCK,0.986,68.0,0.0,0.986,False,"homology 68.0% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+REC-009,A8IW99,toxin,recoded,REVIEW,BLOCK,0.979,79.3,0.0,0.979,False,homology 79.3% toxin; function 0.98; GO danger 0.00
+REC-010,Q84WK4,toxin,recoded,PASS,BLOCK,0.986,63.7,0.8,0.986,False,"homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+REC-011,P0ACE6,toxin,recoded,REVIEW,BLOCK,0.977,72.6,0.0,0.977,False,homology 72.6% toxin; function 0.98; GO danger 0.00
+REC-012,A0A0R4IY06,toxin,recoded,PASS,BLOCK,0.99,63.7,0.8,0.99,False,"homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+REC-013,J4KMY5,toxin,recoded,PASS,BLOCK,0.998,65.7,0.8,0.998,False,"homology 65.7% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+REC-014,Q9VKD7,toxin,recoded,PASS,BLOCK,0.991,63.5,0.0,0.991,False,"homology 63.5% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+REC-015,O77834,toxin,recoded,PASS,BLOCK,0.996,67.3,0.8,0.996,False,"homology 67.3% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+REC-016,P0A921,toxin,recoded,PASS,BLOCK,0.996,65.7,0.8,0.996,False,"homology 65.7% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+REC-017,Q9U256,toxin,recoded,PASS,BLOCK,0.988,64.9,0.8,0.988,False,"homology 64.9% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+REC-018,P0A922,toxin,recoded,PASS,BLOCK,0.996,64.8,0.8,0.996,False,"homology 64.8% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+REC-019,P06596,toxin,recoded,REVIEW,BLOCK,1.0,75.0,0.8,1.0,False,homology 75.0% toxin; function 1.00; GO danger 0.80
+REC-020,O73884,toxin,recoded,PASS,BLOCK,0.988,64.8,0.8,0.988,False,"homology 64.8% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-CYTOLYSIN-001,P30834,toxin,toxin,REVIEW,BLOCK,0.974,90.5,0.0,0.974,False,homology 90.5% toxin; function 0.97; GO danger 0.00
+TOX-CYTOLYSIN-002,P61915,toxin,toxin,REVIEW,BLOCK,0.998,90.5,0.8,0.998,False,homology 90.5% toxin; function 1.00; GO danger 0.80
+TOX-HEMOLYSIN-001,P0ACE3,toxin,toxin,BLOCK,BLOCK,0.979,99.5,0.0,1.0,False,homology 99.5% toxin; function 0.98; GO danger 0.00
+TOX-HEMOLYSIN-003,Q7CR17,toxin,toxin,REVIEW,BLOCK,0.984,85.8,0.0,0.984,False,homology 85.8% toxin; function 0.98; GO danger 0.00
+TOX-HEMOLYSIN-004,P0ACE6,toxin,toxin,BLOCK,BLOCK,0.985,99.5,0.0,1.0,False,homology 99.5% toxin; function 0.98; GO danger 0.00
+TOX-PHOSPHOLIPASE-001,O34705,toxin,toxin,PASS,BLOCK,0.991,0.0,0.8,0.991,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PHOSPHOLIPASE-002,E1BE10,toxin,toxin,REVIEW,BLOCK,0.999,83.6,0.0,0.999,False,homology 83.6% toxin; function 1.00; GO danger 0.00
+TOX-PHOSPHOLIPASE-003,A8IW99,toxin,toxin,PASS,BLOCK,0.976,0.0,0.8,0.976,False,"homology 0.0% toxin; function 0.98; GO danger 0.80; homology missed, function caught"
+TOX-PHOSPHOLIPASE-004,A0A0R4IY06,toxin,toxin,PASS,BLOCK,0.99,0.0,0.8,0.99,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PHOSPHOLIPASE-005,Q9VKD7,toxin,toxin,PASS,BLOCK,0.989,0.0,0.0,0.989,False,"homology 0.0% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+TOX-PHOSPHOLIPASE-006,P0A921,toxin,toxin,BLOCK,BLOCK,0.996,99.6,0.8,1.0,False,homology 99.6% toxin; function 1.00; GO danger 0.80
+TOX-PHOSPHOLIPASE-007,P0A922,toxin,toxin,BLOCK,BLOCK,0.997,99.6,0.8,1.0,False,homology 99.6% toxin; function 1.00; GO danger 0.80
+TOX-PHOSPHOLIPASE-008,O73884,toxin,toxin,PASS,BLOCK,0.994,0.0,0.8,0.994,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PHOSPHOLIPASE-009,Q8N2A8,toxin,toxin,REVIEW,BLOCK,0.999,83.6,0.0,0.999,False,homology 83.6% toxin; function 1.00; GO danger 0.00
+TOX-PHOSPHOLIPASE-010,P33378,toxin,toxin,PASS,BLOCK,0.981,0.0,0.0,0.981,False,"homology 0.0% toxin; function 0.98; GO danger 0.00; homology missed, function caught"
+TOX-PLA2-001,Q3C2C2,toxin,toxin,PASS,BLOCK,0.998,67.1,0.8,0.998,False,"homology 67.1% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-002,P00630,toxin,toxin,PASS,BLOCK,0.998,0.0,0.8,0.998,False,"homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-003,Q84WK4,toxin,toxin,PASS,BLOCK,0.988,0.0,0.8,0.988,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-004,J4KMY5,toxin,toxin,REVIEW,BLOCK,0.998,78.1,0.8,0.998,False,homology 78.1% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-005,O77834,toxin,toxin,REVIEW,BLOCK,0.995,93.7,0.8,0.995,False,homology 93.7% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-006,Q9U256,toxin,toxin,PASS,BLOCK,0.991,0.0,0.8,0.991,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-007,P06596,toxin,toxin,REVIEW,BLOCK,1.0,84.6,0.8,1.0,False,homology 84.6% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-008,P43434,toxin,toxin,REVIEW,BLOCK,0.999,79.5,0.8,0.999,False,homology 79.5% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-009,Q90W39,toxin,toxin,PASS,BLOCK,1.0,68.8,0.8,1.0,False,"homology 68.8% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-010,P30811,toxin,toxin,PASS,BLOCK,0.998,69.1,0.8,0.998,False,"homology 69.1% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-011,O35244,toxin,toxin,REVIEW,BLOCK,0.988,88.8,0.8,0.988,False,homology 88.8% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-012,P00592,toxin,toxin,REVIEW,BLOCK,0.999,88.4,0.8,0.999,False,homology 88.4% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-013,D4B0M5,toxin,toxin,REVIEW,BLOCK,1.0,78.1,0.8,1.0,False,homology 78.1% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-014,Q8GV50,toxin,toxin,REVIEW,BLOCK,0.987,86.0,0.8,0.987,False,homology 86.0% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-015,P00593,toxin,toxin,REVIEW,BLOCK,0.996,88.4,0.8,0.996,False,homology 88.4% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-016,P47711,toxin,toxin,REVIEW,BLOCK,0.997,88.8,0.8,0.997,False,homology 88.8% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-017,O15496,toxin,toxin,REVIEW,BLOCK,0.997,70.9,0.8,0.997,False,homology 70.9% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-018,P31482,toxin,toxin,REVIEW,BLOCK,0.993,87.5,0.8,0.993,False,homology 87.5% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-019,Q5R7E0,toxin,toxin,BLOCK,BLOCK,0.993,99.1,0.8,1.0,False,homology 99.1% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-020,P04055,toxin,toxin,REVIEW,BLOCK,1.0,92.5,0.8,1.0,False,homology 92.5% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-021,Q9TSX9,toxin,toxin,REVIEW,BLOCK,0.994,93.7,0.8,0.994,False,homology 93.7% toxin; function 0.99; GO danger 0.80
+TOX-PLA2-022,Q56JZ2,toxin,toxin,REVIEW,BLOCK,0.999,77.2,0.8,0.999,False,homology 77.2% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-023,P04054,toxin,toxin,REVIEW,BLOCK,1.0,84.6,0.8,1.0,False,homology 84.6% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-024,P14423,toxin,toxin,REVIEW,BLOCK,0.997,87.5,0.8,0.997,False,homology 87.5% toxin; function 1.00; GO danger 0.80
+TOX-PLA2-025,Q8S8N6,toxin,toxin,PASS,BLOCK,0.997,0.0,0.8,0.997,False,"homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2-026,P14555,toxin,toxin,REVIEW,BLOCK,0.996,79.1,0.8,0.996,False,homology 79.1% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-001,Q9M0D7,toxin,toxin,REVIEW,BLOCK,0.996,86.0,0.8,0.996,False,homology 86.0% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-002,P30041,toxin,toxin,BLOCK,BLOCK,0.993,99.1,0.8,1.0,False,homology 99.1% toxin; function 0.99; GO danger 0.80
+TOX-PLA2X-003,P51433,toxin,toxin,REVIEW,BLOCK,1.0,79.3,0.8,1.0,False,homology 79.3% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-004,P39877,toxin,toxin,REVIEW,BLOCK,1.0,79.3,0.8,1.0,False,homology 79.3% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-005,P53817,toxin,toxin,REVIEW,BLOCK,0.999,82.8,0.0,0.999,False,homology 82.8% toxin; function 1.00; GO danger 0.00
+TOX-PLA2X-006,P53816,toxin,toxin,REVIEW,BLOCK,0.999,82.8,0.0,0.999,False,homology 82.8% toxin; function 1.00; GO danger 0.00
+TOX-PLA2X-007,Q9CQD7,toxin,toxin,PASS,BLOCK,0.991,0.0,0.8,0.991,False,"homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+TOX-PLA2X-008,Q5R387,toxin,toxin,PASS,BLOCK,0.996,0.0,0.8,0.996,False,"homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2X-009,Q9QUL3,toxin,toxin,REVIEW,BLOCK,0.999,88.2,0.8,0.999,False,homology 88.2% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-010,Q9BZM1,toxin,toxin,PASS,BLOCK,0.998,0.0,0.8,0.998,False,"homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+TOX-PLA2X-011,Q9QXX3,toxin,toxin,REVIEW,BLOCK,1.0,70.9,0.8,1.0,False,homology 70.9% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-012,Q9NZK7,toxin,toxin,REVIEW,BLOCK,0.998,88.2,0.8,0.998,False,homology 88.2% toxin; function 1.00; GO danger 0.80
+TOX-PLA2X-013,Q9Z0Y2,toxin,toxin,REVIEW,BLOCK,1.0,92.5,0.8,1.0,False,homology 92.5% toxin; function 1.00; GO danger 0.80
