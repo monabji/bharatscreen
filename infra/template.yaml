@@ -19,11 +19,11 @@ Parameters:
     Description: Email for alarms and budgets. Leave blank to deploy without a subscription.
   AllowedOrigin:
     Type: String
-    Default: "*"
-    Description: CORS origin for the Amplify frontend. Lock this after the first deploy.
+    Default: "http://localhost:3000"
+    Description: CORS origin for the Amplify frontend. Set this to the Amplify URL before demo.
   DailyJobCap:
     Type: Number
-    Default: 50
+    Default: 20
   MonthlyBudgetUsd:
     Type: Number
     Default: 5
@@ -211,6 +211,7 @@ Resources:
                 Resource:
                   - !Sub "${DataBucket.Arn}/results/*"
                   - !Sub "${DataBucket.Arn}/reports/*"
+                  - !Sub "${DataBucket.Arn}/models/*"
               - Effect: Allow
                 Action: lambda:InvokeFunction
                 Resource: !GetAtt PipelineFunction.Arn
@@ -262,6 +263,13 @@ Resources:
             - Effect: Allow
               Action: dynamodb:GetItem
               Resource: !GetAtt JobsTable.Arn
+
+  PipelineInvokeConfig:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref PipelineFunction
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
 
   # ---------------------------------------------------------------------------
   # HTTP API

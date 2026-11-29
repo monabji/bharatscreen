@@ -3,6 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="${1:-http://localhost:3001}"
+if [[ -x "$ROOT/.venv/bin/python" ]]; then PY="$ROOT/.venv/bin/python"; else PY=python3; fi
 fail=0
 
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
@@ -18,8 +19,8 @@ check "benchmark: metrics" "test -f '$ROOT/benchmark.metrics.json'"
 check "frontend: static export" "test -f '$ROOT/frontend/out/index.html'"
 check "frontend: cached GFP" "test -f '$ROOT/frontend/public/data/examples/gfp.pdf'"
 check "frontend: cached recoded" "test -f '$ROOT/frontend/public/data/examples/recoded-toxin.pdf'"
-check "safety filter" "cd '$ROOT' && python scripts/filter_select_agents.py datasets/v1/manifest.csv >/dev/null"
-check "dataset verify" "cd '$ROOT' && python scripts/verify_dataset.py >/dev/null"
+check "safety filter" "cd '$ROOT' && '$PY' scripts/filter_select_agents.py datasets/v1/manifest.csv >/dev/null"
+check "dataset verify" "cd '$ROOT' && '$PY' scripts/verify_dataset.py >/dev/null"
 check "mmseqs" "'$ROOT/tools/mmseqs/bin/mmseqs' version >/dev/null"
 check "api health" "curl -fsS '$BASE/health' >/dev/null"
 

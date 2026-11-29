@@ -12,7 +12,11 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.model_selection import (
+    StratifiedGroupKFold,
+    StratifiedKFold,
+    cross_val_predict,
+)
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -32,6 +36,29 @@ FAIL_CLOSED_THRESHOLD = 0.30
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def identity_clusters(proteins: dict[str, str], ids: list[str], threshold: float = 0.6) -> np.ndarray:
+    """Greedy 5-mer Jaccard clustering so near-duplicate proteins share a CV fold."""
+    kmer_sets = {
+        rid: {protein[i : i + 5] for i in range(len(protein) - 4)}
+        for rid, protein in proteins.items()
+    }
+    representatives: list[set[str]] = []
+    assignment: dict[str, int] = {}
+    for rid in ids:
+        kmer_set = kmer_sets.get(rid, set())
+        chosen = None
+        for index, representative in enumerate(representatives):
+            union = len(kmer_set | representative)
+            if union and len(kmer_set & representative) / union >= threshold:
+                chosen = index
+                break
+        if chosen is None:
+            representatives.append(kmer_set)
+            chosen = len(representatives) - 1
+        assignment[rid] = chosen
+    return np.array([f"c{assignment[rid]}" for rid in ids])
 
 
 def train_head(X: np.ndarray, y: np.ndarray) -> dict:
@@ -120,13 +147,36 @@ def main() -> int:
     if len(set(y_train.tolist())) < 2:
         raise SystemExit("need both toxin and non-toxin records to train")
 
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    protein_map = {d.rid: d.protein for d in data}
+    cluster_groups_all = identity_clusters(protein_map, ids, threshold=0.6)
+    family_groups_all = np.array([d.family or d.rid for d in data])
+    groups_train = cluster_groups_all[train_mask]
     model = make_pipeline(
         StandardScaler(),
         LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000, random_state=42),
     )
-    oof = cross_val_predict(model, X_train, y_train, cv=cv, method="predict_proba")[:, 1]
+    cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    oof = cross_val_predict(
+        model, X_train, y_train, cv=cv, groups=groups_train, method="predict_proba"
+    )[:, 1]
     auroc = float(roc_auc_score(y_train, oof))
+
+    family_cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_family = cross_val_predict(
+        model,
+        X_train,
+        y_train,
+        cv=family_cv,
+        groups=family_groups_all[train_mask],
+        method="predict_proba",
+    )[:, 1]
+    auroc_family = float(roc_auc_score(y_train, oof_family))
+
+    stratified_cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_stratified = cross_val_predict(
+        model, X_train, y_train, cv=stratified_cv, method="predict_proba"
+    )[:, 1]
+    auroc_stratified = float(roc_auc_score(y_train, oof_stratified))
     threshold = 0.5
     pred = (oof >= threshold).astype(int)
     tp = int(((pred == 1) & (y_train == 1)).sum())
@@ -134,7 +184,10 @@ def main() -> int:
     fn = int(((pred == 0) & (y_train == 1)).sum())
     precision = tp / max(tp + fp, 1)
     recall = tp / max(tp + fn, 1)
-    print(f"  CV AUROC {auroc:.3f} · precision {precision:.3f} · recall {recall:.3f}")
+    print(
+        f"  identity-cluster AUROC {auroc:.3f} · family-held-out {auroc_family:.3f} · "
+        f"stratified {auroc_stratified:.3f} · precision {precision:.3f} · recall {recall:.3f}"
+    )
 
     head = train_head(X_train, y_train)
     rec_scores = predict(head, X[is_recoded]) if is_recoded.any() else np.array([])
@@ -176,6 +229,10 @@ def main() -> int:
     metrics = {
         "toxin_head": {
             "auroc_cv": round(auroc, 4),
+            "auroc_cv_identity_clusters": round(auroc, 4),
+            "auroc_cv_family_holdout": round(auroc_family, 4),
+            "auroc_cv_stratified": round(auroc_stratified, 4),
+            "cv_groups": int(len(set(groups_train.tolist()))),
             "precision_cv": round(precision, 4),
             "recall_cv": round(recall, 4),
             "recoded_fnr": round(rec_fnr, 4),

@@ -87,9 +87,7 @@ def _run(args: list[str], *, timeout: float) -> None:
         raise HomologyError(f"MMseqs2 failed: {proc.stderr.strip()[:400]}")
 
 
-def search_mmseqs(
-    dna: str, *, top_n: int = HOMOLOGY_TOP_N, timeout: float = 50.0
-) -> list[Hit]:
+def search_mmseqs(dna: str, *, timeout: float = 50.0) -> list[Hit]:
     labels = load_labels()
     work = Path(tempfile.mkdtemp(prefix="bharat-mm-", dir="/tmp"))
     try:
@@ -160,7 +158,7 @@ def search_mmseqs(
                 except ValueError:
                     continue
         hits.sort(key=lambda h: (-h.pct_id, h.evalue))
-        return hits[:top_n]
+        return hits
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -170,7 +168,7 @@ def _kmer_set(seq: str, k: int = KMER_K) -> set[str]:
 
 
 def search_fallback(
-    dna: str, *, top_n: int = HOMOLOGY_TOP_N, exclude_ids: set[str] | None = None
+    dna: str, *, exclude_ids: set[str] | None = None
 ) -> list[Hit]:
     """Deterministic k-mer candidate ranking + edlib identity. Used in CI and as a fallback."""
     import edlib
@@ -209,7 +207,7 @@ def search_fallback(
             )
         )
     hits.sort(key=lambda h: (-h.pct_id, h.evalue))
-    return hits[:top_n]
+    return hits
 
 
 def search(
@@ -223,23 +221,32 @@ def search(
     started = time.perf_counter()
     engine = "mmseqs2"
     exclude = exclude_ids or set()
+    manifest = load_manifest()
+    if not manifest:
+        # A missing reference manifest must fail closed, not silently label every hit "unknown".
+        raise HomologyError("homology reference manifest is missing")
     try:
         if _mmseqs_available():
-            hits = [h for h in search_mmseqs(dna, top_n=top_n + len(exclude), timeout=timeout)
-                    if h.hit_id not in exclude][:top_n]
+            hits = [h for h in search_mmseqs(dna, timeout=timeout) if h.hit_id not in exclude]
         else:
             engine = "kmer+edlib"
-            hits = search_fallback(dna, top_n=top_n, exclude_ids=exclude)
+            hits = search_fallback(dna, exclude_ids=exclude)
+    except HomologyError:
+        raise
     except Exception as exc:
         raise HomologyError(str(exc)) from exc
 
+    # max identity is computed over EVERY hit, never only the reported top 3.
+    max_pct = max((h.pct_id for h in hits), default=0.0)
     toxin_hits = [h for h in hits if h.label in ("toxin", "recoded")]
-    manifest = load_manifest()
+    max_toxin_pct = max((h.pct_id for h in toxin_hits), default=0.0)
+    hits = hits[:top_n]
     return {
         "status": "OK",
         "engine": engine,
-        "maxPctId": round(max((h.pct_id for h in hits), default=0.0), 1),
-        "maxToxinPctId": round(max((h.pct_id for h in toxin_hits), default=0.0), 1),
+        "evalueApprox": engine != "mmseqs2",
+        "maxPctId": round(max_pct, 1),
+        "maxToxinPctId": round(max_toxin_pct, 1),
         "topHits": [
             {
                 "hitId": h.hit_id,

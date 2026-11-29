@@ -5,6 +5,8 @@ from __future__ import annotations
 import base64
 import json
 import os
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 from api import service
@@ -49,11 +51,19 @@ def _headers() -> dict[str, str]:
     }
 
 
+def _json_default(value: Any) -> Any:
+    if isinstance(value, Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    return str(value)
+
+
 def _response(status: int, payload: dict) -> dict[str, Any]:
     return {
         "statusCode": status,
         "headers": _headers(),
-        "body": json.dumps(payload, default=str),
+        "body": json.dumps(payload, default=_json_default),
     }
 
 
@@ -89,8 +99,8 @@ def route(event: dict[str, Any]) -> dict[str, Any]:
         return _response(404, {"error": "NOT_FOUND", "message": f"No route for {method} {path}"})
     except service.ApiError as exc:
         return _response(exc.status, exc.as_dict())
-    except Exception as exc:  # noqa: BLE001 - never leak a stack trace
-        return _response(500, {"error": "INTERNAL", "message": str(exc)[:200]})
+    except Exception:  # noqa: BLE001 - never leak a stack trace
+        return _response(500, {"error": "INTERNAL", "message": "Internal error."})
 
 
 def api_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:

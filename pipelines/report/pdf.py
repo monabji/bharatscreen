@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import UTC, datetime
 from io import BytesIO
 
 from fpdf import FPDF
+
+from pipelines.common.config import MODEL_DIR
 
 VERDICT_COLORS = {
     "PASS": (28, 107, 69),
@@ -216,6 +219,25 @@ def render_report(
         )
         pdf.multi_cell(0, 4.2, _ascii(f"Top GO terms: {terms}"), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
+
+    # Benchmark context (one line, from the frozen summary when available).
+    summary = {}
+    summary_path = MODEL_DIR / "benchmark_summary.json"
+    if summary_path.exists():
+        try:
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            summary = {}
+    if summary:
+        context = (
+            f"Benchmark context: {summary.get('n', '?')} public records; the 70% homology rule "
+            f"missed {summary.get('recoded_missed_by_homology', '?')} of "
+            f"{summary.get('recoded_total', '?')} recoded sequences; BharatScreen missed "
+            f"{summary.get('recoded_missed_by_bharatscreen', '?')}."
+        )
+        pdf.set_font("Helvetica", "B", 7.5)
+        pdf.multi_cell(0, 3.6, _ascii(context), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(1)
 
     # Footer
     pdf.set_draw_color(180, 175, 160)

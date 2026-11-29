@@ -41,6 +41,7 @@ class Orf:
             "lengthNt": self.length_nt,
             "lengthAa": self.length_aa,
             "proteinSha256": self.protein_sha256,
+            "hasStop": self.has_stop,
         }
 
 
@@ -82,8 +83,6 @@ def _emit(
     if has_stop:
         coding = coding[:-3]
     protein = translate(coding)
-    if "X" in protein and not any(c in "ACGT" for c in coding[:3]):
-        return
     if strand == "+":
         f_start, f_end = start, end
     else:

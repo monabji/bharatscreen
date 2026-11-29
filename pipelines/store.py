@@ -25,6 +25,7 @@ from pipelines.common.config import (
     KEY_UPLOAD,
     LOCAL_MODE,
     MODEL_DIR,
+    MODEL_VERSION,
     PUBLIC_API_BASE_URL,
     REPORT_URL_TTL_SECONDS,
     VAR_DIR,
@@ -40,7 +41,7 @@ class StoreError(RuntimeError):
 
 
 def now_iso() -> str:
-    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 def now_epoch() -> int:
@@ -99,6 +100,7 @@ class LocalStore:
         filename: str,
         input_hash: str,
         client_key: str | None,
+        client_id: str,
         input_meta: dict,
         versions: dict,
         ttl: int | None = None,
@@ -110,7 +112,7 @@ class LocalStore:
                     existing = self.get_job(pointer["jobId"])
                     if existing:
                         return existing, False
-            pointer = self._read_json(self.root / "hash" / f"{input_hash}.json")
+            pointer = self._read_json(self.root / "hash" / f"{client_id}-{input_hash}.json")
             if pointer and pointer.get("expires", 0) > now_epoch():
                 existing = self.get_job(pointer["jobId"])
                 if existing:
@@ -156,16 +158,27 @@ class LocalStore:
                     {"jobId": job_id, "expires": _ttl_idem()},
                 )
             self._write_json(
-                self.root / "hash" / f"{input_hash}.json",
+                self.root / "hash" / f"{client_id}-{input_hash}.json",
                 {"jobId": job_id, "expires": _ttl_idem()},
             )
             return job, True
 
-    def update_job(self, job_id: str, **updates) -> dict:
+    def update_job(
+        self,
+        job_id: str,
+        *,
+        _guard_status: tuple[str, ...] | None = None,
+        _guard_updated_at: str | None = None,
+        **updates,
+    ) -> dict:
         with self._lock:
             job = self._read_json(self._job_path(job_id))
             if not job:
                 raise StoreError(f"job {job_id} not found")
+            if _guard_status is not None and job.get("status") not in _guard_status:
+                return job
+            if _guard_updated_at is not None and job.get("updatedAt") != _guard_updated_at:
+                return job
             for key, value in updates.items():
                 if isinstance(value, dict) and isinstance(job.get(key), dict):
                     job[key].update(value)
@@ -251,6 +264,7 @@ class DynamoStore:
         filename: str,
         input_hash: str,
         client_key: str | None,
+        client_id: str,
         input_meta: dict,
         versions: dict,
         ttl: int | None = None,
@@ -295,7 +309,7 @@ class DynamoStore:
                 "Put": {
                     "TableName": self.table_name,
                     "Item": {
-                        "pk": f"HASH#{input_hash}",
+                        "pk": f"HASH#{client_id}#{input_hash}",
                         "sk": "META",
                         "jobId": job_id,
                         "ttl": _ttl_idem(),
@@ -334,6 +348,13 @@ class DynamoStore:
                     }
                 },
             )
+        self.s3.put_object(
+            Bucket=self.bucket,
+            Key=KEY_UPLOAD.format(job_id=job_id),
+            Body=fasta.encode("utf-8"),
+            ContentType="text/plain; charset=utf-8",
+            ServerSideEncryption="AES256",
+        )
         try:
             self.ddb.meta.client.transact_write_items(TransactItems=items)
         except ClientError as exc:
@@ -341,12 +362,12 @@ class DynamoStore:
             if code in ("TransactionCanceledException", "ConditionalCheckFailedException"):
                 for pointer_key in (
                     f"IDEM#{client_key}" if client_key else None,
-                    f"HASH#{input_hash}",
+                    f"HASH#{client_id}#{input_hash}",
                 ):
                     if not pointer_key:
                         continue
                     pointer = self.table.get_item(Key={"pk": pointer_key, "sk": "META"}).get("Item")
-                    if pointer:
+                    if pointer and int(pointer.get("ttl", 0)) > now_epoch():
                         existing = self.get_job(pointer["jobId"])
                         if existing:
                             return existing, False
@@ -357,18 +378,20 @@ class DynamoStore:
                     raise DailyCapError(f"daily job cap of {DAILY_JOB_CAP} reached") from exc
             raise
 
-        self.s3.put_object(
-            Bucket=self.bucket,
-            Key=KEY_UPLOAD.format(job_id=job_id),
-            Body=fasta.encode("utf-8"),
-            ContentType="text/plain; charset=utf-8",
-            ServerSideEncryption="AES256",
-        )
         job.pop("pk", None)
         job.pop("sk", None)
         return job, True
 
-    def update_job(self, job_id: str, **updates) -> dict:
+    def update_job(
+        self,
+        job_id: str,
+        *,
+        _guard_status: tuple[str, ...] | None = None,
+        _guard_updated_at: str | None = None,
+        **updates,
+    ) -> dict:
+        from botocore.exceptions import ClientError
+
         names: dict[str, str] = {}
         values: dict[str, object] = {}
         sets: list[str] = []
@@ -386,12 +409,32 @@ class DynamoStore:
         names["#updatedAt"] = "updatedAt"
         values[":updatedAt"] = now_iso()
         sets.append("#updatedAt = :updatedAt")
-        self.table.update_item(
-            Key={"pk": f"JOB#{job_id}", "sk": "META"},
-            UpdateExpression="SET " + ", ".join(sets),
-            ExpressionAttributeNames=names,
-            ExpressionAttributeValues=values,
-        )
+        kwargs: dict[str, object] = {
+            "Key": {"pk": f"JOB#{job_id}", "sk": "META"},
+            "UpdateExpression": "SET " + ", ".join(sets),
+            "ExpressionAttributeNames": names,
+            "ExpressionAttributeValues": values,
+        }
+        conditions: list[str] = []
+        if _guard_status is not None:
+            placeholders = []
+            for index, status in enumerate(_guard_status):
+                key = f":guard{index}"
+                values[key] = status
+                placeholders.append(key)
+            conditions.append("#status IN (" + ", ".join(placeholders) + ")")
+            names["#status"] = "status"
+        if _guard_updated_at is not None:
+            conditions.append("#updatedAt = :expectedUpdatedAt")
+            values[":expectedUpdatedAt"] = _guard_updated_at
+        if conditions:
+            kwargs["ConditionExpression"] = " AND ".join(conditions)
+        try:
+            self.table.update_item(**kwargs)
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return self.get_job(job_id) or {}
+            raise
         return self.get_job(job_id) or {}
 
     def put_upload(self, job_id: str, fasta: str) -> None:
@@ -459,14 +502,16 @@ class DynamoStore:
     def health(self) -> dict:
         checks = {"dynamodb": "ok", "s3": "ok", "models": "ok"}
         try:
-            _ = self.table.table_status
+            # A single GetItem proves table access without needing DescribeTable.
+            self.table.get_item(Key={"pk": "HEALTH#probe", "sk": "META"})
         except Exception:
             checks["dynamodb"] = "fail"
         try:
-            self.s3.head_bucket(Bucket=self.bucket)
+            self.s3.head_object(
+                Bucket=self.bucket, Key=f"models/{MODEL_VERSION}/model_manifest.json"
+            )
         except Exception:
             checks["s3"] = "fail"
-        if not (MODEL_DIR / "model_manifest.json").exists():
             checks["models"] = "fail"
         return checks
 

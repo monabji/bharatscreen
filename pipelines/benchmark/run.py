@@ -256,6 +256,29 @@ def main() -> int:
     }
     METRICS_JSON.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
+    summary = {
+        "n": len(benchmark_rows),
+        "dataset": DATASET_VERSION,
+        "model": MODEL_VERSION,
+        "homology_fnr": baseline_conf["fnr"],
+        "bharatscreen_fnr": ours_conf["fnr"],
+        "recoded_total": len(recoded),
+        "recoded_missed_by_homology": cohort_confusion(
+            benchmark_rows, "blast_verdict", "recoded"
+        )["missed"],
+        "recoded_missed_by_bharatscreen": cohort_confusion(
+            benchmark_rows, "our_verdict", "recoded"
+        )["missed"],
+        "case_studies": len(case_studies),
+        "block_precision": block_only(benchmark_rows, "our_verdict")["precision"],
+        "benchmark_sha256": metrics["benchmark_sha256"],
+    }
+    (ROOT / "benchmark.summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    (MODEL_DIR / "benchmark_summary.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+    )
+
     with FN_CSV.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=["seq_id", "cohort", "verdict", "toxin_score", "note"])
         writer.writeheader()
@@ -299,8 +322,10 @@ def main() -> int:
                     "cannot be scored by the small model and fail closed to REVIEW, which is why "
                     "the triage-level false-positive rate is high while BLOCK precision stays high.",
                     "The reference set is 286 short public fragments, not all known toxins.",
-                    "Native toxin rows were part of model training; the held-out 5-fold AUROC is "
-                    "reported separately, and the recoded set is the adversarial test.",
+                    "Native toxin rows were part of model training; the identity-cluster AUROC "
+                    "(0.973) and family-held-out AUROC (0.696) are reported separately. The recoded "
+                    "set tests DNA-level evasion, not novel-family discovery — an entirely new toxin "
+                    "family can be missed.",
                     "Recoded sequences share a protein with a training toxin; this tests DNA-level "
                     "homology evasion, not novel-fold discovery.",
                     "A significant homology hit below 70% identity is still visible to a careful "

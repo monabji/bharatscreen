@@ -205,7 +205,10 @@ def fasta_stats(records: list[FastaRecord]) -> FastaStats:
     warnings: list[str] = []
     if ambiguous:
         pct = 100.0 * ambiguous / max(len(seq), 1)
-        warnings.append(f"{ambiguous:,} ambiguous nucleotide(s) ({pct:.1f}%) will be skipped in ORFs.")
+        warnings.append(
+            f"{ambiguous:,} ambiguous nucleotide(s) ({pct:.1f}%) translate to X and force REVIEW "
+            "when they fall inside an ORF."
+        )
     if len(records) > 1:
         warnings.append(f"{len(records)} records submitted; each is screened independently.")
     return FastaStats(
@@ -233,6 +236,10 @@ def sha256_hex(text: str) -> str:
 
 
 def hash_records(records: list[FastaRecord]) -> str:
-    """Stable input hash: order-dependent, case-insensitive, sequence-only."""
-    payload = "\n".join(f"{r.rid}\t{r.sequence}" for r in records)
+    """Stable content hash: order-dependent, case-insensitive, sequence-only.
+
+    Headers are deliberately excluded so renaming a record cannot create a second job (and a
+    second pipeline invocation) for the same bases.
+    """
+    payload = "\n".join(r.sequence for r in records)
     return sha256_hex(payload)

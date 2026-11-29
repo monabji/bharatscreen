@@ -15,7 +15,7 @@ STACK="${STACK_NAME:-bharatscreen}"
 REPO="${ECR_REPO:-bharatscreen-bio}"
 TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
 ALERT_EMAIL="${ALERT_EMAIL:-}"
-ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-*}"
+ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-http://localhost:3000}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
