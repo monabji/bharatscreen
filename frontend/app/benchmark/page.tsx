@@ -180,7 +180,7 @@ export default function BenchmarkPage() {
             {data.caseStudies.length} case studies where homology passed
           </h2>
           <span className="font-data text-[10.5px] text-muted">
-            toxin score ≥ 0.70, identity &lt; 70%
+            showing 6 of {data.caseStudies.length}, toxin score ≥ 0.70, identity &lt; 70%
           </span>
         </div>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">

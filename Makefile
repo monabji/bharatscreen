@@ -73,10 +73,10 @@ build:
 	cd frontend && npm run build
 
 smoke:
-	$(PY) scripts/smoke.py
+	$(PY) scripts/smoke.py $(URL)
 
 preflight: build
-	./scripts/preflight.sh
+	./scripts/preflight.sh $(URL)
 
 docs:
 	$(PY) scripts/make_docs_pdf.py
