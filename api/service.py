@@ -227,5 +227,10 @@ def get_report(*, job_id: str, store) -> dict:
 def health(store) -> tuple[int, dict]:
     checks = store.health()
     status = "ok" if all(value == "ok" for value in checks.values()) else "degraded"
-    payload = {"status": status, "version": PIPELINE_VERSION, "checks": checks}
+    payload = {
+        "status": status,
+        "version": PIPELINE_VERSION,
+        "models": checks["models"],
+        "checks": checks,
+    }
     return (200 if status == "ok" else 503), payload
