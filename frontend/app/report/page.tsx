@@ -264,6 +264,7 @@ function ReportPageInner() {
   const homology = result.homology;
   const fn = result.function;
   const structure = fn.structure;
+  const goDangerCapped = Math.min(fn.goDanger, 0.6);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
@@ -443,7 +444,11 @@ function ReportPageInner() {
             <div className="px-4 py-4">
               <div className="grid gap-5 sm:grid-cols-2">
                 <ScoreBar label="Toxin-like function" value={fn.toxinScore} />
-                <ScoreBar label="GO danger" value={fn.goDanger} detail="max curated GO weight" />
+                <ScoreBar
+                  label="GO danger (capped)"
+                  value={goDangerCapped}
+                  detail="GO alone can only REVIEW"
+                />
               </div>
               <div className="mt-5">
                 <h3 className="text-[12px] font-semibold text-ink">Top GO terms</h3>
@@ -543,7 +548,7 @@ function ReportPageInner() {
                 </div>
                 <div>
                   <p className="text-muted">GO danger</p>
-                  <p className="font-data font-semibold">{fn.goDanger.toFixed(2)}</p>
+                  <p className="font-data font-semibold">{goDangerCapped.toFixed(2)}</p>
                 </div>
                 <div>
                   <p className="text-muted">ORFs</p>
