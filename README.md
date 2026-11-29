@@ -21,10 +21,13 @@ explainable verdict.
 ## What works today
 
 - Six-frame ORF detection (ATG→STOP, ≥75 nt, both strands), 20-ORF cap.
-- MMseqs2 DNA homology against 286 public, non-hazardous fragments. Recoded toxins land at
-  62.6–66.2 % identity — below the 70 % policy line.
+- MMseqs2 DNA homology against 266 native public fragments (the 286-record benchmark set).
+  Each recoded sequence is 62.6–66.2 % identical to its parent; 13 of 20 fall below 70 % against
+  any toxin reference, while 7 still hit a homolog above 70 % — the benchmark reports both.
 - ESM-2 35M **int8 ONNX** embeddings → calibrated toxin head → GO kNN → nearest-fold proxy.
-- Deterministic aggregation: PASS < 0.30 · REVIEW 0.30–0.70 · BLOCK > 0.70 · ≥95 % toxin identity
+  Headline AUROC is 0.973 on identity-cluster-held-out data; a family-held-out estimate is 0.696,
+  so a genuinely novel toxin family can be missed (documented in the limitations).
+- Deterministic aggregation: PASS < 0.30 · REVIEW 0.30–<0.70 · BLOCK ≥ 0.70 · ≥95 % toxin identity
   is an automatic BLOCK. Incomplete screening fails closed to REVIEW.
 - One-page fpdf2 PDF, a JSON report, a static benchmark with false-negative analysis, and a
   policy note mapped to DBT 2017.
@@ -36,9 +39,13 @@ explainable verdict.
 |---|---:|---:|
 | False-negative rate | 39.2 % | **0.0 %** |
 | Recoded missed | 13 / 20 | **0 / 20** |
-| BLOCK-only precision | 0.92 | **0.97** |
+| BLOCK-only precision | 1.00 | **0.99** |
+| Triage false-positive rate | 1.9 % | 53.8 % |
+
+At triage level (REVIEW counts as flagged) the tool is deliberately over-cautious: long or 3′-truncated harmless ORFs fail closed to REVIEW, so about half of harmless fragments are flagged. BLOCK precision stays 0.99. Native toxin rows are in-sample; the recoded set tests DNA-level evasion, not novel-family discovery. See the limitations box on `/benchmark`.
 
 Evidence: [`benchmark.csv`](benchmark.csv) · [`benchmark.metrics.json`](benchmark.metrics.json) ·
+[`benchmark.homology_false_negatives.csv`](benchmark.homology_false_negatives.csv) ·
 [`frontend/public/data/benchmark.json`](frontend/public/data/benchmark.json).
 
 ## Quick start (no AWS account)
@@ -73,14 +80,14 @@ make test           # 100+ tests
 ```bash
 curl -s -X POST http://localhost:3001/jobs \
   -H 'content-type: application/json' \
-  -d '{"filename":"gfp.fasta","fasta":">gfp\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAAGACCCGCGCCGAGGTGAAGTTCGAGGGCGACACCCTGGTGAACCGCATCGAGCTGAAGGGCATCGACTTCAAGGAGGACGGCAACATCCTGGGGCACAAGCTGGAGTACAACTACAACAGCCACAACGTCTATATCATGGCCGACAAGCAGAAGAACGGCATCAAGGTGAACTTCAAGATCCGCCACAACATCGAGGACGGCAGCGTGCAGCTCGCCGACCACTACCAGCAGAACACCCCCATCGGCGACGGCCCCGTGCTGCTGCCCGACAACCACTACCTGAGCACCCAGTCCGCCCTGAGCAAAGACCCCAACGAGAAGCGCGATCACATGGTCCTGCTGGAGTTCGTGACCGCCGCCGGGATCACTCTCGGCATGGACGAGCTGTACAAGTAA\n"}'
+  -d '{"filename":"gfp.fasta","clientId":"local-demo","fasta":">gfp\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAAGACCCGCGCCGAGGTGAAGTTCGAGGGCGACACCCTGGTGAACCGCATCGAGCTGAAGGGCATCGACTTCAAGGAGGACGGCAACATCCTGGGGCACAAGCTGGAGTACAACTACAACAGCCACAACGTCTATATCATGGCCGACAAGCAGAAGAACGGCATCAAGGTGAACTTCAAGATCCGCCACAACATCGAGGACGGCAGCGTGCAGCTCGCCGACCACTACCAGCAGAACACCCCCATCGGCGACGGCCCCGTGCTGCTGCCCGACAACCACTACCTGAGCACCCAGTCCGCCCTGAGCAAAGACCCCAACGAGAAGCGCGATCACATGGTCCTGCTGGAGTTCGTGACCGCCGCCGGGATCACTCTCGGCATGGACGAGCTGTACAAGTAA\n"}'
 # 202 {"jobId":"…","status":"QUEUED","pollUrl":"…/jobs/…"}
 
 curl -s http://localhost:3001/jobs/<jobId>        # status, stage, summary; result when DONE
 curl -s http://localhost:3001/jobs/<jobId>/report # {"url": "...", "expiresIn": 900}
 ```
 
-Limits: 20 records, 10,000 nt each, 50,000 nt total, 200 KB body, 50 jobs/day.
+Limits: 20 records, 10,000 nt each, 50,000 nt total, 200 KB body, 20 jobs/day.
 Errors: `INVALID_FASTA`, `TOO_MANY_SEQUENCES`, `SEQUENCE_TOO_LONG`, `TOTAL_TOO_LONG`,
 `BODY_TOO_LARGE`, `DAILY_CAP_REACHED`, `JOB_NOT_FOUND`, `INVOKE_FAILED`, `STALE_TIMEOUT`.
 
@@ -151,6 +158,7 @@ make docs      # Idea Brief / Build Summary / Policy Note PDFs
 - No LLM in scoring or report wording.
 - Sequences are stored under a random job id for 30 days; logs contain hashes and stages, not bases.
 - Small model, short fragments, 400 aa scoring cap, structure deferred above 150 aa, human review
-  mandatory. A PASS is not a safety certificate.
+  mandatory. Family-held-out AUROC is 0.70; an entirely novel toxin family can be missed. A PASS is
+  not a safety certificate.
 
 Licence: research and hackathon prototype. Not for clinical, regulatory, or commercial screening.

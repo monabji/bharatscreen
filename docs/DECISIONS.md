@@ -25,3 +25,13 @@ One line per decision. Newest last. Product scope lives in `PRD.md`; technical c
 | 2026-11-29 | Static benchmark JSON, no runtime benchmark compute | Zero runtime cost and a fail-safe demo page |
 | 2026-11-29 | Report PDF uses fpdf2, not WeasyPrint | No system libraries in the Lambda image |
 | 2026-11-29 | API Lambda is a zip (256 MB / 10 s), pipeline is a container (3 GB / 300 s) | Separate cold-start and memory budgets |
+| 2026-11-29 | Verdict is driven by `riskScore = max(toxin, homologyRisk, min(goDanger, 0.60))` | One frozen rule; GO alone can only REVIEW, never BLOCK |
+| 2026-11-29 | Homology risk bands are 1.0 / 0.5 / 0.3 / 0 | Matches ARCHITECTURE §7; toxin-qualified at every tier |
+| 2026-11-29 | Content hash is scoped `HASH#<clientId>#<sha256>` | Prevents two users with the same teaching sequence from sharing one job |
+| 2026-11-29 | Stale windows are QUEUED 300 s / RUNNING 330 s, conditional writes | A late or duplicated invocation cannot resurrect a failed job |
+| 2026-11-29 | Daily cap is 20, not 50 | Keeps worst-case compute inside Free Tier; 600 jobs/month at 180 GB-s |
+| 2026-11-29 | `reasonCodes[]` + 24-aa `proteinSnippet` (null for BLOCK) are part of the result | Machine-readable fail-closed causes; no sequence leak on BLOCK |
+| 2026-11-29 | Async pipeline invokes have retries=0 | A duplicate run is worse than a failed one; the UI can retry with a new key |
+| 2026-11-29 | The cached recoded example publishes its FASTA | It is checked-in, public, non-hazardous demo data; SAFETY's "never published" rule applies to user uploads, not the published demo set |
+| 2026-11-29 | MMseqs2 is pinned to release 20-ae60e | Reproducible image and DB format; no moving `latest` |
+| 2026-11-29 | Truncated ORFs (no stop at the input boundary) are unscored and force REVIEW | A missing stop means the C-terminal domain may be absent; scoring it could under-call a toxin. The dataset's 1500-nt fragments make this fail-closed path common (triage FPR is published) |

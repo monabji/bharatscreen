@@ -1,0 +1,11 @@
+PENDING - AWS deploy not run (no credentials on the build machine).
+
+Local demo (already working):
+  Web:  http://localhost:3000
+  API:  http://localhost:3001/health
+
+To publish:
+  1. HUMAN_TASKS HT-001/HT-003: AWS account + credentials
+  2. make models && cd infra && ./deploy.sh --guided
+  3. HT-008: connect Amplify, set NEXT_PUBLIC_API_URL to the ApiUrl output
+  4. Replace this file with the Amplify URL and the API /health URL

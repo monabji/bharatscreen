@@ -44,6 +44,7 @@ def build_example(store: LocalStore, *, job_id: str, slug: str, rid: str, sequen
         filename=f"{slug}.fasta",
         input_hash=input_hash,
         client_key=None,
+        client_id="example",
         input_meta={
             "filename": f"{slug}.fasta",
             "lengthNt": len(sequence),
@@ -62,6 +63,7 @@ def build_example(store: LocalStore, *, job_id: str, slug: str, rid: str, sequen
             "sequenceCount": 1,
             "inputHash": input_hash,
         },
+        exclude_ids={rid},
     )
     result = store.get_result(job_id)
     assert result is not None

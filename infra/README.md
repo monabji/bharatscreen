@@ -17,9 +17,10 @@ NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
 | SNS | alarm + budget notifications | first 1M publishes free |
 | Budgets | $5 warning and $10 hard-stop notification | first 2 budgets free |
 
-**Cost estimate:** 50 jobs/day cap, 3 GB × ~60 s = 180 GB-s per job → 1,500 jobs/month ≈ 270,000
-GB-s, inside the 400,000 GB-s free allowance. Expected bill **$0.00**; ECR storage may add a few
-cents. The daily cap is the hard spend stop; budgets are notifications.
+**Cost estimate:** 20 jobs/day cap, 3 GB × ~60 s = 180 GB-s per job → 600 jobs/month ≈ 108,000
+GB-s typical (p95 ~324,000, worst ~432,000), around the 400,000 GB-s free allowance. Expected bill **$0.00**; ECR storage may add a few
+cents in the worst case (~$0.53 over Free Tier). The daily cap is the hard spend stop; budgets are
+notifications.
 
 ## One-time human prerequisites
 
@@ -31,6 +32,8 @@ cents. The daily cap is the hard spend stop; budgets are notifications.
    pipx install aws-sam-cli
    ```
 4. Docker running locally (for the pipeline image).
+5. `python3.12` on `PATH` for `sam build` (the system Python may be newer). If needed:
+   `export PATH="$PWD/.venv/bin:$PATH"` after `make setup`.
 
 ## Build and deploy
 

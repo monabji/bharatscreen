@@ -130,3 +130,21 @@ body {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
+
+@media print {
+  header,
+  footer,
+  [role="note"],
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-block {
+    break-inside: avoid;
+  }
+}

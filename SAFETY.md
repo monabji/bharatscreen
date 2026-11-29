@@ -24,8 +24,9 @@ It exists so that a student can stop and ask a biosafety officer **before** an o
 5. **No silent failure.** If a component cannot score a sequence, the report says so and the
    verdict degrades toward REVIEW. Scoring never fails open to PASS.
 6. **Privacy.** Raw input sequences are not written to application logs. Inputs are stored under a
-   random job id with a 30-day TTL; only SHA-256 hashes are logged. BLOCK-tier sequences get the
-   same TTL and are never published.
+   random job id with a 30-day TTL; only SHA-256 hashes are logged. BLOCK-tier **user uploads** get the
+   same TTL and are never published. The checked-in recoded demo example is public, non-hazardous
+   dataset data, not a user upload.
 7. **No secrets in git.** Credentials live in the local environment or AWS secrets. `.env` is
    ignored; only `.env.example` is committed.
 

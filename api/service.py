@@ -98,6 +98,8 @@ def create_job(
     client_key = headers.get("idempotency-key") or body.get("idempotencyKey")
     if client_key is not None:
         client_key = str(client_key)[:200]
+    client_id = str(body.get("clientId") or "anonymous")[:64]
+    client_id = re.sub(r"[^A-Za-z0-9_-]", "", client_id) or "anonymous"
 
     import uuid
 
@@ -116,13 +118,21 @@ def create_job(
             filename=filename,
             input_hash=input_hash,
             client_key=client_key,
+            client_id=client_id,
             input_meta=input_meta,
             versions=versions(),
         )
     except DailyCapError as exc:
         raise ApiError("DAILY_CAP_REACHED", 429, str(exc)) from exc
     except StoreError as exc:
-        raise ApiError("INTERNAL", 500, str(exc)) from exc
+        raise ApiError("INTERNAL", 500, "The job store is unavailable.") from exc
+
+    if not created and job.get("status") == "FAILED":
+        raise ApiError(
+            "RETRY_WITH_NEW_KEY",
+            409,
+            "The previous job for this content failed. Retry with a fresh client id.",
+        )
 
     if created:
         try:
@@ -133,7 +143,7 @@ def create_job(
                 status="FAILED",
                 error={"code": "INVOKE_FAILED", "message": "Could not start the pipeline."},
             )
-            raise ApiError("INTERNAL", 503, f"Pipeline invoke failed: {exc}") from exc
+            raise ApiError("INTERNAL", 503, "The pipeline could not be started. Try again.") from exc
 
     return 202, {
         "jobId": job["jobId"],
@@ -148,18 +158,24 @@ def get_job(*, job_id: str, store) -> dict:
     if not job:
         raise ApiError("JOB_NOT_FOUND", 404, f"Unknown job {job_id}.")
 
-    age = _age_seconds(job.get("createdAt", ""))
-    if job.get("status") == "QUEUED" and age > STALE_QUEUED_SECONDS:
+    guarded_at = job.get("updatedAt") or job.get("createdAt", "")
+    queued_age = _age_seconds(job.get("createdAt", ""))
+    running_age = _age_seconds(job.get("updatedAt", ""))
+    if job.get("status") == "QUEUED" and queued_age > STALE_QUEUED_SECONDS:
         job = store.update_job(
             job_id,
+            _guard_status=("QUEUED",),
+            _guard_updated_at=guarded_at,
             status="FAILED",
             error={"code": "INVOKE_LOST", "message": "Pipeline was never started."},
         )
-    elif job.get("status") == "RUNNING" and age > STALE_RUNNING_SECONDS:
+    elif job.get("status") == "RUNNING" and running_age > STALE_RUNNING_SECONDS:
         job = store.update_job(
             job_id,
+            _guard_status=("RUNNING",),
+            _guard_updated_at=guarded_at,
             status="FAILED",
-            error={"code": "STALE_TIMEOUT", "message": "Pipeline exceeded its 6-minute budget."},
+            error={"code": "STALE_TIMEOUT", "message": "Pipeline exceeded its 5.5-minute budget."},
         )
 
     payload = {
@@ -196,8 +212,10 @@ def get_report(*, job_id: str, store) -> dict:
     if not job:
         raise ApiError("JOB_NOT_FOUND", 404, f"Unknown job {job_id}.")
     status = (job.get("report") or {}).get("status", "PENDING")
+    if job.get("status") == "FAILED":
+        raise ApiError("REPORT_FAILED", 409, "The job failed before a report was produced.")
     if status == "PENDING":
-        raise ApiError("REPORT_PENDING", 409, "Report is still being generated.")
+        raise ApiError("REPORT_NOT_READY", 409, "Report is still being generated.")
     if status == "FAILED":
         raise ApiError("REPORT_FAILED", 409, "Report generation failed; the verdict is available.")
     url = store.presign_report(job_id)
@@ -209,5 +227,10 @@ def get_report(*, job_id: str, store) -> dict:
 def health(store) -> tuple[int, dict]:
     checks = store.health()
     status = "ok" if all(value == "ok" for value in checks.values()) else "degraded"
-    payload = {"status": status, "version": PIPELINE_VERSION, "checks": checks}
+    payload = {
+        "status": status,
+        "version": PIPELINE_VERSION,
+        "models": checks["models"],
+        "checks": checks,
+    }
     return (200 if status == "ok" else 503), payload

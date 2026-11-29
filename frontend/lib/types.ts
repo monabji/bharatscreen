@@ -20,6 +20,8 @@ export interface Orf {
   lengthNt: number;
   lengthAa: number;
   proteinSha256: string;
+  proteinSnippet?: string | null;
+  hasStop?: boolean;
   scored: boolean;
   recordId?: string;
   toxinScore?: number;
@@ -59,6 +61,7 @@ export interface PipelineResult {
   verdict: Verdict;
   riskScore: number;
   reasons: string[];
+  reasonCodes?: string[];
   incomplete: boolean;
   orfs: Orf[];
   homology: Homology;

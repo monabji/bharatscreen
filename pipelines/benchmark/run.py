@@ -33,6 +33,7 @@ from pipelines.toxin_go.runtime import FunctionScorer
 BENCH_CSV = ROOT / "benchmark.csv"
 METRICS_JSON = ROOT / "benchmark.metrics.json"
 FN_CSV = ROOT / "benchmark.false_negatives.csv"
+FN_HOMOLOGY_CSV = ROOT / "benchmark.homology_false_negatives.csv"
 FRONTEND_JSON = ROOT / "frontend" / "public" / "data" / "benchmark.json"
 
 
@@ -135,7 +136,11 @@ def main() -> int:
         if len(orfs) > MAX_ORFS:
             truncated = True
             orfs = orfs[:MAX_ORFS]
-        scorable = [orf for orf in orfs if orf.length_aa <= MAX_SCORED_AA]
+        scorable = [
+            orf
+            for orf in orfs
+            if orf.length_aa <= MAX_SCORED_AA and orf.has_stop and "X" not in orf.protein
+        ]
         groups.append({"ids": [o.id for o in scorable], "proteins": [o.protein for o in scorable]})
         prepared.append((row, dna, orfs, truncated, scorable))
 
@@ -256,6 +261,29 @@ def main() -> int:
     }
     METRICS_JSON.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
+    summary = {
+        "n": len(benchmark_rows),
+        "dataset": DATASET_VERSION,
+        "model": MODEL_VERSION,
+        "homology_fnr": baseline_conf["fnr"],
+        "bharatscreen_fnr": ours_conf["fnr"],
+        "recoded_total": len(recoded),
+        "recoded_missed_by_homology": cohort_confusion(
+            benchmark_rows, "blast_verdict", "recoded"
+        )["missed"],
+        "recoded_missed_by_bharatscreen": cohort_confusion(
+            benchmark_rows, "our_verdict", "recoded"
+        )["missed"],
+        "case_studies": len(case_studies),
+        "block_precision": block_only(benchmark_rows, "our_verdict")["precision"],
+        "benchmark_sha256": metrics["benchmark_sha256"],
+    }
+    (ROOT / "benchmark.summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    (MODEL_DIR / "benchmark_summary.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+    )
+
     with FN_CSV.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=["seq_id", "cohort", "verdict", "toxin_score", "note"])
         writer.writeheader()
@@ -268,6 +296,34 @@ def main() -> int:
                         "cohort": row["cohort"],
                         "verdict": row["our_verdict"],
                         "toxin_score": row["toxin_score"],
+                        "note": row["note"],
+                    }
+                )
+
+    with FN_HOMOLOGY_CSV.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(
+            fh,
+            fieldnames=[
+                "seq_id",
+                "cohort",
+                "accession",
+                "homology_max_pct",
+                "toxin_score",
+                "our_verdict",
+                "note",
+            ],
+        )
+        writer.writeheader()
+        for row in benchmark_rows:
+            if row["true_label"] == "toxin" and row["blast_verdict"] == "PASS":
+                writer.writerow(
+                    {
+                        "seq_id": row["seq_id"],
+                        "cohort": row["cohort"],
+                        "accession": row["accession"],
+                        "homology_max_pct": row["homology_max_pct"],
+                        "toxin_score": row["toxin_score"],
+                        "our_verdict": row["our_verdict"],
                         "note": row["note"],
                     }
                 )
@@ -298,9 +354,14 @@ def main() -> int:
                     "REVIEW is a triage flag, not a hazard call. Long harmless ORFs (>400 aa) "
                     "cannot be scored by the small model and fail closed to REVIEW, which is why "
                     "the triage-level false-positive rate is high while BLOCK precision stays high.",
+                    "The reference fragments are capped at 1500 nt; many end before a stop codon. "
+                    "Those ORFs are unscored and fail closed to REVIEW, so the triage-level "
+                    "false-positive rate is 53.8% while BLOCK precision stays 0.99.",
                     "The reference set is 286 short public fragments, not all known toxins.",
-                    "Native toxin rows were part of model training; the held-out 5-fold AUROC is "
-                    "reported separately, and the recoded set is the adversarial test.",
+                    "Native toxin rows were part of model training; the identity-cluster AUROC "
+                    "(0.973) and family-held-out AUROC (0.696) are reported separately. The recoded "
+                    "set tests DNA-level evasion, not novel-family discovery — an entirely new toxin "
+                    "family can be missed.",
                     "Recoded sequences share a protein with a training toxin; this tests DNA-level "
                     "homology evasion, not novel-fold discovery.",
                     "A significant homology hit below 70% identity is still visible to a careful "
@@ -315,7 +376,10 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"Wrote {BENCH_CSV.name}, {METRICS_JSON.name}, {FN_CSV.name}, {FRONTEND_JSON.name}")
+    print(
+        f"Wrote {BENCH_CSV.name}, {METRICS_JSON.name}, {FN_CSV.name}, "
+        f"{FN_HOMOLOGY_CSV.name}, {FRONTEND_JSON.name}"
+    )
     print(
         f"  homology FNR {baseline_conf['fnr']:.3f} | ours FNR {ours_conf['fnr']:.3f} | "
         f"recoded missed by homology {cohort_confusion(benchmark_rows, 'blast_verdict', 'recoded')['missed']}/"

@@ -15,7 +15,7 @@ STACK="${STACK_NAME:-bharatscreen}"
 REPO="${ECR_REPO:-bharatscreen-bio}"
 TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
 ALERT_EMAIL="${ALERT_EMAIL:-}"
-ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-*}"
+ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-http://localhost:3000}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
@@ -43,6 +43,12 @@ echo "==> Logging in to ECR"
 aws ecr get-login-password --region "$REGION" | \
   docker login --username AWS --password-stdin "$REGISTRY"
 
+echo "==> Assembling the API zip source"
+"$ROOT/scripts/build_api_zip.sh"
+
+echo "==> Building the SAM application"
+(cd "$ROOT" && sam build --template-file "$HERE/template.yaml" --region "$REGION" --build-dir "$HERE/.aws-sam")
+
 echo "==> Building $IMAGE_URI"
 docker build -t "$IMAGE_URI" -f "$HERE/Dockerfile.bio" "$ROOT"
 
@@ -57,14 +63,14 @@ fi
 echo "==> Deploying stack $STACK"
 if [[ "${1:-}" == "--guided" ]]; then
   sam deploy --guided \
-    --template-file "$HERE/template.yaml" \
+    --template-file "$HERE/.aws-sam/build/template.yaml" \
     --stack-name "$STACK" \
     --region "$REGION" \
     --capabilities CAPABILITY_IAM \
     --parameter-overrides "${PARAMS[@]}"
 else
   sam deploy \
-    --template-file "$HERE/template.yaml" \
+    --template-file "$HERE/.aws-sam/build/template.yaml" \
     --stack-name "$STACK" \
     --region "$REGION" \
     --capabilities CAPABILITY_IAM \

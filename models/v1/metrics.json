@@ -1,8 +1,12 @@
 {
   "toxin_head": {
-    "auroc_cv": 0.9864,
-    "precision_cv": 0.9245,
-    "recall_cv": 0.9074,
+    "auroc_cv": 0.9732,
+    "auroc_cv_identity_clusters": 0.9732,
+    "auroc_cv_family_holdout": 0.6964,
+    "auroc_cv_stratified": 0.9864,
+    "cv_groups": 245,
+    "precision_cv": 0.898,
+    "recall_cv": 0.8148,
     "recoded_fnr": 0.0,
     "recoded_n": 20,
     "threshold_fail_closed": 0.3,

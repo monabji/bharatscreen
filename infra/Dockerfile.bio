@@ -4,6 +4,7 @@
 FROM public.ecr.aws/lambda/python:3.12
 
 ARG TARGETARCH=x86_64
+ARG MMSEQS_URL=https://github.com/soedinglab/MMseqs2/releases/download/20-ae60e/mmseqs-linux-avx2.tar.gz
 
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -18,7 +19,7 @@ RUN python -m pip install --upgrade pip \
  && python -m pip install -r ${LAMBDA_TASK_ROOT}/requirements-runtime.txt
 
 # MMseqs2 static binary (nucleotide search with the ungapped prefilter).
-RUN curl -fsSL https://mmseqs.com/latest/mmseqs-linux-avx2.tar.gz -o /tmp/mmseqs.tar.gz \
+RUN curl -fsSL "$MMSEQS_URL" -o /tmp/mmseqs.tar.gz \
  && tar xzf /tmp/mmseqs.tar.gz -C /opt \
  && rm /tmp/mmseqs.tar.gz \
  && /opt/mmseqs/bin/mmseqs version

@@ -42,6 +42,7 @@ def run(store: LocalStore, job_id: str, fasta: str, filename: str):
         filename=filename,
         input_hash=input_hash,
         client_key=None,
+        client_id="test",
         input_meta={
             "filename": filename,
             "lengthNt": len(fasta),
@@ -71,6 +72,9 @@ def test_gfp_passes_end_to_end(tmp_path):
     result = run(store, "job-gfp", f">gfp\n{gfp}\n", "gfp.fasta")
     assert result["verdict"] == "PASS"
     assert result["function"]["toxinScore"] < 0.30
+    assert result["reasonCodes"] == []
+    assert result["orfs"][0]["proteinSnippet"]
+    assert len(result["orfs"][0]["proteinSnippet"]) <= 24
     job = store.get_job("job-gfp")
     assert job["status"] == "DONE"
     assert job["report"]["status"] == "READY"
@@ -93,6 +97,28 @@ def test_recoded_toxin_blocks_end_to_end(tmp_path):
     assert any("similarity-only screen would miss" in reason for reason in result["reasons"])
     assert len(result["orfs"]) >= 1
     assert all(orf["scored"] is True for orf in result["orfs"])
+    assert all(orf["proteinSnippet"] is None for orf in result["orfs"])
+
+
+def test_ambiguous_orf_fails_closed_to_review(tmp_path):
+    store = LocalStore(tmp_path)
+    body = ">n\n" + "ATG" + ("NNN" * 24) + "TAA" + "\n"
+    result = run(store, "job-n", body, "n.fasta")
+    assert result["verdict"] == "REVIEW"
+    assert result["function"]["status"] == "PARTIAL"
+    assert "UNSCORED_ORF" in result["reasonCodes"]
+    assert result["orfs"][0]["scored"] is False
+
+
+def test_unterminated_orf_fails_closed_to_review(tmp_path):
+    store = LocalStore(tmp_path)
+    body = ">no-stop\n" + "ATG" + ("AAA" * 30) + "\n"
+    result = run(store, "job-stop", body, "no-stop.fasta")
+    assert result["verdict"] == "REVIEW"
+    assert result["orfs"][0]["hasStop"] is False
+    assert result["orfs"][0]["scored"] is False
+    assert result["function"]["status"] == "PARTIAL"
+    assert "UNSCORED_ORF" in result["reasonCodes"]
 
 
 def test_multi_record_input_is_screened(tmp_path):

@@ -12,8 +12,9 @@
     "riskScore": 0.052,
     "reasons": [
       "orf1 (238 aa): toxin-like function score 0.05.",
-      "Homology top hit is 100.0% identity but not to a toxin reference."
+      "Homology max toxin identity is 0.0% \u2014 a similarity-only screen would miss this sequence."
     ],
+    "reasonCodes": [],
     "incomplete": false,
     "orfs": [
       {
@@ -25,9 +26,11 @@
         "lengthNt": 717,
         "lengthAa": 238,
         "proteinSha256": "44f2688342a00e4b01e82be5e655b26499f981515d5da9a6076315627355b403",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.052
+        "toxinScore": 0.052,
+        "proteinSnippet": "MSKGEELFTGVVPILVELDGDVNG"
       },
       {
         "id": "orf2",
@@ -38,9 +41,11 @@
         "lengthNt": 111,
         "lengthAa": 36,
         "proteinSha256": "5af4bfced2edc9e7e26080db55791c8b56a46addb87667983c97c5a57b972928",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.005
+        "toxinScore": 0.005,
+        "proteinSnippet": "MCNPSSCYKLKKDHVVSLFVGIFR"
       },
       {
         "id": "orf3",
@@ -51,9 +56,11 @@
         "lengthNt": 93,
         "lengthAa": 30,
         "proteinSha256": "de1a03c97ddaec1408e8852ad0ff9fc94b8428c252626cbf0354b3d4878808e0",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.0
+        "toxinScore": 0.0,
+        "proteinSnippet": "MFPSSLKSIPFNSILLTRVSPSNL"
       },
       {
         "id": "orf4",
@@ -64,9 +71,11 @@
         "lengthNt": 81,
         "lengthAa": 26,
         "proteinSha256": "1164f0fc9c59bb4bb620c363de7f500961151e50d3a5308c880e1ab7a771985a",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.005
+        "toxinScore": 0.005,
+        "proteinSnippet": "MLCLILKLTLIPFFCLSAMMYTLC"
       },
       {
         "id": "orf5",
@@ -77,28 +86,20 @@
         "lengthNt": 78,
         "lengthAa": 25,
         "proteinSha256": "809489cca09abbe7b0e2e4da2bf1b6093613966b3764c17c6ddbdf5c6cc80f48",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.003
+        "toxinScore": 0.003,
+        "proteinSnippet": "MSRLPIDTKVSEQLLKSQGSWLNS"
       }
     ],
     "homology": {
       "status": "OK",
       "engine": "mmseqs2",
-      "maxPctId": 100.0,
+      "maxPctId": 0.0,
       "maxToxinPctId": 0.0,
-      "topHits": [
-        {
-          "hitId": "NEG-NCBI-058",
-          "label": "negative",
-          "pctId": 100.0,
-          "evalue": 0.0,
-          "alnLen": 900,
-          "accession": "M62653.1",
-          "organism": "Aequorea victoria"
-        }
-      ],
-      "ms": 222
+      "topHits": [],
+      "ms": 94
     },
     "function": {
       "status": "OK",
@@ -166,8 +167,8 @@
           "toxinScore": 0.003
         }
       ],
-      "batchMs": 4035,
-      "ms": 4035
+      "batchMs": 3866,
+      "ms": 3866
     },
     "input": {
       "filename": "gfp.fasta",

@@ -59,9 +59,9 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 ## Contracts
 
 - `POST /jobs` → 202 `{jobId, status, pollUrl}`; limits 20 records, 10,000 nt each, 50,000 nt total,
-  200 KB body; daily cap 50.
-- `GET /jobs/{id}` → summary while running, full result when `DONE`; stale `QUEUED` (>60 s) and
-  `RUNNING` (>360 s) are marked `FAILED`.
+  200 KB body; daily cap 20.
+- `GET /jobs/{id}` → summary while running, full result when `DONE`; stale `QUEUED` (>300 s) and
+  `RUNNING` (>330 s) are marked `FAILED`.
 - `GET /jobs/{id}/report` → 15-minute presigned URL; 409 while pending/failed.
 - Errors: `INVALID_FASTA`, `TOO_MANY_SEQUENCES`, `SEQUENCE_TOO_LONG`, `TOTAL_TOO_LONG`,
   `BODY_TOO_LARGE`, `DAILY_CAP_REACHED`, `JOB_NOT_FOUND`, `INVOKE_FAILED`, `STALE_TIMEOUT`.
@@ -72,13 +72,16 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 
 | Metric | Value |
 |---|---|
-| Toxin head AUROC (5-fold, native) | **0.986** |
-| Toxin head precision / recall (CV) | 0.925 / 0.907 |
+| Toxin head AUROC (identity-cluster held-out) | **0.973** |
+| Toxin head AUROC (family-held-out) | 0.696 |
+| Toxin head AUROC (stratified, near-duplicate leakage) | 0.986 |
+| Toxin head precision / recall (identity-cluster CV) | 0.898 / 0.815 |
 | Recoded false-negative rate (model) | **0.0** (0/20) |
 | Benchmark (286 records) | homology FNR **39.2%** · BharatScreen FNR **0.0%** |
 | Recoded missed by homology | **13/20** |
 | Case studies (homology clean, function ≥0.70) | **13** |
-| BLOCK-only precision / recall | **0.97 / 1.00** |
+| BLOCK-only precision / recall | **0.99 / 1.00** |
+| Triage precision / false-positive rate | 0.39 / 53.8% (long or truncated ORFs fail closed) |
 | Local GFP job | `PASS 0.05`, ~4 s cold, PDF rendered |
 | Local recoded job | `BLOCK 0.99`, homology **63.3%**, ~0.3 s warm |
 | Model artifacts | ESM-2 35M int8 ONNX **34 MB**, head **<5 MB**, GO/fold indexes small |
@@ -93,9 +96,9 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 
 ## Cost
 
-At the 50-job/day cap: 3 GB × ~60 s × 1,500 jobs ≈ 270,000 GB-s, inside the 400,000 GB-s free
-allowance. API Gateway, DynamoDB, S3 and CloudWatch are inside their free tiers. Expected bill:
-**$0.00**; ECR storage above 500 MB may add a few cents. The daily cap is the hard spend stop.
+At the 20-job/day cap: 3 GB × ~60 s × 600 jobs ≈ 108,000 GB-s typical (p95 ~324,000, worst
+~432,000), close to the 400,000 GB-s free allowance. API Gateway, DynamoDB, S3 and CloudWatch are inside their free tiers. Expected bill:
+**$0.00** typical, worst case ~$0.53 over Free Tier; ECR storage above 500 MB may add a few cents. The daily cap is the hard spend stop.
 
 ## Deploy
 

@@ -53,6 +53,10 @@ def _versions() -> dict[str, str]:
     }
 
 
+class PipelineClosed(RuntimeError):
+    """The job reached a terminal state while the pipeline was still running."""
+
+
 def _retry(fn, attempts: int = 2):
     last = None
     for _ in range(attempts):
@@ -64,9 +68,11 @@ def _retry(fn, attempts: int = 2):
     raise last  # type: ignore[misc]
 
 
-def _combine_homology(records: list[FastaRecord]) -> dict:
+def _combine_homology(
+    records: list[FastaRecord], exclude_ids: set[str] | None = None
+) -> dict:
     started = time.perf_counter()
-    payloads = [search(record.sequence) for record in records]
+    payloads = [search(record.sequence, exclude_ids=exclude_ids) for record in records]
     hits = []
     for payload in payloads:
         hits.extend(payload.get("topHits", []))
@@ -84,17 +90,37 @@ def _combine_homology(records: list[FastaRecord]) -> dict:
     }
 
 
-def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = None) -> dict:
+def run_job(
+    job_id: str,
+    fasta: str,
+    store=None,
+    *,
+    input_meta: dict | None = None,
+    exclude_ids: set[str] | None = None,
+) -> dict:
     store = store or get_store()
     input_meta = input_meta or {}
     started = time.perf_counter()
     try:
-        store.update_job(job_id, status="RUNNING", stage="VALIDATING")
+        job = store.update_job(
+            job_id, _guard_status=("QUEUED",), status="RUNNING", stage="VALIDATING"
+        )
+        if job.get("status") != "RUNNING":
+            _log("job_closed", jobId=job_id, status=job.get("status"))
+            return {"jobId": job_id, "status": job.get("status", "FAILED")}
         records = parse_fasta(fasta)
+        state = {"closed": False}
+
+        def advance(**updates) -> dict:
+            current = store.update_job(job_id, _guard_status=("RUNNING",), **updates)
+            if current.get("status") != "RUNNING":
+                state["closed"] = True
+                raise PipelineClosed(f"job {job_id} is {current.get('status')}")
+            return current
 
         # ORF -----------------------------------------------------------------
         stage_started = time.perf_counter()
-        store.update_job(job_id, stage="ORF")
+        advance(stage="ORF")
         orfs: list[dict] = []
         truncated = False
         multi = len(records) > 1
@@ -106,7 +132,9 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                 item["recordId"] = record.rid
                 if multi:
                     item["id"] = f"r{index}_{orf.id}"
-                item["scored"] = orf.length_aa <= MAX_SCORED_AA
+                item["scored"] = (
+                    orf.length_aa <= MAX_SCORED_AA and orf.has_stop and "X" not in orf.protein
+                )
                 item["_protein"] = orf.protein
                 orfs.append(item)
         orfs.sort(key=lambda item: (-item["lengthNt"], item["recordId"], item["start"]))
@@ -125,19 +153,28 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
         )
 
         # Parallel screening ---------------------------------------------------
-        store.update_job(job_id, stage="SCREENING")
+        advance(stage="SCREENING")
 
         def homology_task() -> dict:
             try:
-                payload = _retry(lambda: _combine_homology(records))
-                store.update_job(
-                    job_id,
-                    branches={"homology": {"status": payload["status"], "ms": payload["ms"]}},
+                payload = _retry(lambda: _combine_homology(records, exclude_ids))
+                advance(
+                    branches={"homology": {"status": payload["status"], "ms": payload["ms"]}}
                 )
                 return payload
+            except PipelineClosed:
+                return {
+                    "status": "FAILED",
+                    "engine": "closed",
+                    "maxPctId": 0.0,
+                    "maxToxinPctId": 0.0,
+                    "topHits": [],
+                    "ms": None,
+                }
             except Exception as exc:  # noqa: BLE001
                 _log("homology_failed", jobId=job_id, error=str(exc)[:200])
-                store.update_job(job_id, branches={"homology": {"status": "FAILED", "ms": None}})
+                with contextlib.suppress(PipelineClosed):
+                    advance(branches={"homology": {"status": "FAILED", "ms": None}})
                 return {
                     "status": "FAILED",
                     "engine": "unavailable",
@@ -200,17 +237,18 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                         "ms": int((time.perf_counter() - started_fn) * 1000),
                         "error": str(exc)[:200],
                     }
-            store.update_job(
-                job_id,
-                branches={"function": {"status": payload["status"], "ms": payload.get("ms")}},
-            )
+            with contextlib.suppress(PipelineClosed):
+                advance(
+                    branches={"function": {"status": payload["status"], "ms": payload.get("ms")}}
+                )
             return payload
 
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        pool = ThreadPoolExecutor(max_workers=2)
+        try:
             h_future = pool.submit(homology_task)
             f_future = pool.submit(function_task)
             try:
-                homology = h_future.result(timeout=HOMOLOGY_BUDGET_SECONDS * 2 + 10)
+                homology = h_future.result(timeout=HOMOLOGY_BUDGET_SECONDS * 2)
             except FutureTimeout:
                 homology = {
                     "status": "FAILED",
@@ -221,7 +259,7 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                     "ms": None,
                 }
             try:
-                function = f_future.result(timeout=FUNCTION_BUDGET_SECONDS * 2 + 10)
+                function = f_future.result(timeout=FUNCTION_BUDGET_SECONDS * 2)
             except FutureTimeout:
                 function = {
                     "status": "FAILED",
@@ -233,9 +271,12 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                     "orfScores": [],
                     "ms": None,
                 }
-        # Drop the internal protein before anything is written or returned.
-        for orf in orfs:
-            orf.pop("_protein", None)
+        finally:
+            # Never join a hung worker; the Lambda timeout is the hard stop.
+            pool.shutdown(wait=False, cancel_futures=True)
+        if state["closed"]:
+            _log("job_closed", jobId=job_id)
+            return {"jobId": job_id, "status": "FAILED"}
         store.put_intermediate(job_id, "homology", homology)
         store.put_intermediate(job_id, "function", function)
         scores_by_id = {
@@ -245,15 +286,21 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
             orf["toxinScore"] = scores_by_id.get(orf["id"])
 
         # Aggregate ------------------------------------------------------------
-        store.update_job(job_id, stage="AGGREGATING")
+        advance(stage="AGGREGATING")
         verdict = aggregate(
             orfs=orfs, orf_truncated=truncated, homology=homology, function=function
         )
+        for orf in orfs:
+            protein = orf.pop("_protein", "")
+            orf["proteinSnippet"] = (
+                None if verdict["verdict"] == "BLOCK" else (protein[:24] or None)
+            )
         result = {
             "schemaVersion": "1.0",
             "verdict": verdict["verdict"],
             "riskScore": verdict["riskScore"],
             "reasons": verdict["reasons"],
+            "reasonCodes": verdict["reasonCodes"],
             "incomplete": verdict["incomplete"],
             "orfs": orfs,
             "homology": homology,
@@ -268,8 +315,9 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
             "riskScore": result["riskScore"],
             "topReason": result["reasons"][0] if result["reasons"] else "",
         }
-        store.update_job(
+        done = store.update_job(
             job_id,
+            _guard_status=("RUNNING",),
             status="DONE",
             stage="REPORTING",
             summary=summary,
@@ -279,6 +327,10 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                 "function": {"status": function.get("status", "FAILED"), "ms": function.get("ms")},
             },
         )
+
+        if done.get("status") != "DONE":
+            _log("job_closed", jobId=job_id, status=done.get("status"))
+            return {"jobId": job_id, "status": done.get("status", "FAILED")}
 
         # Report: a PDF failure must never erase the verdict.
         try:
@@ -303,8 +355,9 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
         with contextlib.suppress(Exception):
             store.update_job(
                 job_id,
+                _guard_status=("QUEUED", "RUNNING"),
                 status="FAILED",
-                error={"code": "INTERNAL", "message": str(exc)[:300]},
+                error={"code": "INTERNAL", "message": "Pipeline failed; see server logs."},
             )
         raise
 

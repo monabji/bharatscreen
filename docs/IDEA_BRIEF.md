@@ -48,7 +48,7 @@ The benchmark runs the same production code on all 286 reference records:
 |---|---:|---:|
 | False-negative rate | 39.2% | **0.0%** |
 | Recoded sequences missed | 13 of 20 | **0 of 20** |
-| BLOCK-only precision | 0.92 | 0.97 |
+| BLOCK-only precision | 1.00 | 0.99 |
 
 The workload is deliberately honest: native toxin rows are scored leave-one-out, recoded rows are
 absent from the homology database, and the limitations are published on the benchmark page.

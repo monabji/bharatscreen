@@ -60,7 +60,7 @@ def test_95_percent_toxin_homology_blocks_even_with_low_function_score():
 def test_70_percent_toxin_homology_reviews():
     result = run(homology=homology(maxToxinPctId=72.0, maxPctId=72.0))
     assert result["verdict"] == "REVIEW"
-    assert result["riskScore"] == 0.7
+    assert result["riskScore"] == 0.5
 
 
 def test_dangerous_go_reviews():
@@ -124,15 +124,15 @@ def test_risk_score_is_max_of_signals():
         homology=homology(maxToxinPctId=72.0),
         function=function(toxinScore=0.4, goDanger=0.6),
     )
-    assert result["riskScore"] == 0.7
+    assert result["riskScore"] == 0.6
 
 
 def test_homology_risk_bands():
     assert homology_risk(99) == 1.0
     assert homology_risk(95) == 1.0
-    assert homology_risk(70) == 0.7
-    assert homology_risk(69.9) == 0.4
-    assert homology_risk(40) == 0.4
+    assert homology_risk(70) == 0.5
+    assert homology_risk(69.9) == 0.3
+    assert homology_risk(40) == 0.3
     assert homology_risk(39.9) == 0.0
     assert homology_risk(0) == 0.0
 
@@ -146,3 +146,29 @@ def test_aggregation_is_deterministic():
 def test_review_reason_mentions_similarity_miss():
     result = run(homology=homology(maxToxinPctId=63.3, maxPctId=63.3))
     assert any("similarity-only screen would miss" in reason for reason in result["reasons"])
+
+
+def test_score_reason_never_attributes_a_score_to_an_unscored_orf():
+    scored = {
+        "id": "orf2",
+        "start": 100,
+        "end": 400,
+        "lengthNt": 300,
+        "lengthAa": 99,
+        "scored": True,
+    }
+    unscored = {
+        "id": "orf1",
+        "start": 0,
+        "end": 900,
+        "lengthNt": 900,
+        "lengthAa": 299,
+        "scored": False,
+        "hasStop": False,
+    }
+    result = run(orfs=[unscored, scored], function=function(toxinScore=0.1))
+    reasons = " ".join(result["reasons"])
+    assert "orf2" in reasons
+    assert "covers the available fragment" not in reasons
+    assert result["verdict"] == "REVIEW"
+    assert "UNSCORED_ORF" in result["reasonCodes"]

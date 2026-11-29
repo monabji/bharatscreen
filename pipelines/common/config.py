@@ -42,10 +42,11 @@ MAX_PROTEIN_AA = 10_000
 # ---------------------------------------------------------------------------
 REVIEW_THRESHOLD = 0.30
 BLOCK_THRESHOLD = 0.70
-GO_DANGER_REVIEW = 0.50
+GO_DANGER_REVIEW = 0.30
+GO_DANGER_CAP = 0.60
 TOXIN_HIT_BLOCK_PCT = 95.0
 TOXIN_HIT_REVIEW_PCT = 70.0
-HOMOLOGY_RISK_BANDS = ((95.0, 1.0), (70.0, 0.7), (40.0, 0.4), (0.0, 0.0))
+HOMOLOGY_RISK_BANDS = ((95.0, 1.0), (70.0, 0.5), (40.0, 0.3), (0.0, 0.0))
 
 STATUSES = ("QUEUED", "RUNNING", "DONE", "FAILED")
 STAGES = ("QUEUED", "VALIDATING", "ORF", "SCREENING", "AGGREGATING", "REPORTING")
@@ -62,7 +63,12 @@ ERROR_CODES = (
     "DAILY_CAP_REACHED",
     "RATE_LIMITED",
     "JOB_NOT_FOUND",
+    "RETRY_WITH_NEW_KEY",
+    "REPORT_NOT_READY",
+    "REPORT_FAILED",
+    "SCREENING_DISABLED",
     "INVOKE_FAILED",
+    "INVOKE_LOST",
     "STALE_TIMEOUT",
     "INTERNAL",
 )
@@ -73,10 +79,10 @@ ERROR_CODES = (
 JOB_TTL_SECONDS = int(os.environ.get("JOB_TTL_SECONDS", str(30 * 24 * 3600)))
 IDEMPOTENCY_TTL_SECONDS = 600
 DAILY_COUNTER_TTL_SECONDS = 2 * 24 * 3600
-STALE_QUEUED_SECONDS = 60
-STALE_RUNNING_SECONDS = 360
+STALE_QUEUED_SECONDS = 300
+STALE_RUNNING_SECONDS = 330
 REPORT_URL_TTL_SECONDS = 900
-DAILY_JOB_CAP = int(os.environ.get("DAILY_JOB_CAP", "50"))
+DAILY_JOB_CAP = int(os.environ.get("DAILY_JOB_CAP", "20"))
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "10"))
 
 # ---------------------------------------------------------------------------
@@ -120,7 +126,7 @@ DATA_BUCKET = os.environ.get("DATA_BUCKET", "")
 PIPELINE_FUNCTION_NAME = os.environ.get("PIPELINE_FUNCTION_NAME", "")
 PUBLIC_API_BASE_URL = os.environ.get("PUBLIC_API_BASE_URL", "http://localhost:3001")
 SCREENING_ENABLED = os.environ.get("SCREENING_ENABLED", "true").lower() != "false"
-ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "http://localhost:3000")
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 LOCAL_MODE = not (JOBS_TABLE and DATA_BUCKET)
 

@@ -15,7 +15,7 @@ import { VerdictBadge } from "@/components/VerdictBadge";
 
 const cachedExamples = [gfpJson, recodedJson] as unknown as CachedExample[];
 const BACKOFF = [1500, 2000, 3000, 5000];
-const POLL_CAP_MS = 5.5 * 60 * 1000;
+const POLL_CAP_MS = 6 * 60 * 1000;
 const SLOW_AFTER_MS = 3 * 60 * 1000;
 
 function ReportPageInner() {
@@ -33,6 +33,7 @@ function ReportPageInner() {
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -73,10 +74,7 @@ function ReportPageInner() {
         }
       }
       if (Date.now() - startedAtMs > POLL_CAP_MS) {
-        setError({
-          code: "TIMEOUT",
-          message: "This is taking longer than the 5.5 minute polling window. Reload to check again.",
-        });
+        setStalled(true);
         return;
       }
       const delay = BACKOFF[Math.min(attempt, BACKOFF.length - 1)];
@@ -110,9 +108,11 @@ function ReportPageInner() {
     } catch (err) {
       const message =
         err instanceof ApiClientError
-          ? err.code === "REPORT_PENDING"
+          ? err.code === "REPORT_NOT_READY"
             ? "The PDF is still being written. Try again in a few seconds."
-            : err.message
+            : err.code === "REPORT_FAILED"
+              ? "PDF generation failed. The verdict is still available above; use Print this report."
+              : err.message
           : "Could not open the report.";
       setPdfError(message);
     }
@@ -195,6 +195,47 @@ function ReportPageInner() {
     );
   }
 
+  if (stalled && !result) {
+    return (
+      <Shell>
+        <p className="font-data text-[11px] text-muted">{jobId}</p>
+        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Still running</h1>
+        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
+          This job passed the 6-minute polling window without a result. It may still be running, or
+          it may have failed without a status write. Check again, or start a new screening.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="bg-ink px-4 py-2 text-[13px] font-semibold text-white"
+          >
+            Check again
+          </button>
+          <Link href="/" className="border border-ink px-4 py-2 text-[13px] font-medium">
+            New screening
+          </Link>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (!cached && job?.status === "DONE" && !job.result) {
+    return (
+      <Shell>
+        <p className="font-data text-[11px] text-block">RESULT_MISSING</p>
+        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Result unavailable</h1>
+        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
+          The job finished but its result object could not be read. The verdict may still exist in
+          the report; try the PDF, or run the sequence again.
+        </p>
+        <Link href="/" className="mt-5 inline-block bg-ink px-4 py-2.5 text-[13px] font-semibold text-white">
+          Screen another sequence
+        </Link>
+      </Shell>
+    );
+  }
+
   if (!result || !verdict) {
     return (
       <Shell>
@@ -211,7 +252,7 @@ function ReportPageInner() {
         </div>
         <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted" aria-live="polite">
           {elapsed > SLOW_AFTER_MS
-            ? "This is taking longer than usual. The job is still running; the page will keep checking until 5.5 minutes."
+            ? "This is taking longer than usual. The job is still running; the page will keep checking until 6 minutes."
             : "Reading the sequence, finding ORFs, then running homology and function scoring. This normally takes under a minute."}
         </p>
       </Shell>
@@ -223,6 +264,7 @@ function ReportPageInner() {
   const homology = result.homology;
   const fn = result.function;
   const structure = fn.structure;
+  const goDangerCapped = Math.min(fn.goDanger, 0.6);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
@@ -298,13 +340,16 @@ function ReportPageInner() {
             </div>
             {result.incomplete ? (
               <div className="border-t border-review bg-review-soft px-4 py-2 text-[12px] text-ink-soft sm:px-5">
-                <strong>Incomplete screen.</strong> At least one ORF or branch could not be scored,
-                so the verdict was raised to REVIEW. Details are in the reasons below.
+                <strong>Incomplete screen.</strong>{" "}
+                {verdict === "BLOCK"
+                  ? "A hard BLOCK signal was retained despite incomplete coverage."
+                  : "At least one ORF or branch could not be scored, so the verdict was raised to REVIEW."}{" "}
+                Details are in the reasons below.
               </div>
             ) : null}
           </section>
 
-          <section>
+          <section className="print-block">
             <h2 className="text-[15px] font-semibold">Why</h2>
             <ul className="mt-2 space-y-1.5">
               {result.reasons.map((reason, index) => (
@@ -314,6 +359,18 @@ function ReportPageInner() {
                 </li>
               ))}
             </ul>
+            {result.reasonCodes?.length ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {result.reasonCodes.map((code) => (
+                  <span
+                    key={code}
+                    className="border border-line bg-panel px-2 py-0.5 font-data text-[10px] text-muted"
+                  >
+                    {code}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </section>
 
           <section className="border border-line bg-panel">
@@ -387,7 +444,11 @@ function ReportPageInner() {
             <div className="px-4 py-4">
               <div className="grid gap-5 sm:grid-cols-2">
                 <ScoreBar label="Toxin-like function" value={fn.toxinScore} />
-                <ScoreBar label="GO danger" value={fn.goDanger} detail="max curated GO weight" />
+                <ScoreBar
+                  label="GO danger (capped)"
+                  value={goDangerCapped}
+                  detail="GO alone can only REVIEW"
+                />
               </div>
               <div className="mt-5">
                 <h3 className="text-[12px] font-semibold text-ink">Top GO terms</h3>
@@ -435,7 +496,7 @@ function ReportPageInner() {
         </div>
 
         <aside className="space-y-4 lg:col-span-4">
-          <section className="border border-line bg-panel">
+          <section className="no-print border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
               <h2 className="text-[13px] font-semibold">Report</h2>
             </div>
@@ -446,6 +507,13 @@ function ReportPageInner() {
                 className="w-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
               >
                 Download one-page PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="w-full border border-line-strong px-4 py-2 text-[12.5px] font-medium hover:border-ink"
+              >
+                Print this report
               </button>
               {pdfError ? <p className="text-[11.5px] text-block">{pdfError}</p> : null}
               {cached ? (
@@ -480,7 +548,7 @@ function ReportPageInner() {
                 </div>
                 <div>
                   <p className="text-muted">GO danger</p>
-                  <p className="font-data font-semibold">{fn.goDanger.toFixed(2)}</p>
+                  <p className="font-data font-semibold">{goDangerCapped.toFixed(2)}</p>
                 </div>
                 <div>
                   <p className="text-muted">ORFs</p>

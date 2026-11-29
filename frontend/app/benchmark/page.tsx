@@ -136,9 +136,9 @@ export default function BenchmarkPage() {
         <section className="lg:col-span-7">
           <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Where the baseline goes blind</h2>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
-            The recoded set keeps each toxin&apos;s protein sequence but changes codon usage until DNA
-            identity falls to 62–66%. A 70% identity rule passes them. The function branch sees the
-            protein, not just the DNA.
+            The recoded set keeps each toxin&apos;s protein sequence but changes codon usage until
+            DNA identity to its parent falls to 62–66%. A 70% identity rule still passes 13 of the
+            20. The function branch sees the protein, not just the DNA.
           </p>
           <div className="mt-5 space-y-4">
             {fnrBars.map((bar) => (
@@ -218,6 +218,13 @@ export default function BenchmarkPage() {
           <div className="flex gap-3 text-[11.5px]">
             <a href="/data/benchmark.csv" className="border-b border-ink font-medium text-ink" download>
               Download CSV
+            </a>
+            <a
+              href="/data/benchmark.homology_false_negatives.csv"
+              className="border-b border-line-strong text-muted"
+              download
+            >
+              Homology false negatives
             </a>
             <a href="/data/benchmark.json" className="border-b border-line-strong text-muted" download>
               JSON

@@ -109,11 +109,12 @@ def test_missing_fasta_returns_400(store):
 def test_daily_cap(store, monkeypatch):
     monkeypatch.setattr(store_module, "DAILY_JOB_CAP", 2)
     calls: list[str] = []
-    for _ in range(2):
-        body = {"fasta": FASTA.replace(">gfp", f">gfp{_}" )}  # distinct hash per job
+    for index in range(2):
+        # Distinct sequences (not just distinct headers) so the content hash differs.
+        body = {"fasta": f">gfp{index}\n{GFP}{'A' * (index + 1)}\n"}
         post(store, calls, body)
     with pytest.raises(service.ApiError) as exc:
-        post(store, calls, {"fasta": FASTA.replace(">gfp", ">different")})
+        post(store, calls, {"fasta": f">different\n{GFP}AAAA\n"})
     assert exc.value.code == "DAILY_CAP_REACHED"
     assert exc.value.status == 429
 
@@ -121,7 +122,7 @@ def test_daily_cap(store, monkeypatch):
 def test_stale_queued_job_becomes_failed(store):
     calls: list[str] = []
     _, body = post(store, calls)
-    old = (datetime.now(UTC) - timedelta(seconds=61)).isoformat().replace("+00:00", "Z")
+    old = (datetime.now(UTC) - timedelta(seconds=301)).isoformat().replace("+00:00", "Z")
     store.update_job(body["jobId"], createdAt=old)
     payload = service.get_job(job_id=body["jobId"], store=store)
     assert payload["status"] == "FAILED"
@@ -131,8 +132,12 @@ def test_stale_queued_job_becomes_failed(store):
 def test_stale_running_job_becomes_failed(store):
     calls: list[str] = []
     _, body = post(store, calls)
-    old = (datetime.now(UTC) - timedelta(seconds=361)).isoformat().replace("+00:00", "Z")
-    store.update_job(body["jobId"], status="RUNNING", createdAt=old)
+    old = (datetime.now(UTC) - timedelta(seconds=331)).isoformat().replace("+00:00", "Z")
+    job = store.get_job(body["jobId"])
+    job["status"] = "RUNNING"
+    job["createdAt"] = old
+    job["updatedAt"] = old
+    store._write_json(store._job_path(body["jobId"]), job)
     payload = service.get_job(job_id=body["jobId"], store=store)
     assert payload["status"] == "FAILED"
     assert payload["error"]["code"] == "STALE_TIMEOUT"
@@ -150,8 +155,32 @@ def test_report_pending_returns_409(store):
     _, body = post(store, calls)
     with pytest.raises(service.ApiError) as exc:
         service.get_report(job_id=body["jobId"], store=store)
-    assert exc.value.code == "REPORT_PENDING"
+    assert exc.value.code == "REPORT_NOT_READY"
     assert exc.value.status == 409
+
+
+def test_client_scoped_hash_does_not_cross_dedupe(store):
+    calls: list[str] = []
+    body = {"filename": "gfp.fasta", "fasta": FASTA, "clientId": "client-a"}
+    _, first = post(store, calls, body)
+    _, second = post(store, calls, body)
+    assert first["jobId"] == second["jobId"]
+    _, third = post(store, calls, {**body, "clientId": "client-b"})
+    assert third["jobId"] != first["jobId"]
+    assert len(calls) == 2
+
+
+def test_failed_duplicate_requires_a_new_key(store):
+    calls: list[str] = []
+    body = {"filename": "gfp.fasta", "fasta": FASTA, "clientId": "client-fail"}
+    _, first = post(store, calls, body)
+    store.update_job(first["jobId"], status="FAILED", error={"code": "INTERNAL", "message": "x"})
+    with pytest.raises(service.ApiError) as exc:
+        post(store, calls, body)
+    assert exc.value.code == "RETRY_WITH_NEW_KEY"
+    assert exc.value.status == 409
+    _, retry = post(store, calls, {**body, "clientId": "client-fail-2"})
+    assert retry["jobId"] != first["jobId"]
 
 
 def test_ready_report_returns_url(store):
