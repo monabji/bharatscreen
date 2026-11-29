@@ -54,7 +54,7 @@
 ## Council
 
 - [x] Consolidated Council review recorded in `reviews/phase-consolidated-council.md`
-- [x] All Must-fix items closed (verification round: DeepSeek 8/10, Muse 9/10)
+- [x] All Must-fix items closed (verification round: DeepSeek 8/10, Muse 9/10, GLM 8.5/10)
 
 ## Sign-off
 
