@@ -46,3 +46,10 @@ docs/out/
 # OS
 .DS_Store
 Thumbs.db
+tools/mmseqs/
+
+# Large runtime model export (built by make models, never committed)
+models/v1/esm2_onnx/
+
+# Generated submission PDFs
+docs/out/
