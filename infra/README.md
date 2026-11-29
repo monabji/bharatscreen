@@ -32,6 +32,8 @@ notifications.
    pipx install aws-sam-cli
    ```
 4. Docker running locally (for the pipeline image).
+5. `python3.12` on `PATH` for `sam build` (the system Python may be newer). If needed:
+   `export PATH="$PWD/.venv/bin:$PATH"` after `make setup`.
 
 ## Build and deploy
 

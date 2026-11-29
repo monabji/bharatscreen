@@ -4,8 +4,7 @@
 FROM public.ecr.aws/lambda/python:3.12
 
 ARG TARGETARCH=x86_64
-ARG MMSEQS_VERSION=20-ae60e
-ARG MMSEQS_URL=https://github.com/soedinglab/MMseqs2/releases/download/${MMSEQS_VERSION}/mmseqs-linux-avx2.tar.gz
+ARG MMSEQS_URL=https://github.com/soedinglab/MMseqs2/releases/download/20-ae60e/mmseqs-linux-avx2.tar.gz
 
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
