@@ -74,4 +74,33 @@ the same three delegates follows; the final scores and any new Must-fix are appe
 
 ## Verification round
 
-_Pending._
+| Delegate | Score |
+|---|---:|
+| DeepSeek V4.1 Flash 1017 | 8.0 / 10 |
+| Muse Spark 1.3 Contributor | 9.0 / 10 |
+| GLM 5.3 Flash | pending |
+
+### Verification must-fix (closed)
+
+- **Expired IDEM/HASH pointers** — an expired but not-yet-TTL-deleted pointer cancelled the
+  transaction and surfaced as a 500. The `Put` conditions now accept `ttl < now`, and the local
+  store has a parity test.
+- **Eventually consistent read-back** — `update_job` now uses `ReturnValues=ALL_NEW`; `get_job`
+  uses `ConsistentRead=True`, so a successful guarded write is never misread as `JOB_CLOSED`.
+- **Build Summary drift** — the stale-window lines now say 300 s / 330 s; the PDFs and submission
+  pack were regenerated.
+- **Truncated-ORF scoring** — an intermediate change scored 3′-truncated ORFs with a note. The
+  verification round flagged this as a re-opened fail-open; it was reverted. Truncated ORFs are
+  unscored → `PARTIAL` → `REVIEW`. The resulting 53.8 % triage FPR is published with its cause
+  (1500-nt fragments often lack a stop), while BLOCK precision stays 0.99.
+
+### Verification notes
+
+- DeepSeek independently recomputed all 286 benchmark rows from `benchmark.csv` (286/286 match),
+  reproduced identity-cluster 0.9732 and family-held-out 0.6964 from `embeddings.npz`, and ran the
+  clean-archive test suite (114 passed).
+- Muse ran the aggregate/homology/API/store tests and the GFP + ambiguous + unterminated pipeline
+  cases; no remaining Must-fix.
+- Both note the AWS paths (Dynamo transactions, IAM, cold start) are statically reviewed only; no
+  credentials. This is queued as HT-010/HT-012.
+- GLM's verification is pending; any new Must-fix will be appended here.
