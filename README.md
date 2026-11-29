@@ -6,90 +6,151 @@
 Paste a DNA order, get a PASS / REVIEW / BLOCK report in under three minutes — built for Indian
 university labs.
 
-> **Safety first.** BharatScreen is a defensive, advisory screening tool. It cannot design,
-> optimize, or synthesize biological agents, and it never clears a sequence for use. Every
-> REVIEW or BLOCK requires a PI and Institutional Biosafety Committee sign-off.
-> Read [`SAFETY.md`](SAFETY.md) before contributing or deploying.
+> **Advisory only.** BharatScreen is a defensive screening tool. It cannot design, optimize, or
+> synthesize biological agents, and it never clears a sequence for use. Every REVIEW or BLOCK
+> requires PI and Institutional Biosafety Committee sign-off. Read [`SAFETY.md`](SAFETY.md) first.
 
 ## Why
 
 Any student can order synthetic DNA. The usual check is a BLAST hit against a US select-agent
 list, which misses codon-recoded sequences, novel variants, and India-relevant hazards. BharatScreen
-adds a **function** layer: ORFs are translated, embedded with a small protein language model, scored
-for toxin-like function and GO terms, and combined with a homology baseline into one explainable
-verdict.
+adds a **function** layer: ORFs are translated, embedded with a small protein language model,
+scored for toxin-like function and GO terms, and combined with a DNA homology baseline into one
+explainable verdict.
 
 ## What works today
 
-- Six-frame ORF detection (ATG→STOP, ≥75 nt, both strands) with per-ORF translation.
-- DNA homology baseline (21-mer index + edit-distance identity) against a 300-sequence public,
-  non-hazardous reference set. Reports the top hits and whether homology was blind to a recoded
-  toxin.
-- ESM-2 (35M) protein embeddings → calibrated toxin head + GO kNN with a curated danger map.
-- Deterministic risk aggregator (PASS < 0.30 · REVIEW 0.30–0.70 · BLOCK > 0.70, ≥95 % toxin
-  identity is an automatic BLOCK) with plain-language reasons.
-- One-page PDF report, JSON report, benchmark page with false-negative analysis.
-- Local API (`:8000`) and Next.js frontend (`:3000`) that run the **real** pipeline, plus a SAM
-  template for the AWS Free Tier deployment.
+- Six-frame ORF detection (ATG→STOP, ≥75 nt, both strands), 20-ORF cap.
+- MMseqs2 DNA homology against 286 public, non-hazardous fragments. Recoded toxins land at
+  62.6–66.2 % identity — below the 70 % policy line.
+- ESM-2 35M **int8 ONNX** embeddings → calibrated toxin head → GO kNN → nearest-fold proxy.
+- Deterministic aggregation: PASS < 0.30 · REVIEW 0.30–0.70 · BLOCK > 0.70 · ≥95 % toxin identity
+  is an automatic BLOCK. Incomplete screening fails closed to REVIEW.
+- One-page fpdf2 PDF, a JSON report, a static benchmark with false-negative analysis, and a
+  policy note mapped to DBT 2017.
+- Local API + Next.js frontend run the **real** pipeline; a SAM stack deploys the same code to AWS.
 
-## Quick start (no AWS account needed)
+### Benchmark (286 records, same production modules)
+
+| | Homology baseline (70 %) | BharatScreen |
+|---|---:|---:|
+| False-negative rate | 39.2 % | **0.0 %** |
+| Recoded missed | 13 / 20 | **0 / 20** |
+| BLOCK-only precision | 0.92 | **0.97** |
+
+Evidence: [`benchmark.csv`](benchmark.csv) · [`benchmark.metrics.json`](benchmark.metrics.json) ·
+[`frontend/public/data/benchmark.json`](frontend/public/data/benchmark.json).
+
+## Quick start (no AWS account)
 
 ```bash
-make install          # .venv + Python deps + frontend deps
-make dataset          # optional: rebuild datasets/v1 from public accessions
-make embeddings       # ESM-2 embeddings for the reference set
-make train            # toxin head + GO index
-make bench            # benchmark.csv + metrics.json
-make api              # http://localhost:8000/docs
-make web              # http://localhost:3000
+make setup          # .venv, Python deps, frontend deps, MMseqs2 binary
+make models         # dataset -> MMseqs DB -> embeddings -> head -> ONNX int8 (first run ~5 min)
+make api            # http://localhost:3001/docs
+make web            # http://localhost:3000
 ```
 
-The API falls back to a local file-backed store when `JOBS_TABLE` is unset, so the full
+Demo pages:
+
+- `/` — upload or paste, two cached worked examples
+- `/report?example=gfp` — cached PASS report + PDF
+- `/report?example=recoded-toxin` — cached BLOCK report + PDF
+- `/benchmark`, `/policy`
+
+The API falls back to a file-backed store when `JOBS_TABLE` is unset, so the full
 upload → verdict → PDF path works offline.
+
+### End-to-end check
+
+```bash
+make smoke          # health -> GFP PASS -> recoded BLOCK -> PDF
+make preflight      # models, dataset, benchmark, frontend, API checks
+make test           # 100+ tests
+```
+
+## API
+
+```bash
+curl -s -X POST http://localhost:3001/jobs \
+  -H 'content-type: application/json' \
+  -d '{"filename":"gfp.fasta","fasta":">gfp\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAAGACCCGCGCCGAGGTGAAGTTCGAGGGCGACACCCTGGTGAACCGCATCGAGCTGAAGGGCATCGACTTCAAGGAGGACGGCAACATCCTGGGGCACAAGCTGGAGTACAACTACAACAGCCACAACGTCTATATCATGGCCGACAAGCAGAAGAACGGCATCAAGGTGAACTTCAAGATCCGCCACAACATCGAGGACGGCAGCGTGCAGCTCGCCGACCACTACCAGCAGAACACCCCCATCGGCGACGGCCCCGTGCTGCTGCCCGACAACCACTACCTGAGCACCCAGTCCGCCCTGAGCAAAGACCCCAACGAGAAGCGCGATCACATGGTCCTGCTGGAGTTCGTGACCGCCGCCGGGATCACTCTCGGCATGGACGAGCTGTACAAGTAA\n"}'
+# 202 {"jobId":"…","status":"QUEUED","pollUrl":"…/jobs/…"}
+
+curl -s http://localhost:3001/jobs/<jobId>        # status, stage, summary; result when DONE
+curl -s http://localhost:3001/jobs/<jobId>/report # {"url": "...", "expiresIn": 900}
+```
+
+Limits: 20 records, 10,000 nt each, 50,000 nt total, 200 KB body, 50 jobs/day.
+Errors: `INVALID_FASTA`, `TOO_MANY_SEQUENCES`, `SEQUENCE_TOO_LONG`, `TOTAL_TOO_LONG`,
+`BODY_TOO_LARGE`, `DAILY_CAP_REACHED`, `JOB_NOT_FOUND`, `INVOKE_FAILED`, `STALE_TIMEOUT`.
+
+## Architecture
+
+```text
+Amplify (Next.js static export)
+  → API Gateway HTTP API
+  → API Lambda (zip, 256 MB / 10 s): validate, idempotency, daily cap
+  → async invoke
+  → Pipeline Lambda (container, 3 GB / 300 s): ORF → [MMseqs2 ∥ ONNX function] → aggregate → PDF
+  → S3 (uploads, intermediates, results, reports, models, datasets)
+  → DynamoDB (jobs, idempotency pointers, daily counter, TTL 30d)
+  → CloudWatch alarms + $5/$10 budgets
+```
+
+One pipeline Lambda, one cold start, no Step Functions in the MVP, no VPC/NAT/EFS/GPU.
+Full contracts: [`ARCHITECTURE.md`](ARCHITECTURE.md). Deploy runbook: [`infra/README.md`](infra/README.md).
+
+## Deploy (Free Tier, ap-south-1)
+
+```bash
+make models
+export AWS_REGION=ap-south-1 ALERT_EMAIL=you@example.com
+cd infra && ./deploy.sh --guided
+```
+
+Then connect Amplify to the repo with [`amplify.yml`](amplify.yml), set `NEXT_PUBLIC_API_URL` to the
+`ApiUrl` output, and lock `AllowedOrigin` to the Amplify domain. If credentials are absent, the
+deploy is queued in [`HUMAN_TASKS.md`](HUMAN_TASKS.md); the local demo is already green.
 
 ## Repository layout
 
-```
-frontend/            Next.js app (static export, Amplify-ready)
-api/                 Local FastAPI server + Lambda handler (same routes)
+```text
+frontend/            Next.js static export (4 pages, cached examples)
+api/                 Shared API service + local FastAPI server + Lambda handler
 pipelines/
   common/            limits, FASTA validation, hashing
   orf/               six-frame ORF caller
-  homology/          k-mer + edit-distance baseline
-  toxin_go/          ESM-2 embeddings, toxin head, GO kNN, aggregator
+  homology/          MMseqs2 DNA baseline + native DB builder
+  toxin_go/          ONNX embeddings, toxin head, GO kNN, aggregator
   dataset/           accession fetch, recoding, manifest build
-  benchmark/         full-dataset evaluation + metrics
-  report/            one-page PDF
-datasets/v1/         manifest.csv, sequences.fasta, DATASHEET.md
-models/              toxin head, GO index, embeddings (small, committed)
-infra/               SAM template, Dockerfile, deploy runbook
+  benchmark/         full-dataset evaluation + cached examples
+  report/            one-page fpdf2 PDF
+  pipeline.py        the only pipeline executor
+  store.py           DynamoDB/S3 store + local file store
+datasets/v1/         manifest, sequences, annotations, datasheet, stats
+models/v1/           head, GO index, fold library, MMseqs DB, ONNX (gitignored)
+infra/               SAM template, Dockerfile.bio, deploy runbook
 policy/              India-aligned policy note
-reviews/             council verdicts per phase
-docs/                decisions, demo script, build summary
+reviews/             architecture + council records
+docs/                idea brief, build summary, demo script, decisions
 ```
 
-## Deployment (AWS Free Tier, ap-south-1)
-
-`infra/deploy.sh` builds the pipeline container, pushes it to ECR, and deploys the SAM stack
-(S3 + DynamoDB + HTTP API + Step Functions Express + Lambdas + $5 budget alarm). See
-[`infra/README.md`](infra/README.md) and the human queue in [`HUMAN_TASKS.md`](HUMAN_TASKS.md).
-
-## Documentation
-
-- [`PRD.md`](PRD.md) — product truth
-- [`phases.md`](phases.md) — execution phases and exit criteria
-- [`SAFETY.md`](SAFETY.md) — guardrails (outranks everything else)
-- [`datasets/DATASHEET.md`](datasets/DATASHEET.md) — dataset provenance and limits
-- [`policy/POLICY_NOTE.md`](policy/POLICY_NOTE.md) — India policy mapping
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architecture decisions
-
-## Tests
+## Tests and evidence
 
 ```bash
-make test     # pytest: ORF, homology, aggregator, API, report
-make lint     # ruff + eslint
+make test      # pytest: ORF, homology, aggregator, API, report, dataset, pipeline
+make lint      # ruff + eslint
+make bench     # regenerate benchmark + frontend data (deterministic hash)
+make docs      # Idea Brief / Build Summary / Policy Note PDFs
 ```
 
-## Licence
+## Safety, privacy, limits
 
-Research and hackathon prototype. Not for clinical, regulatory, or commercial screening use.
+- Public BSL1/BSL2-demo fragments only; `scripts/filter_select_agents.py` fails closed.
+- No full select-agent genome, no full holotoxin, no BSL-3/4 data.
+- No LLM in scoring or report wording.
+- Sequences are stored under a random job id for 30 days; logs contain hashes and stages, not bases.
+- Small model, short fragments, 400 aa scoring cap, structure deferred above 150 aa, human review
+  mandatory. A PASS is not a safety certificate.
+
+Licence: research and hackathon prototype. Not for clinical, regulatory, or commercial screening.
