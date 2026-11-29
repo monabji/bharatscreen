@@ -68,9 +68,11 @@ def _retry(fn, attempts: int = 2):
     raise last  # type: ignore[misc]
 
 
-def _combine_homology(records: list[FastaRecord]) -> dict:
+def _combine_homology(
+    records: list[FastaRecord], exclude_ids: set[str] | None = None
+) -> dict:
     started = time.perf_counter()
-    payloads = [search(record.sequence) for record in records]
+    payloads = [search(record.sequence, exclude_ids=exclude_ids) for record in records]
     hits = []
     for payload in payloads:
         hits.extend(payload.get("topHits", []))
@@ -88,7 +90,14 @@ def _combine_homology(records: list[FastaRecord]) -> dict:
     }
 
 
-def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = None) -> dict:
+def run_job(
+    job_id: str,
+    fasta: str,
+    store=None,
+    *,
+    input_meta: dict | None = None,
+    exclude_ids: set[str] | None = None,
+) -> dict:
     store = store or get_store()
     input_meta = input_meta or {}
     started = time.perf_counter()
@@ -148,7 +157,7 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
 
         def homology_task() -> dict:
             try:
-                payload = _retry(lambda: _combine_homology(records))
+                payload = _retry(lambda: _combine_homology(records, exclude_ids))
                 advance(
                     branches={"homology": {"status": payload["status"], "ms": payload["ms"]}}
                 )

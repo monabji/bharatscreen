@@ -81,7 +81,7 @@
           "organism": "Bacillus subtilis (strain 168)"
         }
       ],
-      "ms": 39
+      "ms": 38
     },
     "function": {
       "status": "OK",
@@ -147,8 +147,8 @@
           "toxinScore": 0.0
         }
       ],
-      "batchMs": 285,
-      "ms": 285
+      "batchMs": 281,
+      "ms": 281
     },
     "input": {
       "filename": "recoded-toxin.fasta",

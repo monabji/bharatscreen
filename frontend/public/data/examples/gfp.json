@@ -12,7 +12,7 @@
     "riskScore": 0.052,
     "reasons": [
       "orf1 (238 aa): toxin-like function score 0.05.",
-      "Homology top hit is 100.0% identity but not to a toxin reference."
+      "Homology max toxin identity is 0.0% \u2014 a similarity-only screen would miss this sequence."
     ],
     "reasonCodes": [],
     "incomplete": false,
@@ -96,20 +96,10 @@
     "homology": {
       "status": "OK",
       "engine": "mmseqs2",
-      "maxPctId": 100.0,
+      "maxPctId": 0.0,
       "maxToxinPctId": 0.0,
-      "topHits": [
-        {
-          "hitId": "NEG-NCBI-058",
-          "label": "negative",
-          "pctId": 100.0,
-          "evalue": 0.0,
-          "alnLen": 900,
-          "accession": "M62653.1",
-          "organism": "Aequorea victoria"
-        }
-      ],
-      "ms": 96
+      "topHits": [],
+      "ms": 80
     },
     "function": {
       "status": "OK",
@@ -177,8 +167,8 @@
           "toxinScore": 0.003
         }
       ],
-      "batchMs": 3923,
-      "ms": 3923
+      "batchMs": 3833,
+      "ms": 3833
     },
     "input": {
       "filename": "gfp.fasta",
