@@ -79,17 +79,18 @@ def aggregate(
     h_risk = homology_risk(max_toxin_pct)
     risk = max(toxin_score, h_risk, go_danger)
 
-    top_orf = max(orfs, key=lambda orf: orf.get("lengthNt", 0), default=None)
-    if top_orf:
+    scored_orfs = [orf for orf in orfs if orf.get("scored")]
+    top_scored = max(scored_orfs, key=lambda orf: orf.get("lengthNt", 0), default=None)
+    if top_scored:
         reasons.append(
-            f"{top_orf['id']} ({top_orf['lengthAa']} aa): toxin-like function score "
+            f"{top_scored['id']} ({top_scored['lengthAa']} aa): toxin-like function score "
             f"{toxin_score:.2f}."
         )
-        if top_orf.get("hasStop") is False:
-            reasons.append(
-                "The longest ORF ends at the input boundary; the function score covers the "
-                "available fragment, not a complete protein."
-            )
+    elif orfs:
+        reasons.append(
+            "No ORF could be scored (ambiguous codons, missing stop, or over the length cap); "
+            "the function score is not available."
+        )
 
     if toxin_score >= BLOCK_THRESHOLD:
         reasons.append("Function score is at or above the 0.70 block threshold.")

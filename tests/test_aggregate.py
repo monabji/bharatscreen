@@ -146,3 +146,29 @@ def test_aggregation_is_deterministic():
 def test_review_reason_mentions_similarity_miss():
     result = run(homology=homology(maxToxinPctId=63.3, maxPctId=63.3))
     assert any("similarity-only screen would miss" in reason for reason in result["reasons"])
+
+
+def test_score_reason_never_attributes_a_score_to_an_unscored_orf():
+    scored = {
+        "id": "orf2",
+        "start": 100,
+        "end": 400,
+        "lengthNt": 300,
+        "lengthAa": 99,
+        "scored": True,
+    }
+    unscored = {
+        "id": "orf1",
+        "start": 0,
+        "end": 900,
+        "lengthNt": 900,
+        "lengthAa": 299,
+        "scored": False,
+        "hasStop": False,
+    }
+    result = run(orfs=[unscored, scored], function=function(toxinScore=0.1))
+    reasons = " ".join(result["reasons"])
+    assert "orf2" in reasons
+    assert "covers the available fragment" not in reasons
+    assert result["verdict"] == "REVIEW"
+    assert "UNSCORED_ORF" in result["reasonCodes"]

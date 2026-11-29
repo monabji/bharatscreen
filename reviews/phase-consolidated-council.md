@@ -78,7 +78,7 @@ the same three delegates follows; the final scores and any new Must-fix are appe
 |---|---:|
 | DeepSeek V4.1 Flash 1017 | 8.0 / 10 |
 | Muse Spark 1.3 Contributor | 9.0 / 10 |
-| GLM 5.3 Flash | pending |
+| GLM 5.3 Flash | 8.5 / 10 |
 
 ### Verification must-fix (closed)
 
@@ -93,6 +93,9 @@ the same three delegates follows; the final scores and any new Must-fix are appe
   verification round flagged this as a re-opened fail-open; it was reverted. Truncated ORFs are
   unscored → `PARTIAL` → `REVIEW`. The resulting 53.8 % triage FPR is published with its cause
   (1500-nt fragments often lack a stop), while BLOCK precision stays 0.99.
+- **Stale boundary wording** — the reverted behavior left a reason claiming the function score
+  “covers the available fragment” for an unscored ORF. The reason now names the best *scored* ORF,
+  or says no ORF could be scored; a regression test asserts the wording.
 
 ### Verification notes
 
@@ -103,4 +106,8 @@ the same three delegates follows; the final scores and any new Must-fix are appe
   cases; no remaining Must-fix.
 - Both note the AWS paths (Dynamo transactions, IAM, cold start) are statically reviewed only; no
   credentials. This is queued as HT-010/HT-012.
-- GLM's verification is pending; any new Must-fix will be appended here.
+- GLM independently verified the TTL/`ALL_NEW` fixes, the 29-row homology false-negative slice,
+  CSV↔metrics consistency, model artifact hashes and the pinned MMseqs2 search type. It also
+  flagged the mid-review drift: a contract test was briefly rewritten to encode a reverted
+  behavior. The end state is compliant; the process lesson is recorded here: a test must never be
+  changed to bless an undeclared behavior change.
