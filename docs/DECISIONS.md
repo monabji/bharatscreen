@@ -34,3 +34,4 @@ One line per decision. Newest last. Product scope lives in `PRD.md`; technical c
 | 2026-11-29 | Async pipeline invokes have retries=0 | A duplicate run is worse than a failed one; the UI can retry with a new key |
 | 2026-11-29 | The cached recoded example publishes its FASTA | It is checked-in, public, non-hazardous demo data; SAFETY's "never published" rule applies to user uploads, not the published demo set |
 | 2026-11-29 | MMseqs2 is pinned to release 20-ae60e | Reproducible image and DB format; no moving `latest` |
+| 2026-11-29 | Truncated ORFs (no stop at the input boundary) are scored, with `hasStop=false` and a reason | A fragment order is normal; refusing to score it would make half of harmless fragments REVIEW. Ambiguous `X` codons remain unscored |

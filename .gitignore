@@ -53,3 +53,5 @@ models/v1/esm2_onnx/
 
 # Generated submission PDFs
 docs/out/
+infra/build/
+.aws-sam/

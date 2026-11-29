@@ -126,7 +126,7 @@ DATA_BUCKET = os.environ.get("DATA_BUCKET", "")
 PIPELINE_FUNCTION_NAME = os.environ.get("PIPELINE_FUNCTION_NAME", "")
 PUBLIC_API_BASE_URL = os.environ.get("PUBLIC_API_BASE_URL", "http://localhost:3001")
 SCREENING_ENABLED = os.environ.get("SCREENING_ENABLED", "true").lower() != "false"
-ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "http://localhost:3000")
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 LOCAL_MODE = not (JOBS_TABLE and DATA_BUCKET)
 

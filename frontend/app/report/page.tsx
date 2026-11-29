@@ -252,7 +252,7 @@ function ReportPageInner() {
         </div>
         <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted" aria-live="polite">
           {elapsed > SLOW_AFTER_MS
-            ? "This is taking longer than usual. The job is still running; the page will keep checking until 5.5 minutes."
+            ? "This is taking longer than usual. The job is still running; the page will keep checking until 6 minutes."
             : "Reading the sequence, finding ORFs, then running homology and function scoring. This normally takes under a minute."}
         </p>
       </Shell>

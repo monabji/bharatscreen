@@ -123,9 +123,7 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                 item["recordId"] = record.rid
                 if multi:
                     item["id"] = f"r{index}_{orf.id}"
-                item["scored"] = (
-                    orf.length_aa <= MAX_SCORED_AA and orf.has_stop and "X" not in orf.protein
-                )
+                item["scored"] = orf.length_aa <= MAX_SCORED_AA and "X" not in orf.protein
                 item["_protein"] = orf.protein
                 orfs.append(item)
         orfs.sort(key=lambda item: (-item["lengthNt"], item["recordId"], item["start"]))

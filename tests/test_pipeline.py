@@ -110,13 +110,13 @@ def test_ambiguous_orf_fails_closed_to_review(tmp_path):
     assert result["orfs"][0]["scored"] is False
 
 
-def test_unterminated_orf_fails_closed_to_review(tmp_path):
+def test_unterminated_orf_is_scored_with_a_boundary_note(tmp_path):
     store = LocalStore(tmp_path)
     body = ">no-stop\n" + "ATG" + ("AAA" * 30) + "\n"
     result = run(store, "job-stop", body, "no-stop.fasta")
-    assert result["verdict"] == "REVIEW"
-    assert result["function"]["status"] == "PARTIAL"
-    assert result["orfs"][0]["scored"] is False
+    assert result["orfs"][0]["hasStop"] is False
+    assert result["orfs"][0]["scored"] is True
+    assert any("input boundary" in reason for reason in result["reasons"])
 
 
 def test_multi_record_input_is_screened(tmp_path):

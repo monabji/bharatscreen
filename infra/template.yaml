@@ -133,7 +133,7 @@ Resources:
       FunctionName: !Sub "bharatscreen-${StageName}-api"
       Runtime: python3.12
       Handler: api.handler.api_handler
-      CodeUri: ..
+      CodeUri: build/api
       Role: !GetAtt ApiRole.Arn
       MemorySize: 256
       Timeout: 10

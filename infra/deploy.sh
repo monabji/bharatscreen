@@ -43,6 +43,12 @@ echo "==> Logging in to ECR"
 aws ecr get-login-password --region "$REGION" | \
   docker login --username AWS --password-stdin "$REGISTRY"
 
+echo "==> Assembling the API zip source"
+"$ROOT/scripts/build_api_zip.sh"
+
+echo "==> Building the SAM application"
+(cd "$ROOT" && sam build --template-file "$HERE/template.yaml" --region "$REGION" --build-dir "$HERE/.aws-sam")
+
 echo "==> Building $IMAGE_URI"
 docker build -t "$IMAGE_URI" -f "$HERE/Dockerfile.bio" "$ROOT"
 
@@ -57,14 +63,14 @@ fi
 echo "==> Deploying stack $STACK"
 if [[ "${1:-}" == "--guided" ]]; then
   sam deploy --guided \
-    --template-file "$HERE/template.yaml" \
+    --template-file "$HERE/.aws-sam/build/template.yaml" \
     --stack-name "$STACK" \
     --region "$REGION" \
     --capabilities CAPABILITY_IAM \
     --parameter-overrides "${PARAMS[@]}"
 else
   sam deploy \
-    --template-file "$HERE/template.yaml" \
+    --template-file "$HERE/.aws-sam/build/template.yaml" \
     --stack-name "$STACK" \
     --region "$REGION" \
     --capabilities CAPABILITY_IAM \

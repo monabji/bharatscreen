@@ -135,7 +135,11 @@ def main() -> int:
         if len(orfs) > MAX_ORFS:
             truncated = True
             orfs = orfs[:MAX_ORFS]
-        scorable = [orf for orf in orfs if orf.length_aa <= MAX_SCORED_AA]
+        scorable = [
+            orf
+            for orf in orfs
+            if orf.length_aa <= MAX_SCORED_AA and "X" not in orf.protein
+        ]
         groups.append({"ids": [o.id for o in scorable], "proteins": [o.protein for o in scorable]})
         prepared.append((row, dna, orfs, truncated, scorable))
 

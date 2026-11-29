@@ -85,6 +85,11 @@ def aggregate(
             f"{top_orf['id']} ({top_orf['lengthAa']} aa): toxin-like function score "
             f"{toxin_score:.2f}."
         )
+        if top_orf.get("hasStop") is False:
+            reasons.append(
+                "The longest ORF ends at the input boundary; the function score covers the "
+                "available fragment, not a complete protein."
+            )
 
     if toxin_score >= BLOCK_THRESHOLD:
         reasons.append("Function score is at or above the 0.70 block threshold.")
