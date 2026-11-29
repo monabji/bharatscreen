@@ -1,0 +1,45 @@
+{
+  "records": 286,
+  "by_label": {
+    "background": 151,
+    "negative": 61,
+    "recoded": 20,
+    "toxin": 54
+  },
+  "by_family": {
+    "Cicer arietinum": 14,
+    "Escherichia coli K-12": 55,
+    "Mycobacterium tuberculosis H37Rv": 36,
+    "Oryza sativa": 23,
+    "Triticum aestivum": 22,
+    "dengue NS1 (non-infectious fragment)": 1,
+    "lab protein / human protein": 57,
+    "phospholipase (non-A2)": 18,
+    "phospholipase A2": 46,
+    "plasmid / reporter construct": 4,
+    "pore-forming cytolysin": 4,
+    "pore-forming hemolysin": 6
+  },
+  "by_tier": {
+    "BSL1": 175,
+    "BSL2-demo": 111
+  },
+  "total_nt": 213843,
+  "gc_percent": 51.77,
+  "recoded_identity": {
+    "n": 20,
+    "min": 62.56,
+    "mean": 64.21,
+    "max": 66.21
+  },
+  "go_annotated": 276,
+  "filter": {
+    "total": 286,
+    "kept": 286,
+    "dropped": 0,
+    "by_reason": {},
+    "drops": []
+  },
+  "manifest_sha256": "7b0c4537acb8e66ab0d2c2f2dfb1c2a73a3e0c7585edb9937468d9870e5c7e2a",
+  "sequences_sha256": "51669f23dd94d6cac02e8d917a6edc95a2a9651c17a58dfbeea4786147882133"
+}
