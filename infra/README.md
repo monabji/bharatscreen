@@ -1,84 +1,92 @@
 # Infrastructure runbook — BharatScreen on AWS Free Tier
 
-Everything is one SAM stack in **ap-south-1** plus one ECR image. No NAT Gateway, no VPC, no
-always-on compute. Idle cost is **$0**.
+One SAM stack in **ap-south-1**, one container image, two Lambdas. No Step Functions, no VPC, no
+NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
 
 ## What the stack creates
 
 | Resource | Purpose | Free Tier position |
 |---|---|---|
-| S3 bucket `bharatscreen-<account>-<region>` | uploads, reports, dataset snapshot | 5 GB, 20k GET, 2k PUT |
-| DynamoDB `jobs` (on-demand, TTL 30d) | job status and scores | 25 GB always free |
-| HTTP API (`/{proxy+}`) | POST /jobs, GET /jobs/{id}, /benchmark, /health | 1M req/month (12 mo) |
-| Step Functions **Express** | ORF → [homology ∥ toxin+GO] → aggregate → report | 400k GB-s/month |
-| 7 Lambda functions (container image) | API + 6 pipeline steps | 400k GB-s, 1M req |
-| ECR | one image, ~1.2 GB | 500 MB free (rest ≈ $0.10/GB-mo) |
-| CloudWatch Logs | 14-day retention, hashes only | 5 GB |
-| Budgets + SNS | $5 monthly alarm | first 2 budgets free |
+| S3 `bharatscreen-data-<account>-<region>` | uploads, intermediates, results, reports, models, datasets | 5 GB, 20k GET, 2k PUT |
+| DynamoDB `bharatscreen-jobs` (pk/sk, TTL) | jobs, idempotency pointers, daily counter | 25 GB always free |
+| HTTP API (`$default`) | POST /jobs, GET /jobs/{id}, GET /jobs/{id}/report, GET /health | 1M req/month (12 mo) |
+| Lambda `api` (zip, 256 MB / 10 s) | validate, idempotency, daily cap, async invoke | 400k GB-s, 1M req |
+| Lambda `pipeline` (container, 3 GB / 300 s) | ORF, MMseqs2, ONNX function, aggregate, PDF | 400k GB-s |
+| ECR | one `bio-runtime` image | 500 MB free, then ≈ $0.10/GB-mo |
+| CloudWatch | 14-day logs, 2 alarms | 5 GB |
+| SNS | alarm + budget notifications | first 1M publishes free |
+| Budgets | $5 warning and $10 hard-stop notification | first 2 budgets free |
 
-**Cost estimate:** demo traffic (1,000 jobs/month, 2 kb each, 1024 MB × ~8 s) ≈ 8,000 GB-s —
-inside the 400k GB-s free allowance. Expected bill: **$0.00**, worst case a few cents for ECR
-storage above 500 MB.
+**Cost estimate:** 50 jobs/day cap, 3 GB × ~60 s = 180 GB-s per job → 1,500 jobs/month ≈ 270,000
+GB-s, inside the 400,000 GB-s free allowance. Expected bill **$0.00**; ECR storage may add a few
+cents. The daily cap is the hard spend stop; budgets are notifications.
 
 ## One-time human prerequisites
 
 1. AWS account on the Free Plan, region `ap-south-1` (HT-001).
-2. `aws configure` with a deploy user that can create the resources above (HT-003).
+2. `aws configure` with a deploy user allowed to create the resources above (HT-003).
 3. `awscli` v2 + `aws-sam-cli`:
    ```bash
-   # Arch
    sudo pacman -S aws-cli-v2
    pipx install aws-sam-cli
    ```
-4. Budget alert email. The stack creates the $5 budget even without an email; pass
-   `AlertEmail=you@example.com` to also get SNS notifications.
+4. Docker running locally (for the pipeline image).
 
-## Deploy
+## Build and deploy
 
 ```bash
+make models                     # dataset -> DB -> embeddings -> head -> ONNX int8 (once)
 export AWS_REGION=ap-south-1
 export ALERT_EMAIL=you@example.com
-cd infra && ./deploy.sh          # add --guided for the first interactive deploy
+export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
+cd infra && ./deploy.sh --guided
 ```
 
 The script:
-1. `aws sts get-caller-identity` — fails fast if credentials are absent.
-2. creates the ECR repo, builds and pushes the image (tagged with the short git SHA),
-3. `sam deploy` with `BioImageUri=<ecr>:<sha>`,
-4. prints `ApiUrl`, `HealthUrl`, `BucketName`, `JobsTableName`, `StateMachineArn`.
+1. verifies `aws sts get-caller-identity`,
+2. builds and pushes `infra/Dockerfile.bio` to ECR (tagged with the short git SHA),
+3. `sam deploy` with `BioImageUri`, `AlertEmail`, `AllowedOrigin`,
+4. prints `ApiUrl`, `HealthUrl`, `BucketName`, `JobsTableName`, `PipelineFunctionName`,
+5. seeds models, datasets and benchmark artifacts to S3.
 
-Then:
+Verify:
 
 ```bash
-curl -s "$HEALTH_URL"          # {"status":"ok",...}
+curl -s "$HEALTH_URL"
+curl -s -X POST "$API_URL/jobs" -H 'content-type: application/json' \
+  -d '{"filename":"gfp.fasta","fasta":">gfp\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAAGACCCGCGCCGAGGTGAAGTTCGAGGGCGACACCCTGGTGAACCGCATCGAGCTGAAGGGCATCGACTTCAAGGAGGACGGCAACATCCTGGGGCACAAGCTGGAGTACAACTACAACAGCCACAACGTCTATATCATGGCCGACAAGCAGAAGAACGGCATCAAGGTGAACTTCAAGATCCGCCACAACATCGAGGACGGCAGCGTGCAGCTCGCCGACCACTACCAGCAGAACACCCCCATCGGCGACGGCCCCGTGCTGCTGCCCGACAACCACTACCTGAGCACCCAGTCCGCCCTGAGCAAAGACCCCAACGAGAAGCGCGATCACATGGTCCTGCTGGAGTTCGTGACCGCCGCCGGGATCACTCTCGGCATGGACGAGCTGTACAAGTAA\n"}'
 ```
-
-Point the frontend at the API URL (`NEXT_PUBLIC_API_URL`) and redeploy Amplify. Set
-`AllowedOrigin` to the Amplify domain and redeploy the stack to lock CORS.
 
 ## Local verification before deploy
 
 ```bash
 make test
-make api        # runs the exact pipeline code the Lambdas run
-make smoke      # upload -> verdict -> PDF
+make api          # http://localhost:3001/docs
+make smoke        # health -> GFP -> recoded -> PDF
 sam validate --template infra/template.yaml --region ap-south-1
-docker build -t bharatscreen-bio:local .
+docker build -t bharatscreen-bio:local -f infra/Dockerfile.bio .
+docker images bharatscreen-bio:local --format '{{.Size}}'
 ```
+
+## Amplify Hosting
+
+1. Amplify Console → Hosting → connect `monabji/bharatscreen`, branch `main`.
+2. The build spec is [`amplify.yml`](../amplify.yml).
+3. Set `NEXT_PUBLIC_API_URL` to the `ApiUrl` output (replace the placeholder).
+4. After the first Amplify deploy, set `AllowedOrigin` to the Amplify domain and redeploy the stack
+   so CORS is locked.
 
 ## Rollback
 
 ```bash
 aws cloudformation rollback-stack --stack-name bharatscreen --region ap-south-1
+docker pull "$IMAGE_URI"   # or redeploy a previous tag: IMAGE_TAG=<sha> ./deploy.sh
 ```
-
-Or redeploy a previous image tag: `IMAGE_TAG=<sha> ./deploy.sh`.
 
 ## Teardown (after Demo Day)
 
 ```bash
 aws cloudformation delete-stack --stack-name bharatscreen --region ap-south-1
 aws ecr delete-repository --repository-name bharatscreen-bio --force --region ap-south-1
+aws s3 rm s3://bharatscreen-data-<account>-ap-south-1 --recursive
 ```
-The S3 bucket is retained by CloudFormation only if it still holds objects; empty it first with
-`aws s3 rm s3://bharatscreen-<account>-<region> --recursive`.

@@ -2,8 +2,8 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
   BharatScreen — function-level biosecurity screening for academic DNA synthesis.
-  Free-tier serverless stack in ap-south-1: S3 + DynamoDB + HTTP API + Step Functions Express
-  + container-image Lambdas + a $5 budget alarm.
+  Free-tier serverless stack in ap-south-1: S3 + DynamoDB + HTTP API + one async pipeline
+  Lambda (container) + one API Lambda (zip) + CloudWatch alarms + $5/$10 budget guardrails.
 
 Parameters:
   StageName:
@@ -12,15 +12,18 @@ Parameters:
     AllowedPattern: "^[a-z0-9-]{1,20}$"
   BioImageUri:
     Type: String
-    Description: ECR image URI containing the screening pipeline (built by infra/deploy.sh).
+    Description: ECR image URI for the pipeline container (built by infra/deploy.sh).
   AlertEmail:
     Type: String
     Default: ""
-    Description: Email for the $5 budget alarm. Leave blank to skip the subscription (human task HT-001).
+    Description: Email for alarms and budgets. Leave blank to deploy without a subscription.
   AllowedOrigin:
     Type: String
     Default: "*"
-    Description: CORS origin for the Amplify frontend. Lock this down after the first deploy.
+    Description: CORS origin for the Amplify frontend. Lock this after the first deploy.
+  DailyJobCap:
+    Type: Number
+    Default: 50
   MonthlyBudgetUsd:
     Type: Number
     Default: 5
@@ -29,13 +32,15 @@ Conditions:
   HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
 
 Resources:
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   # Storage
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   DataBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "bharatscreen-${AWS::AccountId}-${AWS::Region}"
+      BucketName: !Sub "bharatscreen-data-${AWS::AccountId}-${AWS::Region}"
+      VersioningConfiguration:
+        Status: Enabled
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -47,14 +52,30 @@ Resources:
               SSEAlgorithm: AES256
       LifecycleConfiguration:
         Rules:
-          - Id: expire-uploads
+          - Id: expire-job-data
             Status: Enabled
             Prefix: uploads/
             ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
+          - Id: expire-intermediate
+            Status: Enabled
+            Prefix: intermediate/
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
+          - Id: expire-results
+            Status: Enabled
+            Prefix: results/
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
           - Id: expire-reports
             Status: Enabled
             Prefix: reports/
             ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
           - Id: abort-incomplete
             Status: Enabled
             Prefix: ""
@@ -70,324 +91,246 @@ Resources:
   JobsTable:
     Type: AWS::DynamoDB::Table
     Properties:
+      TableName: bharatscreen-jobs
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: pk
           AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
       KeySchema:
         - AttributeName: pk
           KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
       TimeToLiveSpecification:
         AttributeName: ttl
         Enabled: true
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: false
 
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   # Logs
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/bharatscreen-${StageName}-api"
       RetentionInDays: 14
 
-  # -------------------------------------------------------------------------
-  # Compute (one container image, several handlers)
-  # -------------------------------------------------------------------------
+  PipelineLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/bharatscreen-${StageName}-pipeline"
+      RetentionInDays: 14
+
+  # ---------------------------------------------------------------------------
+  # API Lambda (zip, 256 MB / 10 s)
+  # ---------------------------------------------------------------------------
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "bharatscreen-${StageName}-api"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["api.handler.api_handler"]
-      MemorySize: 512
-      Timeout: 29
+      Runtime: python3.12
+      Handler: api.handler.api_handler
+      CodeUri: ..
+      Role: !GetAtt ApiRole.Arn
+      MemorySize: 256
+      Timeout: 10
       Environment:
         Variables:
           JOBS_TABLE: !Ref JobsTable
-          UPLOADS_BUCKET: !Ref DataBucket
-          REPORTS_BUCKET: !Ref DataBucket
+          DATA_BUCKET: !Ref DataBucket
+          PIPELINE_FUNCTION_NAME: !Ref PipelineFunction
+          PUBLIC_API_BASE_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+          DAILY_JOB_CAP: !Ref DailyJobCap
+          SCREENING_ENABLED: "true"
           ALLOWED_ORIGIN: !Ref AllowedOrigin
-          RATE_LIMIT_PER_MINUTE: "10"
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-        - S3CrudPolicy:
-            BucketName: !Ref DataBucket
+          MAX_SEQ_NT: "10000"
+          MAX_TOTAL_NT: "50000"
+          REPORT_URL_TTL_SECONDS: "900"
+          LOG_LEVEL: INFO
+          PIPELINE_VERSION: "1.0.0"
       Events:
-        Api:
+        PostJobs:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
-            Path: /{proxy+}
-            Method: ANY
-        Root:
+            Path: /jobs
+            Method: POST
+        GetJob:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
-            Path: /
+            Path: /jobs/{jobId}
+            Method: GET
+        GetReport:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /jobs/{jobId}/report
+            Method: GET
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /health
             Method: GET
 
-  OrfFunction:
-    Type: AWS::Serverless::Function
+  ApiRole:
+    Type: AWS::IAM::Role
     Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-orf"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.orf_handler"]
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-          UPLOADS_BUCKET: !Ref DataBucket
-          REPORTS_BUCKET: !Ref DataBucket
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-        - S3CrudPolicy:
-            BucketName: !Ref DataBucket
-
-  HomologyFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-homology"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.homology_handler"]
-      MemorySize: 1024
-      Timeout: 180
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-          UPLOADS_BUCKET: !Ref DataBucket
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-        - S3ReadPolicy:
-            BucketName: !Ref DataBucket
-
-  ToxinGoFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-toxin-go"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.toxin_go_handler"]
-      MemorySize: 1024
-      Timeout: 240
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-          UPLOADS_BUCKET: !Ref DataBucket
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-        - S3ReadPolicy:
-            BucketName: !Ref DataBucket
-
-  AggregateFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-aggregate"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.aggregate_handler"]
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-
-  ReportFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-report"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.report_handler"]
-      MemorySize: 1024
-      Timeout: 120
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-          REPORTS_BUCKET: !Ref DataBucket
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-        - S3CrudPolicy:
-            BucketName: !Ref DataBucket
-
-  FailFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-fail"
-      PackageType: Image
-      ImageUri: !Ref BioImageUri
-      ImageConfig:
-        Command: ["pipelines.lambda_steps.fail_handler"]
-      MemorySize: 512
-      Timeout: 30
-      Environment:
-        Variables:
-          JOBS_TABLE: !Ref JobsTable
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref JobsTable
-
-  # -------------------------------------------------------------------------
-  # Orchestration: ORF -> [homology || toxin+GO] -> aggregate -> report
-  # -------------------------------------------------------------------------
-  PipelineStateMachine:
-    Type: AWS::Serverless::StateMachine
-    Properties:
-      Name: !Sub "bharatscreen-${StageName}-pipeline"
-      Type: EXPRESS
-      DefinitionSubstitutions:
-        OrfFunctionArn: !GetAtt OrfFunction.Arn
-        HomologyFunctionArn: !GetAtt HomologyFunction.Arn
-        ToxinGoFunctionArn: !GetAtt ToxinGoFunction.Arn
-        AggregateFunctionArn: !GetAtt AggregateFunction.Arn
-        ReportFunctionArn: !GetAtt ReportFunction.Arn
-        FailFunctionArn: !GetAtt FailFunction.Arn
-      Definition:
-        StartAt: DetectOrfs
-        States:
-          DetectOrfs:
-            Type: Task
-            Resource: "${OrfFunctionArn}"
-            Next: ScoreInParallel
-            Retry:
-              - ErrorEquals: [Lambda.ServiceException, Lambda.TooManyRequestsException]
-                IntervalSeconds: 2
-                MaxAttempts: 2
-                BackoffRate: 2.0
-            Catch:
-              - ErrorEquals: [States.ALL]
-                Next: MarkFailed
-          ScoreInParallel:
-            Type: Parallel
-            Branches:
-              - StartAt: Homology
-                States:
-                  Homology:
-                    Type: Task
-                    Resource: "${HomologyFunctionArn}"
-                    End: true
-              - StartAt: ToxinAndGo
-                States:
-                  ToxinAndGo:
-                    Type: Task
-                    Resource: "${ToxinGoFunctionArn}"
-                    End: true
-            ResultSelector:
-              homology.$: "$[0].homology"
-              toxin.$: "$[1].toxin"
-              go.$: "$[1].go"
-            ResultPath: "$.scores"
-            Next: Aggregate
-            Catch:
-              - ErrorEquals: [States.ALL]
-                Next: MarkFailed
-          Aggregate:
-            Type: Task
-            Resource: "${AggregateFunctionArn}"
-            Next: WriteReport
-            Catch:
-              - ErrorEquals: [States.ALL]
-                Next: MarkFailed
-          WriteReport:
-            Type: Task
-            Resource: "${ReportFunctionArn}"
-            End: true
-            Catch:
-              - ErrorEquals: [States.ALL]
-                Next: MarkFailed
-          MarkFailed:
-            Type: Task
-            Resource: "${FailFunctionArn}"
-            End: true
-      Policies:
-        - LambdaInvokePolicy:
-            FunctionName: !Ref OrfFunction
-        - LambdaInvokePolicy:
-            FunctionName: !Ref HomologyFunction
-        - LambdaInvokePolicy:
-            FunctionName: !Ref ToxinGoFunction
-        - LambdaInvokePolicy:
-            FunctionName: !Ref AggregateFunction
-        - LambdaInvokePolicy:
-            FunctionName: !Ref ReportFunction
-        - LambdaInvokePolicy:
-            FunctionName: !Ref FailFunction
-
-  StartPipelinePolicy:
-    Type: AWS::IAM::ManagedPolicy
-    Properties:
-      ManagedPolicyName: !Sub "bharatscreen-${StageName}-start-pipeline"
-      PolicyDocument:
+      AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
           - Effect: Allow
-            Action: states:StartExecution
-            Resource: !Ref PipelineStateMachine
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: api-least-privilege
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:ConditionCheckItem
+                Resource: !GetAtt JobsTable.Arn
+              - Effect: Allow
+                Action: dynamodb:TransactWriteItems
+                Resource: !GetAtt JobsTable.Arn
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DataBucket.Arn}/uploads/*"
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub "${DataBucket.Arn}/results/*"
+                  - !Sub "${DataBucket.Arn}/reports/*"
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt PipelineFunction.Arn
 
-  ApiFunctionStartPolicy:
-    Type: AWS::IAM::Policy
+  # ---------------------------------------------------------------------------
+  # Pipeline Lambda (container, 3 GB / 300 s, one cold start per job)
+  # ---------------------------------------------------------------------------
+  PipelineFunction:
+    Type: AWS::Serverless::Function
     Properties:
-      PolicyName: !Sub "bharatscreen-${StageName}-api-start"
-      Roles: [!Ref ApiFunctionRole]
-      PolicyDocument:
-        Version: "2012-10-17"
-        Statement:
-          - Effect: Allow
-            Action: states:StartExecution
-            Resource: !Ref PipelineStateMachine
+      FunctionName: !Sub "bharatscreen-${StageName}-pipeline"
+      PackageType: Image
+      ImageUri: !Ref BioImageUri
+      ImageConfig:
+        Command: ["pipelines.pipeline.run_handler"]
+      MemorySize: 3008
+      Timeout: 300
+      ReservedConcurrentExecutions: 10
+      EphemeralStorage:
+        Size: 1024
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref JobsTable
+          DATA_BUCKET: !Ref DataBucket
+          MODEL_VERSION: v1
+          DATASET_VERSION: v1
+          PIPELINE_VERSION: "1.0.0"
+          MAX_ORFS: "20"
+          MAX_SEQ_NT: "10000"
+          MAX_TOTAL_NT: "50000"
+          LOG_LEVEL: INFO
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource:
+                - !Sub "${DataBucket.Arn}/uploads/*"
+                - !Sub "${DataBucket.Arn}/models/*"
+                - !Sub "${DataBucket.Arn}/datasets/*"
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource:
+                - !Sub "${DataBucket.Arn}/intermediate/*"
+                - !Sub "${DataBucket.Arn}/results/*"
+                - !Sub "${DataBucket.Arn}/reports/*"
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt JobsTable.Arn
+            - Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt JobsTable.Arn
 
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   # HTTP API
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
-      StageName: !Ref StageName
+      StageName: $default
       CorsConfiguration:
         AllowOrigins:
           - !Ref AllowedOrigin
         AllowMethods: [GET, POST, OPTIONS]
-        AllowHeaders: [content-type, authorization]
+        AllowHeaders: [content-type, idempotency-key]
         MaxAge: 3600
       DefaultRouteSettings:
         ThrottlingBurstLimit: 20
-        ThrottlingRateLimit: 20
+        ThrottlingRateLimit: 10
 
-  # -------------------------------------------------------------------------
-  # Budget alarm ($5) — Free Tier guardrail
-  # -------------------------------------------------------------------------
-  BudgetTopic:
+  # ---------------------------------------------------------------------------
+  # Alarms + budgets
+  # ---------------------------------------------------------------------------
+  AlertsTopic:
     Type: AWS::SNS::Topic
-    Condition: HasAlertEmail
     Properties:
-      TopicName: !Sub "bharatscreen-${StageName}-budget"
+      TopicName: !Sub "bharatscreen-${StageName}-alerts"
 
-  BudgetSubscription:
+  AlertsSubscription:
     Type: AWS::SNS::Subscription
     Condition: HasAlertEmail
     Properties:
-      TopicArn: !Ref BudgetTopic
+      TopicArn: !Ref AlertsTopic
       Protocol: email
       Endpoint: !Ref AlertEmail
+
+  PipelineErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "bharatscreen-${StageName}-pipeline-errors"
+      AlarmDescription: Pipeline Lambda errors in a 5-minute window
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref PipelineFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "bharatscreen-${StageName}-api-5xx"
+      AlarmDescription: API Gateway 5XX responses in a 5-minute window
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
 
   MonthlyBudget:
     Type: AWS::Budgets::Budget
@@ -419,15 +362,38 @@ Resources:
                 Address: !Ref AlertEmail
         - []
 
+  HardStopBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "bharatscreen-${StageName}-hard-stop"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 10
+          Unit: USD
+      NotificationsWithSubscribers: !If
+        - HasAlertEmail
+        - - Notification:
+              NotificationType: ACTUAL
+              ComparisonOperator: GREATER_THAN
+              Threshold: 100
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail
+        - []
+
 Outputs:
   ApiUrl:
     Description: Public API base URL
-    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  HealthUrl:
+    Description: Health check
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/health"
   BucketName:
     Value: !Ref DataBucket
   JobsTableName:
     Value: !Ref JobsTable
-  StateMachineArn:
-    Value: !Ref PipelineStateMachine
-  HealthUrl:
-    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/health"
+  PipelineFunctionName:
+    Value: !Ref PipelineFunction
