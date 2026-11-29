@@ -99,7 +99,7 @@
       "maxPctId": 0.0,
       "maxToxinPctId": 0.0,
       "topHits": [],
-      "ms": 80
+      "ms": 82
     },
     "function": {
       "status": "OK",
@@ -167,8 +167,8 @@
           "toxinScore": 0.003
         }
       ],
-      "batchMs": 3833,
-      "ms": 3833
+      "batchMs": 3842,
+      "ms": 3842
     },
     "input": {
       "filename": "gfp.fasta",

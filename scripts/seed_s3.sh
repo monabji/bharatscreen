@@ -12,6 +12,8 @@ aws s3 sync "$ROOT/models/v1" "s3://$BUCKET/models/v1" --region "$REGION" --dele
 aws s3 sync "$ROOT/datasets/v1" "s3://$BUCKET/datasets/v1" --region "$REGION" --delete
 aws s3 cp "$ROOT/benchmark.csv" "s3://$BUCKET/benchmark/v1/benchmark.csv" --region "$REGION"
 aws s3 cp "$ROOT/benchmark.metrics.json" "s3://$BUCKET/benchmark/v1/metrics.json" --region "$REGION"
+aws s3 cp "$ROOT/benchmark.homology_false_negatives.csv" \
+  "s3://$BUCKET/benchmark/v1/homology_false_negatives.csv" --region "$REGION"
 aws s3 cp "$ROOT/benchmark.summary.json" "s3://$BUCKET/benchmark/v1/summary.json" --region "$REGION"
 aws s3 cp "$ROOT/frontend/public/data/benchmark.json" \
   "s3://$BUCKET/benchmark/v1/benchmark.json" --region "$REGION"

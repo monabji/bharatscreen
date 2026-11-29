@@ -45,6 +45,7 @@ explainable verdict.
 At triage level (REVIEW counts as flagged) the tool is deliberately over-cautious: long or 3′-truncated harmless ORFs fail closed to REVIEW, so about half of harmless fragments are flagged. BLOCK precision stays 0.99. Native toxin rows are in-sample; the recoded set tests DNA-level evasion, not novel-family discovery. See the limitations box on `/benchmark`.
 
 Evidence: [`benchmark.csv`](benchmark.csv) · [`benchmark.metrics.json`](benchmark.metrics.json) ·
+[`benchmark.homology_false_negatives.csv`](benchmark.homology_false_negatives.csv) ·
 [`frontend/public/data/benchmark.json`](frontend/public/data/benchmark.json).
 
 ## Quick start (no AWS account)

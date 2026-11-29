@@ -147,8 +147,8 @@
           "toxinScore": 0.0
         }
       ],
-      "batchMs": 281,
-      "ms": 281
+      "batchMs": 287,
+      "ms": 287
     },
     "input": {
       "filename": "recoded-toxin.fasta",

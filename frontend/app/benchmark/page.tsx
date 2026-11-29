@@ -219,6 +219,13 @@ export default function BenchmarkPage() {
             <a href="/data/benchmark.csv" className="border-b border-ink font-medium text-ink" download>
               Download CSV
             </a>
+            <a
+              href="/data/benchmark.homology_false_negatives.csv"
+              className="border-b border-line-strong text-muted"
+              download
+            >
+              Homology false negatives
+            </a>
             <a href="/data/benchmark.json" className="border-b border-line-strong text-muted" download>
               JSON
             </a>

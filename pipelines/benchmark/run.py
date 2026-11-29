@@ -33,6 +33,7 @@ from pipelines.toxin_go.runtime import FunctionScorer
 BENCH_CSV = ROOT / "benchmark.csv"
 METRICS_JSON = ROOT / "benchmark.metrics.json"
 FN_CSV = ROOT / "benchmark.false_negatives.csv"
+FN_HOMOLOGY_CSV = ROOT / "benchmark.homology_false_negatives.csv"
 FRONTEND_JSON = ROOT / "frontend" / "public" / "data" / "benchmark.json"
 
 
@@ -299,6 +300,34 @@ def main() -> int:
                     }
                 )
 
+    with FN_HOMOLOGY_CSV.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(
+            fh,
+            fieldnames=[
+                "seq_id",
+                "cohort",
+                "accession",
+                "homology_max_pct",
+                "toxin_score",
+                "our_verdict",
+                "note",
+            ],
+        )
+        writer.writeheader()
+        for row in benchmark_rows:
+            if row["true_label"] == "toxin" and row["blast_verdict"] == "PASS":
+                writer.writerow(
+                    {
+                        "seq_id": row["seq_id"],
+                        "cohort": row["cohort"],
+                        "accession": row["accession"],
+                        "homology_max_pct": row["homology_max_pct"],
+                        "toxin_score": row["toxin_score"],
+                        "our_verdict": row["our_verdict"],
+                        "note": row["note"],
+                    }
+                )
+
     FRONTEND_JSON.parent.mkdir(parents=True, exist_ok=True)
     FRONTEND_JSON.write_text(
         json.dumps(
@@ -347,7 +376,10 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"Wrote {BENCH_CSV.name}, {METRICS_JSON.name}, {FN_CSV.name}, {FRONTEND_JSON.name}")
+    print(
+        f"Wrote {BENCH_CSV.name}, {METRICS_JSON.name}, {FN_CSV.name}, "
+        f"{FN_HOMOLOGY_CSV.name}, {FRONTEND_JSON.name}"
+    )
     print(
         f"  homology FNR {baseline_conf['fnr']:.3f} | ours FNR {ours_conf['fnr']:.3f} | "
         f"recoded missed by homology {cohort_confusion(benchmark_rows, 'blast_verdict', 'recoded')['missed']}/"
