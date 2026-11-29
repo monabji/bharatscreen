@@ -20,6 +20,7 @@
 | HT-009 | Lock CORS to Amplify origin | Requires the Amplify domain | Redeploy stack with `AllowedOrigin=https://main.<app-id>.amplifyapp.com` | `curl -I` shows the Amplify origin, not `*` | 30 Nov 2026 | No | TODO |
 | HT-010 | Deployed smoke: 10 uploads | Needs the live URL | `make smoke URL=<api-url>` and 10 uploads from the Amplify UI; check PDFs | 10/10 jobs DONE, PDFs download | 30 Nov 2026 | Yes (demo confidence) | TODO |
 | HT-011 | Confirm budget + alarm email | Inbox access | Accept the SNS subscription; confirm the $5/$10 budget notifications arrive | Test alarm email received | 30 Nov 2026 | No | TODO |
+| HT-012 | Verify the pipeline image build | Needs docker group or sudo | `sudo docker build -f infra/Dockerfile.bio -t bharatscreen-bio:local .`; record size and cold start | Image builds, size <1.5 GB, `/health` and one upload work | 30 Nov 2026 | No | TODO |
 | HT-007 | Optional custom domain / DNS | Purchase and DNS control | Buy domain or use the Amplify default; add CNAME if custom | URL resolves over HTTPS | 15 Dec 2026 | No | TODO |
 
 ## Agent notes

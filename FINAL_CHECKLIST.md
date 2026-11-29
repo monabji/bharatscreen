@@ -44,7 +44,7 @@
 ## Cost and operations
 
 - [x] $5 and $10 budgets in the template
-- [x] Daily job cap 50 (hard stop), reserved concurrency 10
+- [x] Daily job cap 20 (hard stop), reserved concurrency 10
 - [x] 30-day S3 lifecycle on job data
 - [x] CloudWatch alarms on pipeline errors and API 5XX
 - [ ] Budget alarm email confirmed in the AWS console (HT-001)
