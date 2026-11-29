@@ -234,11 +234,12 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                 )
             return payload
 
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        pool = ThreadPoolExecutor(max_workers=2)
+        try:
             h_future = pool.submit(homology_task)
             f_future = pool.submit(function_task)
             try:
-                homology = h_future.result(timeout=HOMOLOGY_BUDGET_SECONDS * 2 + 10)
+                homology = h_future.result(timeout=HOMOLOGY_BUDGET_SECONDS * 2)
             except FutureTimeout:
                 homology = {
                     "status": "FAILED",
@@ -249,7 +250,7 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                     "ms": None,
                 }
             try:
-                function = f_future.result(timeout=FUNCTION_BUDGET_SECONDS * 2 + 10)
+                function = f_future.result(timeout=FUNCTION_BUDGET_SECONDS * 2)
             except FutureTimeout:
                 function = {
                     "status": "FAILED",
@@ -261,6 +262,9 @@ def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = No
                     "orfScores": [],
                     "ms": None,
                 }
+        finally:
+            # Never join a hung worker; the Lambda timeout is the hard stop.
+            pool.shutdown(wait=False, cancel_futures=True)
         if state["closed"]:
             _log("job_closed", jobId=job_id)
             return {"jobId": job_id, "status": "FAILED"}

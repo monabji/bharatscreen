@@ -212,6 +212,8 @@ def get_report(*, job_id: str, store) -> dict:
     if not job:
         raise ApiError("JOB_NOT_FOUND", 404, f"Unknown job {job_id}.")
     status = (job.get("report") or {}).get("status", "PENDING")
+    if job.get("status") == "FAILED":
+        raise ApiError("REPORT_FAILED", 409, "The job failed before a report was produced.")
     if status == "PENDING":
         raise ApiError("REPORT_NOT_READY", 409, "Report is still being generated.")
     if status == "FAILED":
