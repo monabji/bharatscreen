@@ -3,27 +3,28 @@
 **Hackathon:** Techfest IIT Bombay Campus to Cloud sponsored by AWS
 **Submission deadline:** Nov 30, 2026, 11:59 PM IST | **Demo Day:** Dec 17, 2026
 **Decisions locked:** User = University / academic labs | Data = Public non-hazardous subset | Arch = Serverless (Amplify + API GW + Lambda + S3 + DynamoDB) | MVP = Working demo + benchmark
+**Technical design:** [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture wins on implementation details; this PRD wins on product scope.
 
 ## 1. One-line pitch
 
 > Upload a DNA order, get a function-level biosecurity report in 2 minutes — built for Indian university labs.
 
-Function, not just sequence similarity. If a sequence *looks* new but *folds* and *acts* like a toxin, we flag it.
+Function, not just sequence similarity. If a sequence *looks* new but *behaves* like a toxin, we flag it.
 
-Mirrors: SafeFold (UK AI Agent Hackathon 2026, 1st place). Same pipeline — ORF → structure → GO + toxin classifier → report. New: Indian pathogen/toxin set, public benchmark, India-specific safety policy.
+Mirrors: SafeFold (UK AI Agent Hackathon 2026, 1st place). Same pipeline — ORF → structure-aware similarity → GO + toxin classifier → report. New: Indian pathogen/toxin set, public benchmark, India-specific safety policy.
 
 ## 2. Why this wins this hack
 
 | Criterion (weight) | How we hit it |
 |---|---|
 | **Bharat Impact 30%** | Positioned for 500+ Indian university bio/iGEM labs that order oligos/genes with zero screening today. Story: "IIT lab student pastes a gene, stops a risky order before it is synthesized." Aligns to DBT guidelines + Campus to Cloud theme. |
-| **Working AWS Build 25%** | Live serverless app on Free Tier, stays up till Demo Day. Amplify + Lambda + S3 + DynamoDB. Real pipeline, not slides. |
-| **Innovation 25%** | Homology (BLAST) misses novel / recoded threats. We add structure + GO + toxin ML. Benchmark shows false-negatives homology misses, we catch. |
-| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → homology says "clean", BharatScreen says "FLAG — toxin-like fold". Plus downloadable policy-facing PDF. |
+| **Working AWS Build 25%** | Live serverless app on Free Tier, stays up till Demo Day. Amplify + API Gateway + two Lambdas (API + async pipeline) + S3 + DynamoDB + ECR. Real pipeline, not slides. |
+| **Innovation 25%** | Nucleotide homology (BLAST-class) misses recoded threats. We add structure-aware nearest-fold similarity + GO + toxin ML. Benchmark shows false-negatives homology misses, we catch. |
+| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → nucleotide homology says "clean", BharatScreen says "BLOCK — toxin-like function and structure". Plus downloadable policy-facing PDF. |
 
 ## 3. Problem & user
 
-**Problem:** Any student can order synthetic DNA online. Current screening (if any) is BLAST similarity against US select-agent lists. It fails on: codon-recoded sequences, novel variants, India-endemic toxins/pathogens not in US lists. Indian academic labs have no cheap, local, explainable tool.
+**Problem:** Any student can order synthetic DNA online. Current screening (if any) is nucleotide homology (BLAST-class) against US select-agent lists. It fails on: codon-recoded sequences, novel variants, India-endemic toxins/pathogens not in US lists. Indian academic labs have no cheap, local, explainable tool.
 
 **Primary user:** UG/PG / PhD student + lab PI / institutional biosafety officer at IITs, IISc, NITs, private biotech colleges.
 
@@ -52,26 +53,29 @@ User stories:
 
 **Success metrics:**
 - p95 end-to-end for 2kb input <3 min on serverless.
-- Benchmark: show >=3 cases where BLAST = clean but function classifier = flag, with 0 critical false-negatives on control toxins.
+- Benchmark: show >=3 cases where nucleotide homology = clean but function classifier = flag, with 0 critical false-negatives on control toxins.
 - Demo Day: 10 live uploads without crash, report downloads work.
 
 ## 5. Scope: MVP pipeline
 
 ```
 Input FASTA (.fasta/.fa/.txt, <=20 sequences, <=10kb each)
-  → 1. Validate + QC
-  → 2. ORF detection (Biopython, ATG…STOP, min 75nt, +strand + reverse complement)
+  → 1. Validate + QC (API Lambda, before job creation)
+  → 2. ORF detection (pure Python, six frames, ATG…STOP, min 75nt)
   → 3. Translate → protein FASTA
-  → 4a. Homology baseline (MMseqs2 / BLASTn/p vs local Indian subset + UniProt toxin slice) → %id, e-value
+  → 4a. Nucleotide homology baseline (MMseqs2 `--dbtype 2` vs local Indian nucleotide subset; UniProt fragments back-translated) → nt %id, e-value
   → 4b. Function branch:
-       - Toxin classifier: ESM2-150M embeddings (precomputed mean-pool) + logistic / MLP head, score 0-1
-       - GO prediction: DeepGO-lite / lookup + ESM embedding kNN to GO terms (top 5 MF/BP)
-       - Structure: ESMFold-tiny / ESM2 + contact map + TM-score to nearest toxin fold (precomputed for benchmark; on-demand only for <=150aa in MVP, else "structure deferred, sequence+GO used")
-  → 5. Risk aggregator: max(toxin_score, GO-danger weight, homology hit) → PASS (<0.3) / REVIEW (0.3-0.7) / BLOCK (>0.7 or homology >95% to toxin BSL-2 fragment)
-  → 6. Report generator (HTML + PDF via Lambda + S3 presigned URL)
+       - Toxin classifier: ESM2-35M ONNX int8 embeddings + MLP/logistic head, score 0-1
+         (150M is a config-selected stretch, not the MVP default)
+       - GO prediction: embedding kNN to GO terms (top 5 MF/BP), only annotated terms
+       - Structure: nearest known fold from a precomputed ESMFold library; report
+         `foldSimilarity`, never claim an ab-initio fold or TM-score
+  → 5. Risk aggregator: one function — max(toxin_score, toxin-qualified homology risk, capped GO danger)
+       → PASS (<0.30) / REVIEW (0.30 to <0.70) / BLOCK (>=0.70 or toxin homology >=95%)
+  → 6. Verdict commits, then report generator (fpdf2 PDF via Lambda + S3 presigned URL)
 ```
 
-Risk rule must be deterministic and explainable. No LLM inventing biology. LLM (Bedrock Haiku if used) only for report wording, never for scores.
+Risk rule must be deterministic and explainable. No LLM in scoring or report text. Incomplete coverage (unscored ORF, failed branch, truncated ORF set, no ORF) floors the verdict at REVIEW — but a BLOCK signal always wins.
 
 ## 6. Data: Indian non-hazardous subset
 
@@ -81,53 +85,57 @@ MVP set ~300 sequences:
 - **Positive-toxin slice (~80):** Short toxin domains/fragments from UniProt (e.g., phospholipase, aerolysin-like, cholera toxin B-subunit non-catalytic fragments) — only fragments <300aa, no full holotoxins, all BSL-1/2 teaching examples.
 - **Indian endemic background (~150):** Cholera (*Vibrio cholerae* ctxB fragment), TB (*M. tuberculosis* housekeeping genes, not virulence operons), Dengue NS1 fragments (non-infectious), *E. coli* lab K-12, rice/wheat genes as negative controls.
 - **Negatives (~70):** GFP, mCherry, Cas9-dead fragments, human insulin, lab vectors (pUC19 MCS).
-- **Adversarial recoded (~20):** Codon-shuffled versions of toxin fragments (same protein, <70% DNA identity) to prove homology fails but function catches. Generate offline with script, check in.
+- **Adversarial recoded (~20):** Codon-shuffled versions of toxin fragments (same protein, <70% DNA identity) to prove nucleotide homology fails but function catches. Generate offline with script, check in.
 
-Sources: NCBI RefSeq, UniProt (reviewed only), DB posting with accession + version. Store as `s3://.../datasets/v1/manifest.csv` with columns: id, accession, organism, length, label, source_url, risk_tier.
+Sources: NCBI RefSeq, UniProt (reviewed only), DB posting with accession + version. UniProt toxin fragments are back-translated with a fixed codon table and marked `source_type=uniprot_backtranslated`. Store as `s3://.../datasets/v1/manifest.csv` with columns: id, accession, organism, length, label, source_type, source_url, risk_tier.
 
-Safety gate: build script `scripts/filter_select_agents.py` drops any HHS/USDA select agent full sequence, any Australia Group list entry full-length, any >500aa toxin. Manual PI review before publish.
+Safety gate: build script `scripts/filter_select_agents.py` drops any HHS/USDA select agent full sequence, any Australia Group list entry full-length, any >=300aa toxin. Manual PI review before publish.
 
 ## 7. Functional requirements
 
-**F1 Upload:** drag-drop + paste. Validate FASTA, reject >10kb, show ORF count preview.
-**F2 Job orchestration:** API GW `POST /jobs` → Lambda orchestrator → Step Functions: `orf → translate → [homology || toxin+go] → aggregate → report`. DynamoDB `Jobs(pk=jobId, status, scores, s3ReportUrl, ttl 30d)`. Frontend polls `GET /jobs/{id}`.
-**F3 ORF viewer:** table of ORF start-end-frame-length + protein snippet.
-**F4 Scores:** toxin score bar (0-1) + threshold line, top-5 GO terms with p-scores, homology top-3 hits (%id).
-**F5 Verdict:** PASS green / REVIEW amber / BLOCK red + 2-line reason: e.g., "ORF2 87aa: toxin score 0.82 + GO: phospholipase activity, 62% DNA id (homology missed) → REVIEW".
-**F6 Report export:** 1-page PDF: header, input hash, ORFs, scores, benchmark context, policy footer + disclaimer. Stored in S3, presigned URL 1h.
-**F7 Benchmark page (`/benchmark`):** static table + confusion matrix homology vs ours, false-negative list, methodology note, download CSV.
+**F1 Upload:** drag-drop + paste. Validate FASTA, reject >10kb, show sequence-count + total-length preview (no browser-side ORF logic).
+**F2 Job orchestration:** API GW `POST /jobs` → API Lambda validates, then writes job + idempotency keys + daily counter in one DynamoDB transaction, then asynchronously invokes the pipeline Lambda with retries disabled. The pipeline runs `orf → [nucleotide homology ∥ function] → aggregate → report` and writes stage updates. Frontend polls `GET /jobs/{id}`. No Step Functions in the MVP.
+**F3 ORF viewer:** table of ORF start-end-frame-length + 24-aa protein snippet for PASS/REVIEW; snippet is null for BLOCK.
+**F4 Scores:** toxin score bar (0-1) + threshold line, top-5 GO terms with model scores (not p-values), homology top-3 hits (nt %id).
+**F5 Verdict:** PASS green / REVIEW amber / BLOCK red + 2-line reason: e.g., "ORF2 87aa: toxin score 0.82 + GO: toxin activity, 62% DNA id (nucleotide homology missed) → BLOCK".
+**F6 Report export:** 1-page PDF: header, input hash, ORFs, scores, one-line benchmark context, policy footer + disclaimer. Stored in S3, presigned URL 15 min. PDF failure never removes the verdict; the report page renders a print view from `result`.
+**F7 Benchmark page (`/benchmark`):** static table + confusion matrix nucleotide homology vs ours, false-negative list, methodology note, download CSV.
 **F8 Policy note (`/policy`):** 400-word note: what we screen, what we don't, human-in-loop required, DBT compliance, contact biosafety officer.
 
-Non-functional: Free Tier only, ap-south-1, Amplify hosting, Lambda 1024MB/5min max, no VPC, CloudWatch basic, budget alarm $5.
+Non-functional: Free Tier only, ap-south-1, Amplify hosting, pipeline Lambda 3GB/300s, API Lambda 256MB/10s, no VPC, CloudWatch basic, budget alarm $5, daily job cap 20, async retries 0.
 
 ## 8. AWS architecture (Free Tier)
 
 ```
-Amplify (Next.js static)
+Amplify (Next.js static export)
   → API Gateway HTTP API
-  → Lambda: api-handler (Node/Python 3.12)
-  → Step Functions Express → Lambdas (ECR image: biopython + torch-cpu + esm-tiny):
-       orf-lambda, homology-lambda (mmseqs2 binary + 50MB DB in EFS/S3), toxin-go-lambda, report-lambda (weasyprint)
-  → S3: uploads/, reports/, datasets/v1/
-  → DynamoDB: jobs, benchmark_cache
+  → API Lambda (Python 3.12 zip): validate, transactional idempotency + daily cap
+  → async Invoke (Event, retries=0)
+  → Pipeline Lambda (one ECR image: onnxruntime + numpy + mmseqs2 + fpdf2):
+       ORF → [nucleotide homology ∥ function] → aggregate → report
+  → S3: uploads/, intermediate/{jobId}/, results/, reports/, models/, datasets/, benchmark/
+  → DynamoDB: jobs (summary + status), idempotency keys, daily counter
   → CloudWatch + Budgets
-Optional if time: Bedrock Haiku for report summary sentence only.
 ```
 
-Why serverless: $0 idle, stays live to Dec 17, no EC2 patching. Trade-off: no large folding live — document as "structure deferred" for >150aa.
+Why one pipeline Lambda: one cold start per job instead of five, one writer to S3/DynamoDB, no Step Functions 5-minute ceiling or ASL integration risk, and the whole pipeline is testable locally. Step Functions Express is an optional Demo Day stretch, not the MVP.
 
-Repo structure: `/frontend`, `/infra (CDK/SAM)`, `/pipelines (orf, toxin_train, benchmark)`, `/datasets/manifest.csv`, `/policy/POLICY_NOTE.md`.
+No VPC, NAT, EFS, SageMaker, HealthOmics, or Bedrock in the critical path. The runtime image uses ONNX Runtime, not PyTorch; training happens offline. Structure is a nearest-fold proxy, clearly labeled — not live ab-initio folding.
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full contracts, IAM, timeouts, and cost model.
+
+Repo structure: `/frontend`, `/infra (SAM)`, `/pipelines (orf, homology, toxin_go, benchmark, dataset)`, `/datasets/v1`, `/models/v1`, `/policy`, `/reviews`.
 
 ## 9. Benchmark + false-negative analysis (artifact)
 
-Run offline, cache results in DynamoDB + CSV for UI.
+Run offline, write `benchmark.json` + `benchmark.csv` + `metrics.json` + `summary.json` into the frontend static assets for the UI.
 
-Metrics: accuracy, precision/recall for toxin class, **false-negative rate (FNR)** split by: native vs recoded, homology vs function. Plot: BLAST FNR ~25-30% on recoded set, ours <5%.
+Metrics: accuracy, precision/recall for toxin class, **false-negative rate (FNR)** split by: native vs recoded, nucleotide homology vs function. Expected nucleotide-homology FNR ~25-30% on the recoded set; measure it in Phase 6.
 
 Report section must show:
-- Table: `seq_id | true_label | blast_verdict | our_verdict | toxin_score | note`
-- 3+ case studies where BLAST <70% id but toxin_score >0.7.
-- Limitations: tiny model, no structure for long proteins, not clinical-grade, needs human review.
+- Table: `seq_id | true_label | homology_verdict | our_verdict | toxin_score | note`
+- 3+ case studies where nucleotide homology <70% id but toxin_score >=0.70.
+- Limitations: small model, structure is a nearest-fold proxy (not folding), GO kNN limited to annotated terms, not clinical-grade, needs human review.
 
 ## 10. Safety policy (1-pager in app + repo)
 
@@ -139,30 +147,36 @@ Report section must show:
 
 Add `SAFETY.md` + in-UI banner.
 
-## 11. UX pages (3 only for speed)
+## 11. UX pages (3 primary + policy)
 
-1. `/` — hero: "Paste DNA, know its function." Upload box + example buttons [Safe GFP] [Recoded toxin demo] + verdict card.
-2. `/report/{jobId}` — ORFs, scores, verdict, download PDF.
-3. `/benchmark + /policy` — tables + note.
+1. `/` — hero: "Paste DNA, know its function." Upload box + cached example buttons [Safe GFP] [Recoded toxin demo] + verdict card.
+2. `/report?job=<id>` — ORFs, scores, verdict, download PDF. Query param because the app is a static export.
+3. `/benchmark` + `/policy` — tables, false-negative analysis, note.
 
-## 12. Build plan to hit Nov 30 (tomorrow)
+The two example buttons load precomputed full results + PDFs from `frontend/public/data/examples/` and are labeled "cached example". A "Run live" button submits the same FASTA through the real pipeline. If a live PDF fails, the report page renders a print-friendly view from `result`.
 
-Today (Nov 29 evening):
-- Freeze manifest.csv (300 ids) + precompute ORFs + toxin scores locally.
-- Deploy Amplify + S3 + DynamoDB + 2 Lambdas (mocked pipeline returning precomputed for benchmark ids, live ORF for new uploads).
-- Record demo video draft.
+## 12. Build plan to hit Nov 30 (tomorrow) — crash path
 
-Nov 30 morning:
-- Wire Step Functions, PDF export, benchmark page from CSV.
-- Push public GitHub, fill Idea Brief + Build Summary docs, Drive folder with URL + repo + video (<3min script: 0:00 problem in Indian lab, 0:40 upload safe→PASS, 1:10 upload recoded→homology clean/ours FLAG, 2:00 benchmark FNR, 2:30 AWS arch + impact).
+The deadline is ~24h away, so Round 1 uses the cached-green crash path, not the full eight-phase sequence. The full sequence resumes for Demo Day.
 
-Demo Day stretch (Dec 1-17): add true ESMFold-small via Batch spot, Hindi/Marathi explainer, IBSC checklist PDF.
+**Round 1 fast path:**
+1. Freeze `manifest.csv` (300 ids) + generate cached example JSON/PDF offline.
+2. Deploy P0 skeleton + P1 dataset + cached-example frontend first. Upload → cached verdict → PDF must work without the live pipeline.
+3. Run one consolidated Council at the cached-green checkpoint; fix Must-fix. No per-phase Council rounds before the deadline.
+4. Wire the live async pipeline as the encore; keep the cached buttons as the video path.
+5. Push public GitHub, fill Idea Brief + Build Summary, Drive folder with URL + repo + video.
+
+**Demo script (<3min):** 0:00 campus lab problem, 0:40 cached safe→PASS, 1:10 cached recoded→nucleotide homology clean/ours BLOCK, 2:00 benchmark FNR, 2:30 AWS arch + impact. Add a live upload only if the pipeline is warm.
+
+Post-hackathon (not Round 1): evaluate true ESMFold-small on Batch, Hindi/Marathi explainer, IBSC checklist PDF.
 
 ## 13. Risks
 
-- Lambda too small for folding → mitigated by precompute + length cap + honest "deferred" label.
+- ESM2/MMseqs2 live latency or image size misses budget → measure in Phase 2–3; cached demo results keep the video and Demo Day safe; live path is the encore.
 - Biosecurity perception → mitigate with Safety + non-hazardous only + defensive framing in video first 15 sec.
 - Bharat Impact questioning ("not everyday train/water problem") → reframe: "everyday for 1L+ biotech students; prevents next lab accident; Campus to Cloud = campus lab to cloud screening."
+- PDF rendering fails → verdict already committed; HTML print fallback.
+- Traffic spike → daily cap 20, reserved concurrency 10, budget alarms.
 
 ## 14. Deliverables checklist for submission folder
 

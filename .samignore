@@ -1,0 +1,23 @@
+# Everything the API Lambda zip does not need.
+.git
+.github
+.venv
+frontend
+models
+datasets
+tools
+var
+tmp
+tests
+docs
+reviews
+infra
+policy
+scripts
+*.md
+*.csv
+*.json
+!package.json
+Dockerfile
+.dockerignore
+.samignore

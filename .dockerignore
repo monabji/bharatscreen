@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+frontend
+tools
+var
+tmp
+tests
+docs
+reviews
+infra
+policy
+scripts
+*.md
+*.csv
+__pycache__
+*.pyc

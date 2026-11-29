@@ -1,13 +1,15 @@
 # Technical Execution Phases — BharatScreen (AffinityForge)
 
-> Built from ground up, from scratch. Phases run strictly in order: P0 → P7.
-> Do NOT start Phase N+1 until Phase N exit criteria pass + Council review is done.
-> Stack: Python 3.12 + Next.js + AWS Serverless (Amplify, API GW, Lambda, Step Functions, S3, DynamoDB) in ap-south-1, Free Tier only.
-> Source of truth: `PRD.md`. Safety constraint: public non-hazardous subset only, defensive screening, no dual-use assistance.
+> Built from ground up, from scratch. Normal mode runs strictly P0 → P7. Round 1 deadline mode uses the crash path below.
+> Do NOT start Phase N+1 until Phase N exit criteria pass + Council review is done, except in deadline crash mode.
+> Stack: Python 3.12 + Next.js + AWS Serverless (Amplify, API GW, API Lambda + async pipeline Lambda, S3, DynamoDB, ECR) in ap-south-1, Free Tier only. Step Functions is an optional Demo Day stretch.
+> Technical source of truth: `ARCHITECTURE.md`. Product source of truth: `PRD.md`. Safety constraint: public non-hazardous subset only, defensive screening, no dual-use assistance.
 
-## Global Council Review Protocol (after EVERY phase)
+## Global Council Review Protocol
 
-After each phase completes, invoke the `council` skill in opencode before proceeding:
+Normal mode: after every phase, invoke the `council` skill before proceeding.
+
+**Round 1 deadline crash mode:** one consolidated Council at the cached-green checkpoint (P0 + P1 + cached frontend path). After that, the live pipeline is the encore; run the normal per-phase Council only if time remains. Never skip the safety filter, benchmark honesty, or the live URL.
 
 ```
 council members:
@@ -42,6 +44,19 @@ Rounds: 1
 
 Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — council cannot add new features, only fix phase scope.
 
+### Deadline crash path (Round 1)
+
+Trigger: less than 36 hours to the Round 1 deadline, or any phase slips by more than 2 hours.
+
+1. **P0 skeleton** — SAM, bucket, table, `/health` with stub manifest, CI.
+2. **P1 dataset** — manifest + cached example inputs.
+3. **Cached frontend** — `/`, `/report?job=<id>`, `/benchmark`, `/policy`; cached JSON + PDF generated offline from the same pipeline modules; upload works against cached examples first.
+4. **One consolidated Council** at the cached-green checkpoint. Fix Must-fix.
+5. **Live pipeline encore** — P2–P4; keep cached buttons as the video path.
+6. **P6/P7** — benchmark, policy, submission pack.
+
+Never cut: safety filter, benchmark honesty, live URL, no-LLM scoring.
+
 ---
 
 ## Phase 0 — Repo Scaffold + Guardrails + Infra Skeleton
@@ -52,22 +67,25 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 1. Create structure:
    ```
    /frontend (next.js + tailwind, amplify.yml)
-   /infra (SAM/CDK: s3, dynamodb, apigw, lambdas, stepfunctions)
-   /pipelines (orf/, homology/, toxin_go/, benchmark/)
+   /infra (SAM: s3, dynamodb, apigw, api lambda, pipeline lambda, ecr)
+   /pipelines (orf/, homology/, toxin_go/, benchmark/, dataset/)
    /datasets/
+   /models/
    /policy/
    /reviews/
-   PRD.md, SAFETY.md, README.md
+   PRD.md, ARCHITECTURE.md, SAFETY.md, README.md
    ```
 2. Add `SAFETY.md`, `.gitignore` (no fasta with >10kb in git), `Makefile`, `pytest` + `eslint` baseline.
-3. SAM skeleton: 1 S3 bucket, 1 DynamoDB `jobs` table, 1 placeholder Lambda `health`, deployable to ap-south-1 Free Tier.
-4. Add input validation constants: MAX_SEQ=10kb, MAX_N=20, MIN_ORF=75nt.
-5. CI: GitHub Actions lint+test.
+3. SAM skeleton: 1 S3 bucket, 1 DynamoDB `jobs` table, 1 placeholder `health` route, P0 stub `models/v1/manifest.json`, API role with `s3:GetObject models/v1/manifest.json`, deployable to ap-south-1 Free Tier.
+4. Freeze the contract constants from `ARCHITECTURE.md` §6: `MAX_SEQ_NT=10000`, `MAX_TOTAL_NT=50000`, `MAX_ORFS=20`, `MIN_ORF=75`, `DAILY_JOB_CAP=20`, status/stage/error/reason enums.
+5. CI: GitHub Actions lint+test + static-export guard (`[jobId]` route must not exist).
 
-**Outputs:** deployable `sam deploy` + `npm run dev` works, `GET /health` 200.
+**Outputs:** deployable `sam deploy` + `npm run dev` works, `GET /health` 200 with `models: "stub"`.
 
 **Exit criteria:**
 - [ ] `sam validate` passes, `pytest -q` green
+- [ ] `ARCHITECTURE.md` §6 contract constants are mirrored in code/env, not duplicated ad hoc
+- [ ] `/health` returns 200 with `models: "stub"`; API role can read `models/v1/manifest.json`
 - [ ] SAFETY banner present in README + frontend layout
 - [ ] No AWS cost > Free Tier (budget alarm in template)
 
@@ -82,9 +100,10 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 **Tasks:**
 1. `pipelines/dataset/fetch_uniprot_ncbi.py`: fetch reviewed UniProt + RefSeq by accession list (hardcoded allow-list, no free-text pathogen search).
 2. Categories: 80 toxin fragments (<300aa), 150 Indian endemic background (cholera ctxB fragment, TB housekeeping, dengue NS1 fragment, K-12, rice/wheat), 70 negatives (GFP, mCherry, insulin, pUC19), 20 recoded adversarial (codon-shuffle script, verify <70% DNA id, 100% protein id).
-3. `scripts/filter_select_agents.py`: blocklist HHS/USDA + Australia Group full sequences, length>500aa toxin, full holotoxin. Fail closed.
-4. Manifest schema: `id,accession,organism,length_nt,label[toxin|background|negative|recoded],source_url,risk_tier[BSL1|BSL2-demo],sha256`.
-5. Upload to `s3://<bucket>/datasets/v1/` + commit `manifest.csv` (sequences <5MB in repo, rest in S3).
+3. `scripts/filter_select_agents.py`: blocklist HHS/USDA + Australia Group full sequences, length>=300aa toxin, full holotoxin. Fail closed.
+4. Manifest schema: `id,accession,organism,length_nt,label[toxin|background|negative|recoded],source_type[refseq|uniprot_backtranslated|synthetic],source_url,risk_tier[BSL1|BSL2-demo],sha256`.
+5. Back-translate UniProt toxin fragments with a fixed codon table into nucleotide CDS; store `source_type=uniprot_backtranslated`; exclude any fragment that cannot be represented or exceeds the 300aa cap.
+6. Upload to `s3://<bucket>/datasets/v1/` + commit `manifest.csv` (sequences <5MB in repo, rest in S3).
 
 **Outputs:** `datasets/v1/manifest.csv`, `datasets/v1/sequences.fasta`, `datasets/DATASHEET.md`.
 
@@ -99,20 +118,20 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 
 ## Phase 2 — Core Bioinformatics: ORF + Homology Baseline
 
-**Objective:** Deterministic, dependency-light ORF + homology that runs in Lambda (≤1024MB, ≤5min).
+**Objective:** Deterministic, dependency-light ORF + homology inside the 3 GB / 300 s pipeline Lambda.
 
 **Tasks:**
-1. `pipelines/orf/orf.py` (Biopython-free fallback to pure python to keep Lambda small): both strands, ATG→STOP, min 75nt, returns `[{start,end,frame,length_nt,protein}]`. Unit tests on GFP + ctxB fragment.
-2. `pipelines/homology/baseline.py`: MMseqs2 or `blastn` against local 50MB DB built from Phase 1. Output top-3 `{hit_id, pct_id, evalue}`. Must run <30s for 2kb on 1024MB Lambda.
-3. Build Lambda ECR image `bio-base`: python3.12 + biopython + mmseqs2 binary. Test image locally with `sam local invoke`.
-4. Lambdas: `orf-lambda`, `homology-lambda` + Step Functions stub `orf → homology`.
+1. `pipelines/orf/orf.py` (pure Python, no Biopython): both strands, ATG→STOP, min 75nt, returns `[{start,end,frame,length_nt,protein}]`. Unit tests on GFP + ctxB fragment.
+2. `pipelines/homology/baseline.py`: nucleotide MMseqs2 (`createdb --dbtype 2`) against a local 50MB nucleotide DB built from Phase 1. Output top-3 `{hit_id, pct_id, evalue}` with `pct_id` = nucleotide identity. Must run <60s for 2kb at 3GB. No translated/protein search.
+3. Build the `bio-runtime` image: python3.12 + onnxruntime + numpy + mmseqs2 binary + fpdf2. No torch, no Biopython. Pin x86_64. Test with `sam local invoke` / `make pipeline-local`.
+4. Modules: `orf` and `homology` as importable Python packages inside the pipeline Lambda. No Step Functions stub.
 
-**Outputs:** Tested `orf.py`, `baseline.py`, ECR Dockerfile, 2 working Lambdas.
+**Outputs:** Tested `orf.py`, `baseline.py`, `infra/Dockerfile.bio`, one local pipeline run.
 
 **Exit criteria:**
 - [ ] ORF recall 100% on 20 hand-checked seqs, no false ORFs <75nt
-- [ ] Homology p95 <30s for 2kb, returns sane %id (recoded toxin <70%)
-- [ ] `pytest pipelines/` green, Lambda cold start <8s
+- [ ] Homology p95 <60s for 2kb, returns sane nt %id (recoded toxin <70%)
+- [ ] `pytest pipelines/` green, cold start <15s, image <1.5GB, `/tmp` high-water measured
 
 **Council prompt:** "Hunt ORF edge bugs (alt starts, reverse comp, overlapping), homology perf/correctness flaws, Lambda packaging bloat, missing tests."
 
@@ -123,82 +142,93 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 **Objective:** Lightweight function scores that catch what homology misses. No LLM for scores.
 
 **Tasks:**
-1. `pipelines/toxin_go/embed.py`: ESM2-150M (or 35M if Lambda OOM) mean-pool embeddings, torch-cpu, batched, quantized. Precompute for all Phase-1 seqs → `embeddings.npz` in S3.
-2. `train_toxin.py`: logistic/MLP on embeddings, train on toxin vs negative/background split, stratified 5-fold. Save `toxin_head.pt` (<5MB). Calibrate threshold: PASS<0.3, REVIEW 0.3-0.7, BLOCK>0.7. Report AUROC + FNR.
-3. `go.py`: kNN over embeddings to GO MF/BP terms (top-5) + danger-weight map (e.g., phospholipase → 0.8). No hallucinated terms — only from training annotation.
-4. `aggregate.py`: deterministic rule `verdict = max(toxin_score, go_weight, homology_flag)`. Unit tests for 6 edge cases.
-5. Lambda `toxin-go-lambda` loads head + ann index from S3 (lazy load, /tmp cache).
+1. `pipelines/toxin_go/embed.py`: ESM2-35M ONNX int8 default; 150M is a config-selected stretch. Training code may use torch offline, but the runtime exports ONNX and never ships torch. Precompute embeddings for all Phase-1 seqs → `embeddings.npz` in S3.
+2. `train_toxin.py`: logistic/MLP on embeddings, train on toxin vs negative/background split, stratified 5-fold. Export `toxin_head.onnx` (<5MB). Calibrate thresholds: PASS<0.30, REVIEW 0.30 to <0.70, BLOCK>=0.70. Report AUROC + FNR.
+3. `go.py`: kNN over embeddings to GO MF/BP terms (top-5) + danger-weight map (e.g., phospholipase → 0.8), capped at 0.60 so GO alone can only REVIEW. No hallucinated terms — only from training annotation.
+4. `aggregate.py`: one risk function (`riskScore = max(toxinScore, toxinQualifiedHomologyRisk, capped GoDanger)`); coverage floor only downgrades to REVIEW; BLOCK always wins. Unit tests: 0.70 boundary, 95% toxin hit, truncated set + toxin 0.95 → BLOCK, unscored short ORF → REVIEW.
+5. The `function` module runs inside the pipeline Lambda; it loads ONNX models + GO index from S3 with `/tmp` cache.
 
-**Outputs:** `toxin_head.pt`, `go_index/`, `aggregate.py`, precomputed scores CSV.
+**Outputs:** `toxin_head.onnx`, `go_index/`, `aggregate.py`, precomputed scores CSV.
 
 **Exit criteria:**
 - [ ] AUROC ≥0.88 on held-out, FNR on recoded <10%
-- [ ] GO returns only real GO:IDs, latency <20s for 2kb
-- [ ] Aggregator tests green, no score from LLM path
+- [ ] GO returns only real GO:IDs; 20 ORFs ≤400aa score inside 90s at 3GB
+- [ ] Aggregator truth table green, one risk function only, BLOCK survives incomplete coverage, no LLM path
 
 **Council prompt:** "Review ML leakage, threshold arbitrariness, embedding OOM on Lambda, GO hallucinations, missing calibration."
 
 ---
 
-## Phase 4 — Serverless Backend: API + Orchestration + Storage
+## Phase 4 — Serverless Backend: API + Async Pipeline + Storage
 
-**Objective:** Async job API that frontend can poll, Free Tier safe.
+**Objective:** Async job API with hard caps, transactional idempotency, and one pipeline Lambda.
 
 **Tasks:**
-1. API GW: `POST /jobs {fasta}`, `GET /jobs/{id}`, `GET /benchmark`, `GET /health`. Request validation (size, FASTA charset).
-2. DynamoDB `jobs`: `pk=jobId, status[QUEUED|RUNNING|DONE|FAILED], input_hash, orfs, homology, toxin_score, go_terms, verdict, s3ReportUrl, ttl(30d)`.
-3. Step Functions Express: `validate → orf → [homology || toxin-go] parallel → aggregate → report-placeholder`. Orchestrator Lambda writes status transitions.
-4. S3: `uploads/{jobId}.fasta`, `reports/{jobId}.json`. Presigned URLs, SSE-S3, lifecycle 30d delete.
-5. CloudWatch logs + $5 budget alarm + throttling (10 req/min/IP).
+1. API GW: `POST /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/report`, `GET /health`. No `/benchmark` route. Application-level 200 KB validation; API Gateway platform cap is 10 MB.
+2. DynamoDB `jobs`: `status ∈ {QUEUED,RUNNING,DONE,FAILED}`, `stage` enum, `branches`, `report.status`, `ttl(30d)`, input hash, S3 pointers, `versions.gitSha`. Attribute-scoped conditional updates only; no whole-item `PutItem` after creation.
+3. Async pipeline: API Lambda invokes the pipeline Lambda with `InvocationType=Event` and `MaximumRetryAttempts=0`. Pipeline runs `ORF → parallel(nucleotide homology, function) → aggregate → report`; first write sets `RUNNING` only from `QUEUED`; later writes require `RUNNING`; aggregation commits `DONE` before the PDF; PDF failure sets only `report.status=FAILED`.
+4. S3: `uploads/`, `intermediate/{jobId}/`, `results/`, `reports/`; SSE-S3, lifecycle 30d, presigned GET 15 min.
+5. Idempotency: `TransactWriteItems` with `IDEM#<clientKey>`, client-scoped `HASH#<clientId>#<sha256>`, job, and daily counter. Duplicate returns existing `jobId` without a second invoke; if the existing job is `FAILED`, return `409 RETRY_WITH_NEW_KEY`; invoke failure marks `FAILED`.
+6. Guardrails: daily cap **20** inside the transaction (`attribute_not_exists(count) OR count < :cap`), reserved concurrency 10, API throttle 10 rps, CloudWatch logs + $5/$10 budget alarms. Date key is UTC.
+7. Stale handling: `GET` marks `RUNNING` >330s or `QUEUED` >300s as `FAILED` (`STALE_TIMEOUT` / `INVOKE_LOST`) with a conditional write. A late invocation cannot resurrect a failed job. Report `PENDING` after `DONE` is not auto-failed; UI uses print fallback.
+8. Report module + cached artifacts: `fpdf2` one-page PDF; generate `frontend/public/data/examples/gfp.json`/`.pdf` and `recoded-toxin.json`/`.pdf` from the same pipeline code. P6 only freezes the benchmark.
 
-**Outputs:** Deployed API URL, Postman/curl examples in README.
+**Outputs:** Deployed API URL, curl examples in README, idempotency/cap/stale tests, cached example JSON + PDF.
 
 **Exit criteria:**
-- [ ] `POST → polling → DONE` e2e <3min for 2kb, 10 parallel jobs succeed
+- [ ] `POST → polling → DONE` e2e <3min for 2kb; 10 parallel jobs complete in one wave
 - [ ] Invalid FASTA returns 400 with clear message, no 5xx on fuzz test
-- [ ] Cost estimate documented: $0 idle
+- [ ] Duplicate POST with same client key or same client-scoped hash returns one job and one pipeline invoke
+- [ ] First job of the day succeeds; daily cap returns 429; duplicates do not consume cap
+- [ ] Failed content returns `409 RETRY_WITH_NEW_KEY`; stale jobs return FAILED; late invocation cannot resurrect
+- [ ] Cached example JSON + PDF generated from the same pipeline code
+- [ ] Cost estimate documented: $0 idle, worst case <$5/month at cap 20
 
-**Council prompt:** "Find API contract breaks, race conditions, missing idempotency, Dynamo TTL bugs, S3 permission leaks, cost overruns."
+**Council prompt:** "Find API contract breaks, idempotency races, stale-job bugs, Dynamo TTL bugs, S3 permission leaks, concurrency/cost overruns."
 
 ---
 
 ## Phase 5 — Frontend (Amplify) + UX
 
-**Objective:** 3-page polished demo that judges understand in 30s.
+**Objective:** Four-page polished demo that judges understand in 30s.
 
 **Tasks:**
-1. Next.js static export: `/` (hero + upload + paste + 2 example buttons [Safe GFP] [Recoded toxin demo]), `/report/[jobId]` (verdict card + ORF table + score bars + homology hits + download), `/benchmark`, `/policy`.
+1. Next.js static export: `/` (hero + upload + paste + 2 cached example buttons [Safe GFP] [Recoded toxin demo]), `/report?job=<id>` (verdict card + ORF table + score bars + homology hits + download), `/benchmark`, `/policy`.
 2. Components: `VerdictBadge (PASS green/REVIEW amber/BLOCK red)`, `ScoreBar`, `OrfTable`, `SafetyBanner`. Tailwind, mobile responsive, a11y labels.
-3. Polling with backoff, timeout 3min, error states (invalid FASTA, too large, Lambda timeout → retry).
-4. Amplify hosting + env `NEXT_PUBLIC_API_URL`. No secrets in client.
+3. Polling with backoff, cap 6min, trailing poll after 5.5min, "taking longer than usual" after 3min, "still running — check again" after 6min; error states (invalid FASTA, too large, daily cap, job failed, report pending).
+4. Cached examples: load full precomputed JSON + PDF from `frontend/public/data/examples/`; label "cached example"; add "Run live" for the same FASTA.
+5. Print fallback: if `report.status=FAILED` or `409`, render the report sections from `result` with print CSS and `window.print()`.
+6. Amplify hosting + env `NEXT_PUBLIC_API_URL`. No secrets in client. CI guard fails if a `[jobId]` route exists.
 
-**Outputs:** Live Amplify URL, Lighthouse ≥85, demo-ready.
+**Outputs:** Live Amplify URL, Lighthouse ≥85, demo-ready cached and live paths.
 
 **Exit criteria:**
-- [ ] Upload→verdict works on mobile + desktop, PDF download works
-- [ ] Example buttons reproduce PRD story: GFP→PASS, recoded→REVIEW/BLOCK with "homology missed" note
+- [ ] Cached example buttons render verdict + PDF without API/pipeline
+- [ ] Live upload→verdict works on mobile + desktop, PDF download works
+- [ ] Failed PDF renders the print view; failed-job retry uses a fresh idempotency key
+- [ ] `next build` produces `out/`; no `[jobId]` route
 - [ ] No console errors, no PII logging
 
 **Council prompt:** "Critique UX clarity, verdict explainability, loading/error states, a11y, mobile layout, demo-story gaps. Flag any confusing biology wording."
 
 ---
 
-## Phase 6 — Benchmark + False-Negative Analysis + PDF Report
+## Phase 6 — Benchmark + False-Negative Analysis
 
 **Objective:** The artifact that proves function > similarity.
 
 **Tasks:**
-1. `pipelines/benchmark/run.py`: run full pipeline on all Phase-1 seqs (offline Batch or local), output `benchmark.csv` `{seq_id,true_label,blast_verdict,our_verdict,toxin_score,note}` + `metrics.json` (accuracy, precision/recall, FNR split native vs recoded).
-2. Frontend `/benchmark`: confusion matrices (homology vs ours), FNR bar chart, 3 case-study cards (BLAST<70% but toxin>0.7), CSV download, methodology + limitations box.
-3. `report-lambda` (weasyprint/fpdf2): 1-page PDF with hash, ORFs, scores, verdict reason, benchmark context, policy footer + disclaimer. S3 presigned 1h.
-4. Freeze `benchmark.csv` hash for submission.
+1. `pipelines/benchmark/run.py`: run the same pipeline modules on all Phase-1 seqs (offline/local), output `benchmark.csv` `{seq_id,true_label,homology_verdict,our_verdict,toxin_score,note}` + `metrics.json` (accuracy, precision/recall, FNR split native vs recoded) + `summary.json` + `frontend/public/data/benchmark.json`. Homology is nucleotide MMseqs2.
+2. Frontend `/benchmark`: confusion matrices (nucleotide homology vs ours), FNR bar chart, 3 case-study cards (homology<70% but toxin>=0.70), CSV download, methodology + limitations box.
+3. Verify the P4 report module and cached example PDFs; no new PDF implementation in P6. The PDF includes one-line benchmark context from `summary.json`.
+4. Freeze `benchmark.csv` + `summary.json` hashes for submission.
 
-**Outputs:** `/benchmark` page, `reports/*.pdf` working, `benchmark.csv` in Drive.
+**Outputs:** `/benchmark` page, `benchmark.csv`, `metrics.json`, `summary.json` in Drive.
 
 **Exit criteria:**
-- [ ] ≥3 recoded cases where BLAST=clean but ours=FLAG documented
+- [ ] ≥3 recoded cases where nucleotide homology=clean but ours=BLOCK documented
 - [ ] Metrics reproducible: rerun → same hash
-- [ ] PDF renders correctly, contains disclaimer + accession refs
+- [ ] PDF renders correctly, contains disclaimer + real accession refs + benchmark context
 
 **Council prompt:** "Verify benchmark fairness (no cherry-pick), metric math, CSV-PDF-UI consistency, statistical misclaims, missing limitations."
 
@@ -210,9 +240,9 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 
 **Tasks:**
 1. `policy/POLICY_NOTE.md` + `/policy` page (400 words): advisory-only, human-in-loop, BSL1/2-demo only, no dual-use help, DBT 2017 + IBSC alignment, contact officer.
-2. Hardening: rate limit, input sanitize, S3 CORS locked to Amplify domain, CloudWatch dashboard, `sam deploy --guided` runbook.
+2. Hardening: rate limit, input sanitize, S3 CORS locked to Amplify domain, absolute API URLs, daily cap, stale-job handling, kill switch, CloudWatch dashboard, `sam deploy --guided` runbook.
 3. Submission pack in Drive: `Idea-Brief.pdf`, `Build-Summary.pdf` (arch diagram + why each service), `Live-URL.txt` + Builder alias, `Repo-link.txt`, `Demo-Video.mp4` (<3min), `Benchmark.csv`, `Policy-Note.pdf`.
-4. Demo script: 0:00 campus lab problem, 0:40 safe→PASS, 1:10 recoded→homology clean/ours FLAG, 2:00 benchmark FNR, 2:30 AWS arch + impact. Record + captions.
+4. Demo script: 0:00 campus lab problem, 0:40 cached safe→PASS, 1:10 cached recoded→nucleotide homology clean/ours BLOCK, 2:00 benchmark FNR, 2:30 AWS arch + impact. Add a live upload only if the pipeline is warm. Record + captions.
 5. Public repo push, Amplify URL smoke test 10 uploads.
 
 **Outputs:** Drive link ready to paste in Techfest portal, repo public, video <3min.
@@ -228,7 +258,9 @@ Rule: fix all Must-fix, re-run Council if any score <7/10. No scope creep — co
 
 ## Execution Rules
 
-1. One phase at a time. Update this file's checkboxes as you go.
-2. After each phase: run Council (Deepseek v4.1 Flash + Muse Spark 1.3 + GLM 5.3 Flash), save to `reviews/phase-N-council.md`, fix Must-fix.
-3. If deadline slips (Nov 30 11:59 PM IST), cut scope in this order: structure on-demand → GO top-5→top-3 → recoded 20→10. Never cut: safety filter, benchmark honesty, live URL.
+1. Normal mode: one phase at a time. Round 1 deadline mode: follow the crash path above; cached-green first, live pipeline encore.
+2. Normal mode: after each phase, run Council (Deepseek v4.1 Flash + Muse Spark 1.3 + GLM 5.3 Flash), save to `reviews/phase-N-council.md`, fix Must-fix. Crash mode: one consolidated Council at the cached-green checkpoint.
+3. If deadline slips (Nov 30 11:59 PM IST), cut scope in this order: 150M→35M (already default) → GO top-5→top-3 → recoded 20→10 → live demo path only if time (cached examples carry the video). Never cut: safety filter, benchmark honesty, live URL.
 4. All biology claims must cite accession + score. No LLM-generated scores.
+5. Technical contracts come from `ARCHITECTURE.md`; update it before changing an API, S3 key, status enum, or model default.
+6. Round 1 ships the cached path first. A live inference failure must not block submission.

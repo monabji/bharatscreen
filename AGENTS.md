@@ -8,23 +8,24 @@
 
 Ship BharatScreen: function-level biosecurity screening for synthesized DNA, built for Indian university labs. Upload FASTA → ORF detection → homology baseline → toxin + GO function scores → PASS / REVIEW / BLOCK report → downloadable PDF. Defensive, non-hazardous, advisory-only.
 
-The product truth is [`PRD.md`](PRD.md). The execution order is [`phases.md`](phases.md). This file defines how agents work.
+The product truth is [`PRD.md`](PRD.md). The technical contracts are [`ARCHITECTURE.md`](ARCHITECTURE.md). The execution order is [`phases.md`](phases.md). This file defines how agents work.
 
 ## Read order
 
-1. [`PRD.md`](PRD.md) — problem, users, scope, architecture, deliverables.
-2. [`phases.md`](phases.md) — P0→P7 tasks, exit criteria, council gates.
-3. [`SAFETY.md`](SAFETY.md) — safety guardrails (created in Phase 0).
-4. [`HUMAN_TASKS.md`](HUMAN_TASKS.md) — human-only queue and status.
-5. [`reviews/`](reviews/) — council verdicts per phase.
+1. [`PRD.md`](PRD.md) — problem, users, scope, architecture summary, deliverables.
+2. [`ARCHITECTURE.md`](ARCHITECTURE.md) — API/data contracts, pipeline, IAM, timeouts, cost model.
+3. [`phases.md`](phases.md) — P0→P7 tasks, exit criteria, council gates.
+4. [`SAFETY.md`](SAFETY.md) — safety guardrails (created in Phase 0).
+5. [`HUMAN_TASKS.md`](HUMAN_TASKS.md) — human-only queue and status.
+6. [`reviews/`](reviews/) — council and architecture review records.
 
-Conflict order: **SAFETY > PRD > phases > this file**.
+Conflict order: **SAFETY > PRD > ARCHITECTURE > phases > this file**.
 
 ## Non-negotiables
 
 - **Defensive only.** Screen for risk; never help design, optimize, synthesize, or explain how to make a pathogen or toxin.
 - **Non-hazardous data only.** Public BSL-1/2 fragments, <300 aa toxin domains, no full select-agent genomes, no full holotoxins. Run `scripts/filter_select_agents.py` before publishing any dataset.
-- **Deterministic scores.** Toxin/GO/verdict scores come from models and rules, never from an LLM. LLM may only word the report.
+- **Deterministic scores.** Toxin/GO/verdict scores come from models and rules, never from an LLM. Report text is templated; no LLM in scoring or wording.
 - **Advisory, not clearance.** Every REVIEW/BLOCK says a PI or institutional biosafety officer must sign off.
 - **Free Tier only.** `ap-south-1`, no NAT Gateway, no always-on GPU, no paid managed services without recorded approval. Budget alarm at $5.
 - **Demo path stays green.** After every phase, the happy path must still run: upload → verdict → PDF.
@@ -32,7 +33,7 @@ Conflict order: **SAFETY > PRD > phases > this file**.
 
 ## Execution loop
 
-Work one phase at a time, strictly P0 → P7. For each phase:
+Normal mode: work one phase at a time, strictly P0 → P7. Round 1 deadline mode follows the crash path in `phases.md`: cached-green path first, one consolidated Council, live pipeline as the encore. For each phase:
 
 1. Read the phase in [`phases.md`](phases.md) and its exit criteria.
 2. Inspect the repo before editing. Reuse existing patterns; do not overwrite user work.
@@ -43,7 +44,7 @@ Work one phase at a time, strictly P0 → P7. For each phase:
 7. Update the phase checkboxes and write `reviews/phase-N-council.md`.
 8. Commit in logical slices on a `phase/N-name` branch, merge to `main` only when green, and hand off a short status (see **Git and version control**).
 
-Do not start Phase N+1 until Phase N exit criteria pass and all Council Must-fixes are closed. If a phase is blocked, finish every unblocked sub-task first, then queue the rest.
+Do not start Phase N+1 until Phase N exit criteria pass and all Council Must-fixes are closed, except in the Round 1 deadline crash path. If a phase is blocked, finish every unblocked sub-task first, then queue the rest.
 
 ## Subagents
 
@@ -266,7 +267,7 @@ git worktree prune
 - Log product/architecture decisions in `docs/DECISIONS.md` (one line each).
 - Keep `README.md` runnable: setup, env vars, `make` targets, deploy command.
 - UI: mobile-first, accessible labels, clear PASS/REVIEW/BLOCK semantics, no color-only meaning.
-- Performance: p95 upload→verdict <3 min for 2 kb; Lambda ≤1024 MB / ≤5 min.
+- Performance: p95 upload→verdict <3 min for 2 kb; API Lambda 256 MB/10 s; pipeline Lambda 3 GB/300 s; no Step Functions in the MVP.
 - Privacy: hash inputs; 30-day TTL on jobs and reports; do not log sequences at BLOCK tier.
 
 ## Definition of done
