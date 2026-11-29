@@ -1,63 +1,101 @@
-"""API Lambda entry point.
-
-Phase 0 scope: the health endpoint, which is the deploy smoke test. Job routes land in Phase 4.
-The handler is deliberately import-light so cold starts stay fast; heavier modules are imported
-inside the routes that need them.
-"""
+"""API Lambda entry point (API Gateway HTTP API payload v2)."""
 
 from __future__ import annotations
 
+import base64
 import json
 import os
-import time
 from typing import Any
 
-VERSION = "0.1.0"
-STARTED_AT = time.time()
+from api import service
+from pipelines.common.config import ALLOWED_ORIGIN
+from pipelines.store import get_store
+
+_STORE = None
 
 
-def _response(status: int, body: dict[str, Any], origin: str | None = None) -> dict[str, Any]:
-    allow = origin or os.environ.get("ALLOWED_ORIGIN", "*")
+def _store():
+    global _STORE
+    if _STORE is None:
+        _STORE = get_store()
+    return _STORE
+
+
+def _invoke_pipeline(job_id: str) -> None:
+    import boto3
+
+    function_name = os.environ.get("PIPELINE_FUNCTION_NAME", "")
+    if not function_name:
+        raise RuntimeError("PIPELINE_FUNCTION_NAME is not set")
+    client = boto3.client("lambda")
+    response = client.invoke(
+        FunctionName=function_name,
+        InvocationType="Event",
+        Payload=json.dumps({"jobId": job_id}).encode("utf-8"),
+    )
+    if response.get("StatusCode") not in (202, 200):
+        raise RuntimeError(f"pipeline invoke returned {response.get('StatusCode')}")
+
+
+def _headers() -> dict[str, str]:
+    return {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "access-control-allow-origin": ALLOWED_ORIGIN,
+        "access-control-allow-headers": "content-type, idempotency-key",
+        "access-control-allow-methods": "GET,POST,OPTIONS",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+    }
+
+
+def _response(status: int, payload: dict) -> dict[str, Any]:
     return {
         "statusCode": status,
-        "headers": {
-            "content-type": "application/json; charset=utf-8",
-            "cache-control": "no-store",
-            "access-control-allow-origin": allow,
-            "access-control-allow-headers": "content-type",
-            "access-control-allow-methods": "GET,POST,OPTIONS",
-        },
-        "body": json.dumps(body, default=str),
+        "headers": _headers(),
+        "body": json.dumps(payload, default=str),
     }
 
 
 def route(event: dict[str, Any]) -> dict[str, Any]:
-    method = (event.get("requestContext", {}).get("http", {}).get("method") or "GET").upper()
-    path = event.get("rawPath") or "/"
+    http = event.get("requestContext", {}).get("http", {})
+    method = (http.get("method") or event.get("httpMethod") or "GET").upper()
+    path = event.get("rawPath") or event.get("path") or "/"
     if method == "OPTIONS":
         return _response(204, {})
-    if path.rstrip("/") in ("", "/health") and method == "GET":
-        return _response(
-            200,
-            {
-                "status": "ok",
-                "service": "bharatscreen",
-                "version": VERSION,
-                "uptime_s": round(time.time() - STARTED_AT, 1),
-                "stage": os.environ.get("STAGE", "local"),
-            },
-        )
-    return _response(404, {"error": "not_found", "message": f"No route for {method} {path}"})
+    if path.endswith("/health") and method == "GET":
+        status, payload = service.health(_store())
+        return _response(status, payload)
+
+    body = event.get("body") or ""
+    if event.get("isBase64Encoded"):
+        body = base64.b64decode(body).decode("utf-8", errors="replace")
+    headers = {key.lower(): value for key, value in (event.get("headers") or {}).items()}
+
+    parts = [part for part in path.split("/") if part]
+    try:
+        if method == "POST" and parts and parts[-1] == "jobs":
+            status, payload = service.create_job(
+                raw_body=body.encode("utf-8"),
+                headers=headers,
+                store=_store(),
+                invoker=_invoke_pipeline,
+            )
+            return _response(status, payload)
+        if method == "GET" and len(parts) >= 2 and parts[-2] == "jobs":
+            return _response(200, service.get_job(job_id=parts[-1], store=_store()))
+        if method == "GET" and len(parts) >= 3 and parts[-3] == "jobs" and parts[-1] == "report":
+            return _response(200, service.get_report(job_id=parts[-2], store=_store()))
+        return _response(404, {"error": "NOT_FOUND", "message": f"No route for {method} {path}"})
+    except service.ApiError as exc:
+        return _response(exc.status, exc.as_dict())
+    except Exception as exc:  # noqa: BLE001 - never leak a stack trace
+        return _response(500, {"error": "INTERNAL", "message": str(exc)[:200]})
 
 
 def api_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
-    """AWS Lambda entry point (payload format v2)."""
-    try:
-        return route(event or {})
-    except Exception as exc:  # fail closed, never leak a stack trace to the client
-        return _response(500, {"error": "internal_error", "message": str(exc)})
+    return route(event or {})
 
 
 def health_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
-    """Legacy alias kept so both handler names stay deployable."""
     return api_handler(event, context)

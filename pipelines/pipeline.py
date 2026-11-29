@@ -1,0 +1,323 @@
+"""One async pipeline: ORF -> [homology || function] -> aggregate -> report.
+
+This is the only executor. The API Lambda invokes it asynchronously; the same function runs
+locally with a file-backed store.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+from datetime import UTC, datetime
+
+from pipelines.common.config import (
+    DATASET_VERSION,
+    FUNCTION_BUDGET_SECONDS,
+    GIT_SHA,
+    HOMOLOGY_BUDGET_SECONDS,
+    MAX_ORFS,
+    MAX_SCORED_AA,
+    MODEL_VERSION,
+    PIPELINE_VERSION,
+)
+from pipelines.common.fasta import FastaRecord, parse_fasta
+from pipelines.homology.baseline import search
+from pipelines.orf.orf import find_orfs
+from pipelines.report.pdf import render_report
+from pipelines.store import get_store
+from pipelines.toxin_go.aggregate import aggregate
+from pipelines.toxin_go.runtime import FunctionScorer
+
+log = logging.getLogger("bharatscreen.pipeline")
+log.setLevel(logging.INFO)
+if not log.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    log.addHandler(handler)
+
+
+def _log(event: str, **fields) -> None:
+    log.info(json.dumps({"event": event, "ts": datetime.now(UTC).isoformat(), **fields}, default=str))
+
+
+def _versions() -> dict[str, str]:
+    return {
+        "pipeline": PIPELINE_VERSION,
+        "dataset": DATASET_VERSION,
+        "model": MODEL_VERSION,
+        "gitSha": GIT_SHA,
+    }
+
+
+def _retry(fn, attempts: int = 2):
+    last = None
+    for _ in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - retried once, then surfaced
+            last = exc
+            time.sleep(1.0)
+    raise last  # type: ignore[misc]
+
+
+def _combine_homology(records: list[FastaRecord]) -> dict:
+    started = time.perf_counter()
+    payloads = [search(record.sequence) for record in records]
+    hits = []
+    for payload in payloads:
+        hits.extend(payload.get("topHits", []))
+    hits.sort(key=lambda hit: (-hit.get("pctId", 0), hit.get("evalue", 1e9)))
+    engines = {payload.get("engine") for payload in payloads}
+    return {
+        "status": "OK",
+        "engine": engines.pop() if len(engines) == 1 else "mixed",
+        "maxPctId": round(max((p.get("maxPctId", 0.0) for p in payloads), default=0.0), 1),
+        "maxToxinPctId": round(
+            max((p.get("maxToxinPctId", 0.0) for p in payloads), default=0.0), 1
+        ),
+        "topHits": hits[:3],
+        "ms": int((time.perf_counter() - started) * 1000),
+    }
+
+
+def run_job(job_id: str, fasta: str, store=None, *, input_meta: dict | None = None) -> dict:
+    store = store or get_store()
+    input_meta = input_meta or {}
+    started = time.perf_counter()
+    try:
+        store.update_job(job_id, status="RUNNING", stage="VALIDATING")
+        records = parse_fasta(fasta)
+
+        # ORF -----------------------------------------------------------------
+        stage_started = time.perf_counter()
+        store.update_job(job_id, stage="ORF")
+        orfs: list[dict] = []
+        truncated = False
+        multi = len(records) > 1
+        for index, record in enumerate(records, start=1):
+            found, over = find_orfs(record.sequence)
+            truncated = truncated or over
+            for orf in found:
+                item = orf.as_dict()
+                item["recordId"] = record.rid
+                if multi:
+                    item["id"] = f"r{index}_{orf.id}"
+                item["scored"] = orf.length_aa <= MAX_SCORED_AA
+                item["_protein"] = orf.protein
+                orfs.append(item)
+        orfs.sort(key=lambda item: (-item["lengthNt"], item["recordId"], item["start"]))
+        if len(orfs) > MAX_ORFS:
+            truncated = True
+        orfs = orfs[:MAX_ORFS]
+        orf_ms = int((time.perf_counter() - stage_started) * 1000)
+        store.put_intermediate(
+            job_id,
+            "orf",
+            {
+                "orfs": [{k: v for k, v in orf.items() if k != "_protein"} for orf in orfs],
+                "truncated": truncated,
+                "ms": orf_ms,
+            },
+        )
+
+        # Parallel screening ---------------------------------------------------
+        store.update_job(job_id, stage="SCREENING")
+
+        def homology_task() -> dict:
+            try:
+                payload = _retry(lambda: _combine_homology(records))
+                store.update_job(
+                    job_id,
+                    branches={"homology": {"status": payload["status"], "ms": payload["ms"]}},
+                )
+                return payload
+            except Exception as exc:  # noqa: BLE001
+                _log("homology_failed", jobId=job_id, error=str(exc)[:200])
+                store.update_job(job_id, branches={"homology": {"status": "FAILED", "ms": None}})
+                return {
+                    "status": "FAILED",
+                    "engine": "unavailable",
+                    "maxPctId": 0.0,
+                    "maxToxinPctId": 0.0,
+                    "topHits": [],
+                    "ms": None,
+                    "error": str(exc)[:200],
+                }
+
+        def function_task() -> dict:
+            started_fn = time.perf_counter()
+            scorable = [orf for orf in orfs if orf["scored"]]
+            if not orfs:
+                payload = {
+                    "status": "NO_ORF",
+                    "toxinScore": 0.0,
+                    "goTerms": [],
+                    "goDanger": 0.0,
+                    "goDangerTerm": None,
+                    "structure": {"mode": "deferred", "nearestPdbId": None, "foldSimilarity": None},
+                    "orfScores": [],
+                    "ms": 0,
+                }
+            elif not scorable:
+                payload = {
+                    "status": "PARTIAL",
+                    "toxinScore": 0.0,
+                    "goTerms": [],
+                    "goDanger": 0.0,
+                    "goDangerTerm": None,
+                    "structure": {"mode": "deferred", "nearestPdbId": None, "foldSimilarity": None},
+                    "orfScores": [],
+                    "ms": 0,
+                }
+            else:
+                try:
+                    scorer = FunctionScorer()
+                    payload = _retry(
+                        lambda: scorer.score(
+                            [orf["_protein"] for orf in scorable],
+                            [orf["id"] for orf in scorable],
+                        )
+                    )
+                    payload["status"] = "OK" if len(scorable) == len(orfs) else "PARTIAL"
+                except Exception as exc:  # noqa: BLE001 - model failure must fail closed
+                    _log("function_failed", jobId=job_id, error=str(exc)[:200])
+                    payload = {
+                        "status": "FAILED",
+                        "toxinScore": 0.0,
+                        "goTerms": [],
+                        "goDanger": 0.0,
+                        "goDangerTerm": None,
+                        "structure": {
+                            "mode": "deferred",
+                            "nearestPdbId": None,
+                            "foldSimilarity": None,
+                        },
+                        "orfScores": [],
+                        "ms": int((time.perf_counter() - started_fn) * 1000),
+                        "error": str(exc)[:200],
+                    }
+            store.update_job(
+                job_id,
+                branches={"function": {"status": payload["status"], "ms": payload.get("ms")}},
+            )
+            return payload
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            h_future = pool.submit(homology_task)
+            f_future = pool.submit(function_task)
+            try:
+                homology = h_future.result(timeout=HOMOLOGY_BUDGET_SECONDS * 2 + 10)
+            except FutureTimeout:
+                homology = {
+                    "status": "FAILED",
+                    "engine": "timeout",
+                    "maxPctId": 0.0,
+                    "maxToxinPctId": 0.0,
+                    "topHits": [],
+                    "ms": None,
+                }
+            try:
+                function = f_future.result(timeout=FUNCTION_BUDGET_SECONDS * 2 + 10)
+            except FutureTimeout:
+                function = {
+                    "status": "FAILED",
+                    "toxinScore": 0.0,
+                    "goTerms": [],
+                    "goDanger": 0.0,
+                    "goDangerTerm": None,
+                    "structure": {"mode": "deferred", "nearestPdbId": None, "foldSimilarity": None},
+                    "orfScores": [],
+                    "ms": None,
+                }
+        # Drop the internal protein before anything is written or returned.
+        for orf in orfs:
+            orf.pop("_protein", None)
+        store.put_intermediate(job_id, "homology", homology)
+        store.put_intermediate(job_id, "function", function)
+        scores_by_id = {
+            item["id"]: item["toxinScore"] for item in function.get("orfScores", [])
+        }
+        for orf in orfs:
+            orf["toxinScore"] = scores_by_id.get(orf["id"])
+
+        # Aggregate ------------------------------------------------------------
+        store.update_job(job_id, stage="AGGREGATING")
+        verdict = aggregate(
+            orfs=orfs, orf_truncated=truncated, homology=homology, function=function
+        )
+        result = {
+            "schemaVersion": "1.0",
+            "verdict": verdict["verdict"],
+            "riskScore": verdict["riskScore"],
+            "reasons": verdict["reasons"],
+            "incomplete": verdict["incomplete"],
+            "orfs": orfs,
+            "homology": homology,
+            "function": function,
+            "input": input_meta,
+            "inputHash": input_meta.get("inputHash", ""),
+            "versions": _versions(),
+        }
+        store.put_result(job_id, result)
+        summary = {
+            "verdict": result["verdict"],
+            "riskScore": result["riskScore"],
+            "topReason": result["reasons"][0] if result["reasons"] else "",
+        }
+        store.update_job(
+            job_id,
+            status="DONE",
+            stage="REPORTING",
+            summary=summary,
+            report={"status": "PENDING"},
+            branches={
+                "homology": {"status": homology.get("status", "FAILED"), "ms": homology.get("ms")},
+                "function": {"status": function.get("status", "FAILED"), "ms": function.get("ms")},
+            },
+        )
+
+        # Report: a PDF failure must never erase the verdict.
+        try:
+            pdf = render_report(result, job_id=job_id, input_meta=input_meta)
+            store.put_report(job_id, pdf)
+            store.update_job(job_id, report={"status": "READY"})
+        except Exception as exc:  # noqa: BLE001
+            _log("report_failed", jobId=job_id, error=str(exc)[:200])
+            store.update_job(job_id, report={"status": "FAILED"})
+
+        _log(
+            "job_done",
+            jobId=job_id,
+            verdict=result["verdict"],
+            riskScore=result["riskScore"],
+            incomplete=result["incomplete"],
+            ms=int((time.perf_counter() - started) * 1000),
+        )
+        return result
+    except Exception as exc:  # noqa: BLE001
+        _log("job_failed", jobId=job_id, error=str(exc)[:200])
+        with contextlib.suppress(Exception):
+            store.update_job(
+                job_id,
+                status="FAILED",
+                error={"code": "INTERNAL", "message": str(exc)[:300]},
+            )
+        raise
+
+
+def run_handler(event: dict, context=None) -> dict:
+    """Lambda entry point: event is {jobId}."""
+    job_id = (event or {}).get("jobId")
+    if not job_id:
+        raise ValueError("event.jobId is required")
+    store = get_store()
+    job = store.get_job(job_id)
+    if not job:
+        raise ValueError(f"job {job_id} not found")
+    fasta = store.get_upload(job_id)
+    run_job(job_id, fasta, store, input_meta={**job.get("input", {}), "inputHash": job.get("inputHash")})
+    return {"jobId": job_id, "status": "DONE"}
