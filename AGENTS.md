@@ -1,0 +1,276 @@
+# AGENTS.md — BharatScreen (AffinityForge)
+
+**Hackathon brief:** [Campus to Cloud Hackathon sponsored by AWS](https://techfest.org/media/compiProbStatement/Campus_to_Cloud_Hackathon_sponsored_by_AWS.docx_2_compressed.pdf)
+**Round 1 deadline:** 30 Nov 2026, 11:59 PM IST · **Demo Day:** 17 Dec 2026, IIT Bombay
+**Scoring:** Bharat Impact 30% · Working AWS Build 25% · Innovation 25% · Demo & Storytelling 20%
+
+## Mission
+
+Ship BharatScreen: function-level biosecurity screening for synthesized DNA, built for Indian university labs. Upload FASTA → ORF detection → homology baseline → toxin + GO function scores → PASS / REVIEW / BLOCK report → downloadable PDF. Defensive, non-hazardous, advisory-only.
+
+The product truth is [`PRD.md`](PRD.md). The execution order is [`phases.md`](phases.md). This file defines how agents work.
+
+## Read order
+
+1. [`PRD.md`](PRD.md) — problem, users, scope, architecture, deliverables.
+2. [`phases.md`](phases.md) — P0→P7 tasks, exit criteria, council gates.
+3. [`SAFETY.md`](SAFETY.md) — safety guardrails (created in Phase 0).
+4. [`HUMAN_TASKS.md`](HUMAN_TASKS.md) — human-only queue and status.
+5. [`reviews/`](reviews/) — council verdicts per phase.
+
+Conflict order: **SAFETY > PRD > phases > this file**.
+
+## Non-negotiables
+
+- **Defensive only.** Screen for risk; never help design, optimize, synthesize, or explain how to make a pathogen or toxin.
+- **Non-hazardous data only.** Public BSL-1/2 fragments, <300 aa toxin domains, no full select-agent genomes, no full holotoxins. Run `scripts/filter_select_agents.py` before publishing any dataset.
+- **Deterministic scores.** Toxin/GO/verdict scores come from models and rules, never from an LLM. LLM may only word the report.
+- **Advisory, not clearance.** Every REVIEW/BLOCK says a PI or institutional biosafety officer must sign off.
+- **Free Tier only.** `ap-south-1`, no NAT Gateway, no always-on GPU, no paid managed services without recorded approval. Budget alarm at $5.
+- **Demo path stays green.** After every phase, the happy path must still run: upload → verdict → PDF.
+- **No secrets in git.** Use `.env.example` + local env. Never commit AWS keys, tokens, or personal data.
+
+## Execution loop
+
+Work one phase at a time, strictly P0 → P7. For each phase:
+
+1. Read the phase in [`phases.md`](phases.md) and its exit criteria.
+2. Inspect the repo before editing. Reuse existing patterns; do not overwrite user work.
+3. Plan the smallest change set that satisfies the phase.
+4. Implement and test. Every biology/pipeline function needs a unit test.
+5. Self-review against the phase exit criteria.
+6. Invoke **Council** (below). Fix every Must-fix.
+7. Update the phase checkboxes and write `reviews/phase-N-council.md`.
+8. Commit in logical slices on a `phase/N-name` branch, merge to `main` only when green, and hand off a short status (see **Git and version control**).
+
+Do not start Phase N+1 until Phase N exit criteria pass and all Council Must-fixes are closed. If a phase is blocked, finish every unblocked sub-task first, then queue the rest.
+
+## Subagents
+
+Unlimited subagents may be invoked at any time. No cap on count, parallelism, or nesting. "Unlimited" means no artificial limit, not no coordination: one writer per file, and independent write-heavy work runs in isolated worktrees.
+
+### Roster
+
+| Model | Best for | Thinking |
+|---|---|---|
+| **DeepSeek V4.1 Flash 1017** (`deepseek-v4.1-flash`) | Primary orchestrator, hardest debugging, cross-cutting integration, final audit | max / high |
+| **Muse Spark 1.3 Contributor** | Parallel implementation, frontend/UI, refactors, test suites, independent feature slices | high |
+| **GLM 5.3 Flash** | Fast independent review, dataset/benchmark checks, docs and policy drafts, edge-case hunting | high |
+
+All three double as Council members. Resolve exact provider/model IDs with `orchestrator_capabilities` once per thread, then pass them via `delegate_task` (or the harness's native subagent tool when the child uses the same provider, model, and settings). Never silently substitute an unavailable model.
+
+### Brief contract
+
+Every subagent brief includes:
+
+- **Objective** — one concrete outcome.
+- **Context** — links to `PRD.md`, the phase section, and relevant files.
+- **Owned files** — paths the child may write; "read-only" for reviewers.
+- **Constraints** — Free Tier, safety rules, no scope changes.
+- **Acceptance checks** — commands to run and expected results.
+- **Return format** — files changed, test output, open risks.
+
+### Rules
+
+- Reviewers are read-only. They report file:line findings; they do not edit.
+- One writer per file at a time. Parallel writers use separate worktrees.
+- Nested subagents are allowed; the parent owns integration and must verify every child claim against the files and tests.
+- Verify before accepting: re-run the child's tests, read the diff, check the acceptance checks.
+- Subagents may not change safety policy, dataset risk tiers, or scope. Escalate those to the main agent.
+- Prefer 2–4 focused parallel subagents over one giant brief. Kill redundant work with `task_cancel`.
+
+### Council (mandatory after every phase)
+
+Invoke the `council` skill with exactly these three delegates:
+
+- DeepSeek V4.1 Flash 1017 — max/high thinking
+- Muse Spark 1.3 Contributor
+- GLM 5.3 Flash
+
+Ask each for: score /10, bugs with file:line, UI/UX issues, security/safety/cost risks, and Must-fix vs nice-to-have. Save results to `reviews/phase-N-council.md`:
+
+```markdown
+## Council review — Phase N
+Rounds: 1
+| Delegate | Score |
+| --- | --- |
+| DeepSeek V4.1 Flash 1017 | X/10 |
+| Muse Spark 1.3 Contributor | X/10 |
+| GLM 5.3 Flash | X/10 |
+### Must-fix
+- ...
+### Deferred
+- ...
+```
+
+Fix all Must-fix. If any score is <7/10, run a fresh review round. Council cannot add features; it only hardens the phase's existing scope. Fight scope creep.
+
+## Skills
+
+Before doing a task yourself, check the available skills. If one matches, load it with the `skill` tool and follow it. The skill is the procedure; do not re-derive it.
+
+- **Match by task, not by title.** UI work → `frontend-design`; browser verification → `browser`; crash/segfault → `diagnose-crash`; hard bug → `diagnosing-bugs`; citations → `research`; PR work → `pr` / `file-pr` / `babysit-pr`; new app scaffold → `omarchy-app`; agent-facing docs → `writing-for-agents`; review → `code-review` / `council`.
+- **Install when missing.** If no available skill fits, add a project-scoped skill at `.opencode/skills/<name>/SKILL.md` (frontmatter: `name`, `description`). Prefer official/trusted sources, pin the source URL and commit, and record it in `docs/SKILLS.md`. Review third-party skill code before running it. Then load it with the `skill` tool.
+- **Delegate with the skill.** In a subagent brief, name the skill to load instead of pasting its full instructions.
+- **Safety wins.** A skill that conflicts with `SAFETY.md` is not used.
+- **Don't over-install.** One good skill per task. Avoid overlapping skills that give contradictory procedures.
+
+## Human intervention
+
+Default: autonomous. Resolve blockers yourself before asking a human.
+
+### Stuck protocol
+
+1. Reproduce the failure and isolate the smallest failing case.
+2. Read the error, logs, docs, and the relevant phase section.
+3. Try one alternate approach (different library, local mock, smaller input).
+4. Delegate to a subagent with full context and the failing command.
+5. If still blocked and the fix needs a human, queue it — do not pause the project.
+
+Do not loop on the same failure for more than ~20 minutes. Change approach or delegate.
+
+### Queue, don't pause
+
+Any task that needs a human goes to [`HUMAN_TASKS.md`](HUMAN_TASKS.md) with: ID, task, why it needs a human, exact steps/commands, acceptance check, deadline, and whether it blocks submission. Then continue with everything that is not blocked.
+
+Typical human-only items:
+
+- AWS account creation, Free Tier activation, billing/KYC, budget alarm.
+- AWS Builder Center profile, alias, SheerID student verification.
+- Supplying AWS credentials or approving `sam deploy` if credentials are absent.
+- DNS/domain purchase, paid service activation.
+- Recording the demo video with a human voice/face.
+- Techfest portal registration and final submission.
+- Creating the Google Drive folder and pasting the final link.
+
+**AWS rule:** run `aws sts get-caller-identity`. If valid credentials exist, deploy. If not, validate locally with `sam local` / LocalStack / moto, prepare the one-command deploy runbook, and queue the deploy. Never block code on console access.
+
+At every handoff, put open human tasks at the top of the status — especially deadline-critical ones. At the end, present `HUMAN_TASKS.md` sorted by deadline with copy-paste commands. The project is "code complete, awaiting human tasks" until that queue is cleared.
+
+### Hard stops
+
+Stop immediately only for: a destructive action on user data, a safety/privacy breach, spend beyond Free Tier, or a legal/ethical issue. Everything else gets queued.
+
+## Git and version control
+
+`main` is the trunk and stays demo-green. Every phase lands through a short-lived branch as a series of logical commits, never one giant commit. History is the audit trail the Council and judges can inspect.
+
+### Baseline (before Phase 0)
+
+- Rename the default branch to `main` if needed: `git branch -M main`.
+- Make the bootstrap commit contain docs and scaffold only: `chore: bootstrap project docs`.
+- Start every phase from a clean `git status` on latest `main`.
+
+### Branch model
+
+| Branch | Purpose | Lifetime |
+|---|---|---|
+| `main` | Always deployable; upload → verdict → PDF works | Permanent |
+| `phase/N-name` | One phase, one owner, e.g. `phase/2-bio` | Merge, then delete |
+| `fix/<topic>` | Small post-phase fixes | Days |
+| `release/submission` | Submission freeze after P7 | Through Demo Day |
+
+- Branch from `main`; rebase on `main` before merging.
+- One writer per branch. Parallel writers get separate branches and separate worktrees.
+- Merge only when lint, tests, phase exit criteria, and Council are green.
+- Merge with `git merge --no-ff phase/N-name` to preserve the phase's logical commits, then delete the branch.
+- With a PR, required checks must pass and the Council table belongs in the description. Do not merge red.
+
+### Commit granularity
+
+A phase is a commit series, not a blob. Target **3–8 logical commits per phase**, committed as each slice lands — not one dump at the end.
+
+```text
+test(orf): cover reverse-complement and min-length edges
+feat(orf): add six-frame ORF caller
+feat(homology): add mmseqs2 baseline
+test(homology): assert recoded toxin stays below 70% identity
+docs(phase-2): record Lambda timings and cold starts
+```
+
+- Use Conventional Commits: `type(scope): imperative summary`.
+- Types: `feat`, `fix`, `test`, `docs`, `chore`, `refactor`, `perf`, `ci`.
+- Subject ≤72 chars; body explains **why**, the acceptance command, and `Phase: PN`.
+- Each commit should leave the tree buildable. WIP is allowed on a phase branch; clean it with `git commit --fixup` + `git rebase --autosquash` before merge.
+- Stage explicit paths and inspect with `git diff --cached`. Avoid `git add -A` in a shared checkout.
+- Commit evidence artifacts: `benchmark.csv`, `metrics.json`, `datasets/v1/manifest.csv`, `reviews/*.md`. Keep raw large sequences and the demo video out of git.
+- Keep `.env`, credentials, `node_modules`, `.aws`, build caches, and generated PDFs out of git.
+- Reference the phase in the body and paste the key test output, not a screenshot.
+
+### Worktrees
+
+Use a worktree when parallel subagents write code, or when testing a branch without disturbing `main`.
+
+**In T3 Code, let the harness create the checkout:** delegate with `isolation: "worktree"` (or `opencode.worktree_create`) and pass the returned path in the brief. The raw `git worktree` commands below are for manual/local use outside the harness — never create a subagent's checkout in the shell.
+
+```bash
+git worktree add ../affinityforge-p2 -b phase/2-bio main
+cd ../affinityforge-p2
+# implement, test, commit in slices
+git push -u origin phase/2-bio
+# parent reviews and merges, then:
+git worktree remove ../affinityforge-p2
+git branch -d phase/2-bio
+git worktree prune
+```
+
+- Use a **sibling** directory, never a nested folder inside the repo.
+- Each writer gets one worktree and one branch; one branch has one owner.
+- Tell each subagent its worktree path and keep the main checkout untouched.
+- Reviewers are read-only and may share the main checkout.
+- Parent owns merges and integration tests. Children never merge to `main`.
+- Remove the worktree before deleting its branch; prune stale metadata.
+- Use `git worktree remove --force` only after confirming no uncommitted work.
+
+### Remote, PRs, CI
+
+- Public GitHub remote `origin`; push `main` and every phase branch.
+- Prefer one PR per phase: summary, test evidence, and the Council table. Merge after CI and review.
+- Without a remote, do the same discipline with a local `--no-ff` merge.
+- Required checks: lint, unit tests, production build. Red checks block merge.
+- Authenticate with `gh auth` or SSH. Keep tokens out of remotes, files, and logs.
+- Push before every handoff so work is recoverable.
+
+### Conflicts and safety
+
+- Resolve merge conflicts yourself: rebase the phase branch on latest `main`, rerun the phase acceptance checks, then merge.
+- Revert bad commits on `main` with `git revert <sha>`; shared history is append-only.
+- Use `--force-with-lease` only on your own unpushed phase branch. `main` rejects force pushes.
+- Before merge: `git fetch origin`, `git rebase origin/main`, run tests, smoke-test the demo path.
+- After merge: smoke-test upload → verdict → PDF, tag the phase, delete the branch.
+- `git reset --hard` and `git clean -fd` are destructive in shared checkouts; use a fresh worktree instead.
+- Scan before the first push (`gitleaks detect` or a targeted `git grep` for keys). If a secret lands, rotate it first, then rewrite history.
+
+### Tags and releases
+
+- Annotated tag after each phase: `git tag -a phase-0 -m "Phase 0 complete"`.
+- Freeze submissions on `release/submission`, then tag `v1.0.0-techfest`.
+- Keep tags on `main`; they are the rollback points for Demo Day.
+
+### Phase handoff checklist
+
+- [ ] Branch `phase/N-name` based on latest `main`
+- [ ] 3–8 logical commits, Conventional Commits
+- [ ] Tests and lint green; acceptance output recorded
+- [ ] `reviews/phase-N-council.md` committed
+- [ ] No secrets, credentials, or large raw data
+- [ ] Merged `--no-ff` or PR approved; branch deleted
+- [ ] `main` smoke-tested and tagged
+
+## Working agreements
+
+- Inspect before editing. Treat unfamiliar files as potential user work.
+- Match existing structure, naming, and style. Small, reviewable diffs.
+- Tests: `pytest` for pipelines, `vitest`/Playwright for frontend. Seed randomness; hash datasets and benchmark outputs.
+- Every biological claim cites an accession and a score. No invented GO terms or metrics.
+- Log product/architecture decisions in `docs/DECISIONS.md` (one line each).
+- Keep `README.md` runnable: setup, env vars, `make` targets, deploy command.
+- UI: mobile-first, accessible labels, clear PASS/REVIEW/BLOCK semantics, no color-only meaning.
+- Performance: p95 upload→verdict <3 min for 2 kb; Lambda ≤1024 MB / ≤5 min.
+- Privacy: hash inputs; 30-day TTL on jobs and reports; do not log sequences at BLOCK tier.
+
+## Definition of done
+
+**Per phase:** exit criteria checked; tests and lint pass; Council Must-fixes closed and scores ≥7; `reviews/phase-N-council.md` written; 3–8 logical commits landed on a `phase/N-name` branch; branch merged `--no-ff` and tagged; demo path smoke-tested.
+
+**Project:** live AWS URL (or deploy runbook ready), benchmark CSV + false-negative analysis, policy note PDF, public repo, <3 min demo video, Drive folder with all six deliverables, `HUMAN_TASKS.md` cleared or explicitly listed as the only remaining work.
