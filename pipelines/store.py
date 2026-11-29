@@ -248,7 +248,9 @@ class DynamoStore:
         self.s3 = boto3.client("s3")
 
     def get_job(self, job_id: str) -> dict | None:
-        response = self.table.get_item(Key={"pk": f"JOB#{job_id}", "sk": "META"})
+        response = self.table.get_item(
+            Key={"pk": f"JOB#{job_id}", "sk": "META"}, ConsistentRead=True
+        )
         item = response.get("Item")
         if not item:
             return None
@@ -314,7 +316,9 @@ class DynamoStore:
                         "jobId": job_id,
                         "ttl": _ttl_idem(),
                     },
-                    "ConditionExpression": "attribute_not_exists(pk)",
+                    "ConditionExpression": "attribute_not_exists(pk) OR #ttl < :now",
+                    "ExpressionAttributeNames": {"#ttl": "ttl"},
+                    "ExpressionAttributeValues": {":now": now_epoch()},
                 }
             },
             {
@@ -344,7 +348,9 @@ class DynamoStore:
                             "jobId": job_id,
                             "ttl": _ttl_idem(),
                         },
-                        "ConditionExpression": "attribute_not_exists(pk)",
+                        "ConditionExpression": "attribute_not_exists(pk) OR #ttl < :now",
+                        "ExpressionAttributeNames": {"#ttl": "ttl"},
+                        "ExpressionAttributeValues": {":now": now_epoch()},
                     }
                 },
             )
@@ -429,13 +435,17 @@ class DynamoStore:
             values[":expectedUpdatedAt"] = _guard_updated_at
         if conditions:
             kwargs["ConditionExpression"] = " AND ".join(conditions)
+        kwargs["ReturnValues"] = "ALL_NEW"
         try:
-            self.table.update_item(**kwargs)
+            response = self.table.update_item(**kwargs)
         except ClientError as exc:
             if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
                 return self.get_job(job_id) or {}
             raise
-        return self.get_job(job_id) or {}
+        item = dict(response.get("Attributes") or {})
+        item.pop("pk", None)
+        item.pop("sk", None)
+        return item
 
     def put_upload(self, job_id: str, fasta: str) -> None:
         self.s3.put_object(

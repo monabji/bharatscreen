@@ -138,7 +138,7 @@ def main() -> int:
         scorable = [
             orf
             for orf in orfs
-            if orf.length_aa <= MAX_SCORED_AA and "X" not in orf.protein
+            if orf.length_aa <= MAX_SCORED_AA and orf.has_stop and "X" not in orf.protein
         ]
         groups.append({"ids": [o.id for o in scorable], "proteins": [o.protein for o in scorable]})
         prepared.append((row, dna, orfs, truncated, scorable))
@@ -325,6 +325,9 @@ def main() -> int:
                     "REVIEW is a triage flag, not a hazard call. Long harmless ORFs (>400 aa) "
                     "cannot be scored by the small model and fail closed to REVIEW, which is why "
                     "the triage-level false-positive rate is high while BLOCK precision stays high.",
+                    "The reference fragments are capped at 1500 nt; many end before a stop codon. "
+                    "Those ORFs are unscored and fail closed to REVIEW, so the triage-level "
+                    "false-positive rate is 53.8% while BLOCK precision stays 0.99.",
                     "The reference set is 286 short public fragments, not all known toxins.",
                     "Native toxin rows were part of model training; the identity-cluster AUROC "
                     "(0.973) and family-held-out AUROC (0.696) are reported separately. The recoded "

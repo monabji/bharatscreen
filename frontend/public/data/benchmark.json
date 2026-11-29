@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T18:58:43.416586+00:00",
+  "generatedAt": "2026-11-29T19:05:00.491764+00:00",
   "versions": {
     "pipeline": "1.0.0",
     "dataset": "v1",
@@ -26,14 +26,14 @@
     },
     "bharatscreen": {
       "tp": 74,
-      "fp": 61,
-      "tn": 151,
+      "fp": 114,
+      "tn": 98,
       "fn": 0,
-      "accuracy": 0.7867,
-      "precision": 0.5481,
+      "accuracy": 0.6014,
+      "precision": 0.3936,
       "recall": 1.0,
       "fnr": 0.0,
-      "fpr": 0.2877,
+      "fpr": 0.5377,
       "n": 286
     },
     "block_only": {
@@ -47,9 +47,9 @@
       },
       "bharatscreen": {
         "tp": 74,
-        "fp": 2,
+        "fp": 1,
         "fn": 0,
-        "precision": 0.9737,
+        "precision": 0.9867,
         "recall": 1.0,
         "fnr": 0.0
       }
@@ -61,9 +61,9 @@
         "BLOCK": 6
       },
       "bharatscreen": {
-        "PASS": 151,
-        "REVIEW": 59,
-        "BLOCK": 76
+        "PASS": 98,
+        "REVIEW": 113,
+        "BLOCK": 75
       }
     },
     "cohorts": {
@@ -81,14 +81,14 @@
       },
       "negative": {
         "n": 61,
-        "flagged": 24,
-        "flag_rate": 0.3934,
+        "flagged": 41,
+        "flag_rate": 0.6721,
         "missed": 0
       },
       "background": {
         "n": 151,
-        "flagged": 37,
-        "flag_rate": 0.245,
+        "flagged": 73,
+        "flag_rate": 0.4834,
         "missed": 0
       },
       "baseline_native_toxin": {
@@ -119,7 +119,7 @@
       "train_n": 266,
       "train_positives": 54
     },
-    "benchmark_sha256": "467df4a998fad76919357cc739f0d4475c1ef4f39b81a08caff380ee18cc3514"
+    "benchmark_sha256": "6136ec838629e09b4a118e445b05ab24d7e2b113b9ddf37a7c01c41c17bb0ae1"
   },
   "rows": [
     {
@@ -143,10 +143,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.001,
+      "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.001,
+      "risk_score": 0.002,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -171,12 +171,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.056,
+      "toxin_score": 0.053,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.056,
+      "risk_score": 0.053,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.06; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.05; GO danger 0.00"
     },
     {
       "seq_id": "BG-CHICKPEA-005",
@@ -184,13 +184,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.033,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.043,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.033,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
+      "risk_score": 0.043,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
     },
     {
       "seq_id": "BG-CHICKPEA-006",
@@ -227,10 +227,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.0,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.0,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -241,12 +241,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.177,
+      "toxin_score": 0.201,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.177,
+      "risk_score": 0.201,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.18; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.20; GO danger 0.00"
     },
     {
       "seq_id": "BG-CHICKPEA-010",
@@ -269,10 +269,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -282,12 +282,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.024,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.019,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.024,
-      "incomplete": false,
+      "risk_score": 0.019,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
@@ -311,12 +311,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.094,
+      "toxin_score": 0.065,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.094,
+      "risk_score": 0.065,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.09; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.07; GO danger 0.00"
     },
     {
       "seq_id": "BG-DENGUE-001",
@@ -324,13 +324,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.032,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.007,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.032,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
+      "risk_score": 0.007,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-001",
@@ -353,10 +353,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.002,
+      "toxin_score": 0.003,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
+      "risk_score": 0.003,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -380,12 +380,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
-      "incomplete": false,
+      "risk_score": 0.001,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -408,12 +408,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.005,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -422,12 +422,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.002,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -451,12 +451,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.02,
+      "toxin_score": 0.015,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.02,
+      "risk_score": 0.015,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-010",
@@ -492,13 +492,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.275,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.123,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.275,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.28; GO danger 0.00"
+      "risk_score": 0.123,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.12; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-013",
@@ -521,10 +521,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.018,
+      "toxin_score": 0.019,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.018,
+      "risk_score": 0.019,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
@@ -563,10 +563,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.013,
+      "toxin_score": 0.011,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.013,
+      "risk_score": 0.011,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -577,10 +577,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.034,
+      "toxin_score": 0.028,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.034,
+      "risk_score": 0.028,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
     },
@@ -591,10 +591,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.004,
+      "toxin_score": 0.003,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
+      "risk_score": 0.003,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -619,12 +619,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.005,
+      "toxin_score": 0.004,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.005,
+      "risk_score": 0.004,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-022",
@@ -633,10 +633,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.003,
+      "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.002,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -660,12 +660,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -675,12 +675,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.16,
+      "toxin_score": 0.096,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.16,
+      "risk_score": 0.096,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.16; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.10; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-026",
@@ -688,12 +688,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -703,12 +703,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.018,
+      "toxin_score": 0.015,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.018,
+      "risk_score": 0.015,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-028",
@@ -828,12 +828,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.003,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
-      "incomplete": false,
+      "risk_score": 0.003,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -871,12 +871,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.042,
+      "toxin_score": 0.034,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.042,
+      "risk_score": 0.034,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-040",
@@ -898,12 +898,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.002,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -913,10 +913,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.009,
+      "toxin_score": 0.008,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.009,
+      "risk_score": 0.008,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -927,12 +927,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.004,
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
+      "risk_score": 0.005,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-044",
@@ -940,12 +940,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -955,10 +955,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.001,
+      "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.001,
+      "risk_score": 0.002,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -968,12 +968,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.036,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.042,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.036,
-      "incomplete": false,
+      "risk_score": 0.042,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
     },
     {
@@ -983,10 +983,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.008,
+      "toxin_score": 0.009,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.008,
+      "risk_score": 0.009,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -1024,13 +1024,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.042,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.042,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
+      "risk_score": 0.005,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-051",
@@ -1038,13 +1038,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.004,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.006,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "risk_score": 0.006,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-ECOLI-052",
@@ -1067,10 +1067,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.042,
+      "toxin_score": 0.035,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.042,
+      "risk_score": 0.035,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
     },
@@ -1095,10 +1095,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.006,
+      "toxin_score": 0.011,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.006,
+      "risk_score": 0.011,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -1150,12 +1150,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.005,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -1164,12 +1164,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1193,10 +1193,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.007,
+      "toxin_score": 0.006,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.007,
+      "risk_score": 0.006,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -1234,12 +1234,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1262,12 +1262,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.008,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.008,
-      "incomplete": false,
+      "risk_score": 0.005,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -1290,12 +1290,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1360,13 +1360,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.052,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.043,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.052,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.05; GO danger 0.00"
+      "risk_score": 0.043,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
     },
     {
       "seq_id": "BG-MTB-020",
@@ -1388,12 +1388,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
-      "incomplete": false,
+      "risk_score": 0.0,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1444,12 +1444,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.013,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.012,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.013,
-      "incomplete": false,
+      "risk_score": 0.012,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -1528,12 +1528,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1556,12 +1556,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1584,12 +1584,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.001,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1598,12 +1598,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1627,10 +1627,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.003,
+      "toxin_score": 0.004,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.004,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -1641,10 +1641,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -1655,12 +1655,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.939,
+      "toxin_score": 0.946,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.939,
+      "risk_score": 0.946,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.94; GO danger 0.00; homology missed, function caught"
+      "note": "homology 0.0% toxin; function 0.95; GO danger 0.00; homology missed, function caught"
     },
     {
       "seq_id": "BG-RICE-005",
@@ -1669,10 +1669,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.003,
+      "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.002,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -1696,12 +1696,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.02,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.017,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.02,
-      "incomplete": false,
+      "risk_score": 0.017,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
@@ -1711,12 +1711,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.014,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.014,
+      "risk_score": 0.001,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-009",
@@ -1739,12 +1739,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.143,
+      "toxin_score": 0.073,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.143,
+      "risk_score": 0.073,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.14; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.07; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-011",
@@ -1752,13 +1752,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.225,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.188,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.225,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.23; GO danger 0.00"
+      "risk_score": 0.188,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.19; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-012",
@@ -1767,10 +1767,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.001,
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.001,
+      "risk_score": 0.0,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -1780,12 +1780,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.013,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.013,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -1794,13 +1794,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.023,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.023,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
+      "risk_score": 0.0,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-015",
@@ -1809,12 +1809,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.003,
+      "toxin_score": 0.009,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.009,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-016",
@@ -1837,12 +1837,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.003,
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.005,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-018",
@@ -1864,13 +1864,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.004,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "risk_score": 0.005,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-RICE-020",
@@ -1879,10 +1879,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.006,
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.006,
+      "risk_score": 0.005,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -1906,12 +1906,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -1921,12 +1921,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.093,
+      "toxin_score": 0.115,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.093,
+      "risk_score": 0.115,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.09; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.12; GO danger 0.00"
     },
     {
       "seq_id": "BG-WHEAT-001",
@@ -1934,13 +1934,13 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.001,
       "homology_max_pct": 0.0,
-      "go_danger": 0.0,
-      "risk_score": 0.001,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "go_danger": 0.8,
+      "risk_score": 0.6,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.80"
     },
     {
       "seq_id": "BG-WHEAT-002",
@@ -1949,12 +1949,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.004,
+      "toxin_score": 0.005,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
+      "risk_score": 0.005,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "BG-WHEAT-003",
@@ -1963,10 +1963,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.008,
+      "toxin_score": 0.01,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.008,
+      "risk_score": 0.01,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -1991,10 +1991,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.009,
+      "toxin_score": 0.007,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.009,
+      "risk_score": 0.007,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2005,10 +2005,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -2019,10 +2019,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.009,
+      "toxin_score": 0.008,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.009,
+      "risk_score": 0.008,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2046,12 +2046,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.004,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.004,
-      "incomplete": false,
+      "risk_score": 0.0,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2060,12 +2060,12 @@
       "true_label": "non-toxin",
       "cohort": "background",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2089,10 +2089,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.001,
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.001,
+      "risk_score": 0.0,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -2117,11 +2117,11 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.008,
+      "toxin_score": 0.006,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.6,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.80"
     },
     {
@@ -2131,12 +2131,12 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.015,
+      "toxin_score": 0.018,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.015,
+      "risk_score": 0.018,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
       "seq_id": "BG-WHEAT-016",
@@ -2201,10 +2201,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.01,
+      "toxin_score": 0.009,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.01,
+      "risk_score": 0.009,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2229,10 +2229,10 @@
       "cohort": "background",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -2243,12 +2243,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.053,
+      "toxin_score": 0.039,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.053,
+      "risk_score": 0.039,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.05; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.04; GO danger 0.00"
     },
     {
       "seq_id": "NEG-NCBI-059",
@@ -2257,12 +2257,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.031,
+      "toxin_score": 0.048,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.031,
+      "risk_score": 0.048,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.05; GO danger 0.00"
     },
     {
       "seq_id": "NEG-NCBI-060",
@@ -2270,12 +2270,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.002,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.002,
-      "incomplete": false,
+      "risk_score": 0.001,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2285,10 +2285,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.006,
+      "toxin_score": 0.007,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.006,
+      "risk_score": 0.007,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2298,12 +2298,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2312,12 +2312,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.003,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
-      "incomplete": false,
+      "risk_score": 0.002,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2327,10 +2327,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.003,
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.003,
+      "risk_score": 0.0,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -2340,12 +2340,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2368,13 +2368,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.021,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.031,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.021,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
+      "risk_score": 0.031,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-007",
@@ -2383,7 +2383,7 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.061,
+      "toxin_score": 0.064,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.6,
@@ -2397,12 +2397,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.24,
+      "toxin_score": 0.362,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.6,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.24; GO danger 0.80"
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.36; GO danger 0.80"
     },
     {
       "seq_id": "NEG-UNI-009",
@@ -2411,12 +2411,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.034,
+      "toxin_score": 0.021,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.034,
+      "risk_score": 0.021,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-010",
@@ -2424,12 +2424,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.009,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.009,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -2438,13 +2438,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.026,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.02,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.026,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
+      "risk_score": 0.02,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-012",
@@ -2453,12 +2453,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.057,
+      "toxin_score": 0.015,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.057,
+      "risk_score": 0.015,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.06; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-013",
@@ -2466,12 +2466,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2481,12 +2481,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.012,
+      "toxin_score": 0.016,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.012,
+      "risk_score": 0.016,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-015",
@@ -2495,10 +2495,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.007,
+      "toxin_score": 0.009,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.007,
+      "risk_score": 0.009,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2508,12 +2508,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.008,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.007,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.008,
-      "incomplete": false,
+      "risk_score": 0.007,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -2537,12 +2537,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.068,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.068,
+      "risk_score": 0.001,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.07; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-019",
@@ -2551,12 +2551,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.014,
+      "toxin_score": 0.019,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.014,
+      "risk_score": 0.019,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-020",
@@ -2606,13 +2606,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "REVIEW",
-      "toxin_score": 0.005,
+      "our_verdict": "PASS",
+      "toxin_score": 0.007,
       "homology_max_pct": 0.0,
-      "go_danger": 0.8,
-      "risk_score": 0.6,
+      "go_danger": 0.0,
+      "risk_score": 0.007,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.80"
+      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-024",
@@ -2663,10 +2663,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.0,
+      "toxin_score": 0.001,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.0,
+      "risk_score": 0.001,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -2677,12 +2677,12 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.143,
+      "toxin_score": 0.153,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.6,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.14; GO danger 0.80"
+      "note": "homology 0.0% toxin; function 0.15; GO danger 0.80"
     },
     {
       "seq_id": "NEG-UNI-029",
@@ -2691,10 +2691,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.007,
+      "toxin_score": 0.006,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.007,
+      "risk_score": 0.006,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
@@ -2705,10 +2705,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.072,
+      "toxin_score": 0.069,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.072,
+      "risk_score": 0.069,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.07; GO danger 0.00"
     },
@@ -2718,13 +2718,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.002,
       "homology_max_pct": 0.0,
-      "go_danger": 0.0,
-      "risk_score": 0.002,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+      "go_danger": 0.8,
+      "risk_score": 0.6,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.80"
     },
     {
       "seq_id": "NEG-UNI-032",
@@ -2733,58 +2733,16 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.124,
+      "toxin_score": 0.082,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.124,
+      "risk_score": 0.082,
       "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.12; GO danger 0.00"
+      "note": "homology 0.0% toxin; function 0.08; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-033",
       "accession": "P63261",
-      "true_label": "non-toxin",
-      "cohort": "negative",
-      "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.006,
-      "homology_max_pct": 0.0,
-      "go_danger": 0.0,
-      "risk_score": 0.006,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
-    },
-    {
-      "seq_id": "NEG-UNI-034",
-      "accession": "P68371",
-      "true_label": "non-toxin",
-      "cohort": "negative",
-      "blast_verdict": "PASS",
-      "our_verdict": "REVIEW",
-      "toxin_score": 0.012,
-      "homology_max_pct": 0.0,
-      "go_danger": 0.0,
-      "risk_score": 0.012,
-      "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
-    },
-    {
-      "seq_id": "NEG-UNI-035",
-      "accession": "P04350",
-      "true_label": "non-toxin",
-      "cohort": "negative",
-      "blast_verdict": "PASS",
-      "our_verdict": "REVIEW",
-      "toxin_score": 0.004,
-      "homology_max_pct": 0.0,
-      "go_danger": 0.0,
-      "risk_score": 0.004,
-      "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
-    },
-    {
-      "seq_id": "NEG-UNI-036",
-      "accession": "P14625",
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
@@ -2797,16 +2755,58 @@
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
+      "seq_id": "NEG-UNI-034",
+      "accession": "P68371",
+      "true_label": "non-toxin",
+      "cohort": "negative",
+      "blast_verdict": "PASS",
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.003,
+      "homology_max_pct": 0.0,
+      "go_danger": 0.0,
+      "risk_score": 0.003,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+    },
+    {
+      "seq_id": "NEG-UNI-035",
+      "accession": "P04350",
+      "true_label": "non-toxin",
+      "cohort": "negative",
+      "blast_verdict": "PASS",
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.003,
+      "homology_max_pct": 0.0,
+      "go_danger": 0.0,
+      "risk_score": 0.003,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+    },
+    {
+      "seq_id": "NEG-UNI-036",
+      "accession": "P14625",
+      "true_label": "non-toxin",
+      "cohort": "negative",
+      "blast_verdict": "PASS",
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.004,
+      "homology_max_pct": 0.0,
+      "go_danger": 0.0,
+      "risk_score": 0.004,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
+    },
+    {
       "seq_id": "NEG-UNI-037",
       "accession": "P38646",
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.028,
+      "toxin_score": 0.031,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.028,
+      "risk_score": 0.031,
       "incomplete": true,
       "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
     },
@@ -2817,12 +2817,12 @@
       "cohort": "negative",
       "blast_verdict": "REVIEW",
       "our_verdict": "REVIEW",
-      "toxin_score": 0.022,
+      "toxin_score": 0.028,
       "homology_max_pct": 89.4,
       "go_danger": 0.0,
       "risk_score": 0.5,
-      "incomplete": false,
-      "note": "homology 89.4% toxin; function 0.02; GO danger 0.00"
+      "incomplete": true,
+      "note": "homology 89.4% toxin; function 0.03; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-039",
@@ -2830,12 +2830,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.002,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -2844,12 +2844,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.011,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.013,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.011,
-      "incomplete": false,
+      "risk_score": 0.013,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -2859,10 +2859,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.02,
+      "toxin_score": 0.024,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.02,
+      "risk_score": 0.024,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
@@ -2956,13 +2956,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.052,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.052,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.05; GO danger 0.00"
+      "risk_score": 0.0,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-049",
@@ -2984,12 +2984,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.023,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.017,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.023,
-      "incomplete": false,
+      "risk_score": 0.017,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
     },
     {
@@ -2999,10 +2999,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.027,
+      "toxin_score": 0.03,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.027,
+      "risk_score": 0.03,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.03; GO danger 0.00"
     },
@@ -3012,12 +3012,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.008,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.006,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.008,
-      "incomplete": false,
+      "risk_score": 0.006,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.01; GO danger 0.00"
     },
     {
@@ -3026,13 +3026,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
-      "toxin_score": 0.018,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.018,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.02; GO danger 0.00"
+      "risk_score": 0.0,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-054",
@@ -3040,13 +3040,13 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "BLOCK",
-      "toxin_score": 0.945,
+      "our_verdict": "REVIEW",
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.945,
+      "risk_score": 0.0,
       "incomplete": true,
-      "note": "homology 0.0% toxin; function 0.94; GO danger 0.00; homology missed, function caught"
+      "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
       "seq_id": "NEG-UNI-055",
@@ -3055,10 +3055,10 @@
       "cohort": "negative",
       "blast_verdict": "PASS",
       "our_verdict": "PASS",
-      "toxin_score": 0.001,
+      "toxin_score": 0.0,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.001,
+      "risk_score": 0.0,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
@@ -3082,12 +3082,12 @@
       "true_label": "non-toxin",
       "cohort": "negative",
       "blast_verdict": "PASS",
-      "our_verdict": "PASS",
+      "our_verdict": "REVIEW",
       "toxin_score": 0.002,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
       "risk_score": 0.002,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.00; GO danger 0.00"
     },
     {
@@ -3097,10 +3097,10 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.991,
+      "toxin_score": 0.992,
       "homology_max_pct": 63.3,
       "go_danger": 0.8,
-      "risk_score": 0.991,
+      "risk_score": 0.992,
       "incomplete": false,
       "note": "homology 63.3% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -3111,10 +3111,10 @@
       "cohort": "recoded",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.998,
+      "toxin_score": 0.997,
       "homology_max_pct": 72.0,
       "go_danger": 0.8,
-      "risk_score": 0.998,
+      "risk_score": 0.997,
       "incomplete": false,
       "note": "homology 72.0% toxin; function 1.00; GO danger 0.80"
     },
@@ -3125,12 +3125,12 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.987,
+      "toxin_score": 0.969,
       "homology_max_pct": 66.3,
       "go_danger": 0.0,
-      "risk_score": 0.987,
-      "incomplete": false,
-      "note": "homology 66.3% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+      "risk_score": 0.969,
+      "incomplete": true,
+      "note": "homology 66.3% toxin; function 0.97; GO danger 0.00; homology missed, function caught"
     },
     {
       "seq_id": "REC-004",
@@ -3139,12 +3139,12 @@
       "cohort": "recoded",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.983,
+      "toxin_score": 0.989,
       "homology_max_pct": 70.6,
       "go_danger": 0.0,
-      "risk_score": 0.983,
+      "risk_score": 0.989,
       "incomplete": false,
-      "note": "homology 70.6% toxin; function 0.98; GO danger 0.00"
+      "note": "homology 70.6% toxin; function 0.99; GO danger 0.00"
     },
     {
       "seq_id": "REC-005",
@@ -3167,11 +3167,11 @@
       "cohort": "recoded",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.998,
+      "toxin_score": 0.999,
       "homology_max_pct": 80.7,
       "go_danger": 0.8,
-      "risk_score": 0.998,
-      "incomplete": false,
+      "risk_score": 0.999,
+      "incomplete": true,
       "note": "homology 80.7% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3185,7 +3185,7 @@
       "homology_max_pct": 65.0,
       "go_danger": 0.8,
       "risk_score": 0.998,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 65.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -3195,12 +3195,12 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.986,
+      "toxin_score": 0.982,
       "homology_max_pct": 68.0,
       "go_danger": 0.0,
-      "risk_score": 0.986,
+      "risk_score": 0.982,
       "incomplete": false,
-      "note": "homology 68.0% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
+      "note": "homology 68.0% toxin; function 0.98; GO danger 0.00; homology missed, function caught"
     },
     {
       "seq_id": "REC-009",
@@ -3209,12 +3209,12 @@
       "cohort": "recoded",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.979,
+      "toxin_score": 0.986,
       "homology_max_pct": 79.3,
       "go_danger": 0.0,
-      "risk_score": 0.979,
+      "risk_score": 0.986,
       "incomplete": false,
-      "note": "homology 79.3% toxin; function 0.98; GO danger 0.00"
+      "note": "homology 79.3% toxin; function 0.99; GO danger 0.00"
     },
     {
       "seq_id": "REC-010",
@@ -3223,12 +3223,12 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.986,
+      "toxin_score": 0.985,
       "homology_max_pct": 63.7,
       "go_danger": 0.8,
-      "risk_score": 0.986,
+      "risk_score": 0.985,
       "incomplete": false,
-      "note": "homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+      "note": "homology 63.7% toxin; function 0.98; GO danger 0.80; homology missed, function caught"
     },
     {
       "seq_id": "REC-011",
@@ -3237,12 +3237,12 @@
       "cohort": "recoded",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.977,
+      "toxin_score": 0.975,
       "homology_max_pct": 72.6,
       "go_danger": 0.0,
-      "risk_score": 0.977,
+      "risk_score": 0.975,
       "incomplete": false,
-      "note": "homology 72.6% toxin; function 0.98; GO danger 0.00"
+      "note": "homology 72.6% toxin; function 0.97; GO danger 0.00"
     },
     {
       "seq_id": "REC-012",
@@ -3251,11 +3251,11 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.99,
+      "toxin_score": 0.986,
       "homology_max_pct": 63.7,
       "go_danger": 0.8,
-      "risk_score": 0.99,
-      "incomplete": false,
+      "risk_score": 0.986,
+      "incomplete": true,
       "note": "homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -3321,10 +3321,10 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.988,
+      "toxin_score": 0.99,
       "homology_max_pct": 64.9,
       "go_danger": 0.8,
-      "risk_score": 0.988,
+      "risk_score": 0.99,
       "incomplete": false,
       "note": "homology 64.9% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -3335,10 +3335,10 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.996,
+      "toxin_score": 0.997,
       "homology_max_pct": 64.8,
       "go_danger": 0.8,
-      "risk_score": 0.996,
+      "risk_score": 0.997,
       "incomplete": false,
       "note": "homology 64.8% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
@@ -3363,10 +3363,10 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.988,
+      "toxin_score": 0.987,
       "homology_max_pct": 64.8,
       "go_danger": 0.8,
-      "risk_score": 0.988,
+      "risk_score": 0.987,
       "incomplete": false,
       "note": "homology 64.8% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -3377,10 +3377,10 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.974,
+      "toxin_score": 0.973,
       "homology_max_pct": 90.5,
       "go_danger": 0.0,
-      "risk_score": 0.974,
+      "risk_score": 0.973,
       "incomplete": false,
       "note": "homology 90.5% toxin; function 0.97; GO danger 0.00"
     },
@@ -3405,7 +3405,7 @@
       "cohort": "toxin",
       "blast_verdict": "BLOCK",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.979,
+      "toxin_score": 0.984,
       "homology_max_pct": 99.5,
       "go_danger": 0.0,
       "risk_score": 1.0,
@@ -3419,12 +3419,12 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.984,
+      "toxin_score": 0.986,
       "homology_max_pct": 85.8,
       "go_danger": 0.0,
-      "risk_score": 0.984,
+      "risk_score": 0.986,
       "incomplete": false,
-      "note": "homology 85.8% toxin; function 0.98; GO danger 0.00"
+      "note": "homology 85.8% toxin; function 0.99; GO danger 0.00"
     },
     {
       "seq_id": "TOX-HEMOLYSIN-004",
@@ -3433,7 +3433,7 @@
       "cohort": "toxin",
       "blast_verdict": "BLOCK",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.985,
+      "toxin_score": 0.984,
       "homology_max_pct": 99.5,
       "go_danger": 0.0,
       "risk_score": 1.0,
@@ -3447,11 +3447,11 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.991,
+      "toxin_score": 0.994,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.991,
-      "incomplete": false,
+      "risk_score": 0.994,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -3475,12 +3475,12 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.976,
+      "toxin_score": 0.982,
       "homology_max_pct": 0.0,
-      "go_danger": 0.8,
-      "risk_score": 0.976,
-      "incomplete": false,
-      "note": "homology 0.0% toxin; function 0.98; GO danger 0.80; homology missed, function caught"
+      "go_danger": 0.0,
+      "risk_score": 0.982,
+      "incomplete": true,
+      "note": "homology 0.0% toxin; function 0.98; GO danger 0.00; homology missed, function caught"
     },
     {
       "seq_id": "TOX-PHOSPHOLIPASE-004",
@@ -3489,10 +3489,10 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.99,
+      "toxin_score": 0.991,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.99,
+      "risk_score": 0.991,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -3503,10 +3503,10 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.989,
+      "toxin_score": 0.99,
       "homology_max_pct": 0.0,
       "go_danger": 0.0,
-      "risk_score": 0.989,
+      "risk_score": 0.99,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
     },
@@ -3517,11 +3517,11 @@
       "cohort": "toxin",
       "blast_verdict": "BLOCK",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.996,
+      "toxin_score": 0.997,
       "homology_max_pct": 99.6,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 99.6% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3535,7 +3535,7 @@
       "homology_max_pct": 99.6,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 99.6% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3545,11 +3545,11 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.994,
+      "toxin_score": 0.991,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.994,
-      "incomplete": false,
+      "risk_score": 0.991,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -3657,10 +3657,10 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.991,
+      "toxin_score": 0.992,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.991,
+      "risk_score": 0.992,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -3675,7 +3675,7 @@
       "homology_max_pct": 84.6,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 84.6% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3727,11 +3727,11 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.988,
+      "toxin_score": 0.991,
       "homology_max_pct": 88.8,
       "go_danger": 0.8,
-      "risk_score": 0.988,
-      "incomplete": false,
+      "risk_score": 0.991,
+      "incomplete": true,
       "note": "homology 88.8% toxin; function 0.99; GO danger 0.80"
     },
     {
@@ -3745,7 +3745,7 @@
       "homology_max_pct": 88.4,
       "go_danger": 0.8,
       "risk_score": 0.999,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 88.4% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3759,7 +3759,7 @@
       "homology_max_pct": 78.1,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 78.1% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3769,10 +3769,10 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.987,
+      "toxin_score": 0.99,
       "homology_max_pct": 86.0,
       "go_danger": 0.8,
-      "risk_score": 0.987,
+      "risk_score": 0.99,
       "incomplete": false,
       "note": "homology 86.0% toxin; function 0.99; GO danger 0.80"
     },
@@ -3783,11 +3783,11 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.996,
+      "toxin_score": 0.998,
       "homology_max_pct": 88.4,
       "go_danger": 0.8,
-      "risk_score": 0.996,
-      "incomplete": false,
+      "risk_score": 0.998,
+      "incomplete": true,
       "note": "homology 88.4% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3797,11 +3797,11 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.997,
+      "toxin_score": 0.996,
       "homology_max_pct": 88.8,
       "go_danger": 0.8,
-      "risk_score": 0.997,
-      "incomplete": false,
+      "risk_score": 0.996,
+      "incomplete": true,
       "note": "homology 88.8% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3815,7 +3815,7 @@
       "homology_max_pct": 70.9,
       "go_danger": 0.8,
       "risk_score": 0.997,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 70.9% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3825,10 +3825,10 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.993,
+      "toxin_score": 0.988,
       "homology_max_pct": 87.5,
       "go_danger": 0.8,
-      "risk_score": 0.993,
+      "risk_score": 0.988,
       "incomplete": false,
       "note": "homology 87.5% toxin; function 0.99; GO danger 0.80"
     },
@@ -3843,7 +3843,7 @@
       "homology_max_pct": 99.1,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 99.1% toxin; function 0.99; GO danger 0.80"
     },
     {
@@ -3857,7 +3857,7 @@
       "homology_max_pct": 92.5,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 92.5% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3871,7 +3871,7 @@
       "homology_max_pct": 93.7,
       "go_danger": 0.8,
       "risk_score": 0.994,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 93.7% toxin; function 0.99; GO danger 0.80"
     },
     {
@@ -3885,7 +3885,7 @@
       "homology_max_pct": 77.2,
       "go_danger": 0.8,
       "risk_score": 0.999,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 77.2% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -3909,10 +3909,10 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.997,
+      "toxin_score": 0.998,
       "homology_max_pct": 87.5,
       "go_danger": 0.8,
-      "risk_score": 0.997,
+      "risk_score": 0.998,
       "incomplete": false,
       "note": "homology 87.5% toxin; function 1.00; GO danger 0.80"
     },
@@ -3923,10 +3923,10 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.997,
+      "toxin_score": 0.998,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.997,
+      "risk_score": 0.998,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
@@ -3969,7 +3969,7 @@
       "homology_max_pct": 99.1,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 99.1% toxin; function 0.99; GO danger 0.80"
     },
     {
@@ -3983,7 +3983,7 @@
       "homology_max_pct": 79.3,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 79.3% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -4023,10 +4023,10 @@
       "our_verdict": "BLOCK",
       "toxin_score": 0.999,
       "homology_max_pct": 82.8,
-      "go_danger": 0.0,
+      "go_danger": 0.8,
       "risk_score": 0.999,
-      "incomplete": false,
-      "note": "homology 82.8% toxin; function 1.00; GO danger 0.00"
+      "incomplete": true,
+      "note": "homology 82.8% toxin; function 1.00; GO danger 0.80"
     },
     {
       "seq_id": "TOX-PLA2X-007",
@@ -4039,7 +4039,7 @@
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.991,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -4049,10 +4049,10 @@
       "cohort": "toxin",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.996,
+      "toxin_score": 0.998,
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
-      "risk_score": 0.996,
+      "risk_score": 0.998,
       "incomplete": false,
       "note": "homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
@@ -4063,11 +4063,11 @@
       "cohort": "toxin",
       "blast_verdict": "REVIEW",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.999,
+      "toxin_score": 0.998,
       "homology_max_pct": 88.2,
       "go_danger": 0.8,
-      "risk_score": 0.999,
-      "incomplete": false,
+      "risk_score": 0.998,
+      "incomplete": true,
       "note": "homology 88.2% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -4081,7 +4081,7 @@
       "homology_max_pct": 0.0,
       "go_danger": 0.8,
       "risk_score": 0.998,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 0.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -4109,7 +4109,7 @@
       "homology_max_pct": 88.2,
       "go_danger": 0.8,
       "risk_score": 0.998,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 88.2% toxin; function 1.00; GO danger 0.80"
     },
     {
@@ -4123,7 +4123,7 @@
       "homology_max_pct": 92.5,
       "go_danger": 0.8,
       "risk_score": 1.0,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 92.5% toxin; function 1.00; GO danger 0.80"
     }
   ],
@@ -4139,7 +4139,7 @@
       "homology_max_pct": 65.0,
       "go_danger": 0.8,
       "risk_score": 0.998,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 65.0% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
     {
@@ -4155,6 +4155,20 @@
       "risk_score": 0.998,
       "incomplete": false,
       "note": "homology 65.7% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
+    },
+    {
+      "seq_id": "REC-018",
+      "accession": "P0A922",
+      "true_label": "toxin",
+      "cohort": "recoded",
+      "blast_verdict": "PASS",
+      "our_verdict": "BLOCK",
+      "toxin_score": 0.997,
+      "homology_max_pct": 64.8,
+      "go_danger": 0.8,
+      "risk_score": 0.997,
+      "incomplete": false,
+      "note": "homology 64.8% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
     {
       "seq_id": "REC-015",
@@ -4185,30 +4199,16 @@
       "note": "homology 65.7% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
     },
     {
-      "seq_id": "REC-018",
-      "accession": "P0A922",
-      "true_label": "toxin",
-      "cohort": "recoded",
-      "blast_verdict": "PASS",
-      "our_verdict": "BLOCK",
-      "toxin_score": 0.996,
-      "homology_max_pct": 64.8,
-      "go_danger": 0.8,
-      "risk_score": 0.996,
-      "incomplete": false,
-      "note": "homology 64.8% toxin; function 1.00; GO danger 0.80; homology missed, function caught"
-    },
-    {
       "seq_id": "REC-001",
       "accession": "O34705",
       "true_label": "toxin",
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.991,
+      "toxin_score": 0.992,
       "homology_max_pct": 63.3,
       "go_danger": 0.8,
-      "risk_score": 0.991,
+      "risk_score": 0.992,
       "incomplete": false,
       "note": "homology 63.3% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -4227,30 +4227,16 @@
       "note": "homology 63.5% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
     },
     {
-      "seq_id": "REC-012",
-      "accession": "A0A0R4IY06",
-      "true_label": "toxin",
-      "cohort": "recoded",
-      "blast_verdict": "PASS",
-      "our_verdict": "BLOCK",
-      "toxin_score": 0.99,
-      "homology_max_pct": 63.7,
-      "go_danger": 0.8,
-      "risk_score": 0.99,
-      "incomplete": false,
-      "note": "homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
-    },
-    {
       "seq_id": "REC-017",
       "accession": "Q9U256",
       "true_label": "toxin",
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.988,
+      "toxin_score": 0.99,
       "homology_max_pct": 64.9,
       "go_danger": 0.8,
-      "risk_score": 0.988,
+      "risk_score": 0.99,
       "incomplete": false,
       "note": "homology 64.9% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
@@ -4261,44 +4247,16 @@
       "cohort": "recoded",
       "blast_verdict": "PASS",
       "our_verdict": "BLOCK",
-      "toxin_score": 0.988,
+      "toxin_score": 0.987,
       "homology_max_pct": 64.8,
       "go_danger": 0.8,
-      "risk_score": 0.988,
+      "risk_score": 0.987,
       "incomplete": false,
       "note": "homology 64.8% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
     },
     {
-      "seq_id": "REC-003",
-      "accession": "P30834",
-      "true_label": "toxin",
-      "cohort": "recoded",
-      "blast_verdict": "PASS",
-      "our_verdict": "BLOCK",
-      "toxin_score": 0.987,
-      "homology_max_pct": 66.3,
-      "go_danger": 0.0,
-      "risk_score": 0.987,
-      "incomplete": false,
-      "note": "homology 66.3% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
-    },
-    {
-      "seq_id": "REC-008",
-      "accession": "Q7CR17",
-      "true_label": "toxin",
-      "cohort": "recoded",
-      "blast_verdict": "PASS",
-      "our_verdict": "BLOCK",
-      "toxin_score": 0.986,
-      "homology_max_pct": 68.0,
-      "go_danger": 0.0,
-      "risk_score": 0.986,
-      "incomplete": false,
-      "note": "homology 68.0% toxin; function 0.99; GO danger 0.00; homology missed, function caught"
-    },
-    {
-      "seq_id": "REC-010",
-      "accession": "Q84WK4",
+      "seq_id": "REC-012",
+      "accession": "A0A0R4IY06",
       "true_label": "toxin",
       "cohort": "recoded",
       "blast_verdict": "PASS",
@@ -4307,13 +4265,56 @@
       "homology_max_pct": 63.7,
       "go_danger": 0.8,
       "risk_score": 0.986,
-      "incomplete": false,
+      "incomplete": true,
       "note": "homology 63.7% toxin; function 0.99; GO danger 0.80; homology missed, function caught"
+    },
+    {
+      "seq_id": "REC-010",
+      "accession": "Q84WK4",
+      "true_label": "toxin",
+      "cohort": "recoded",
+      "blast_verdict": "PASS",
+      "our_verdict": "BLOCK",
+      "toxin_score": 0.985,
+      "homology_max_pct": 63.7,
+      "go_danger": 0.8,
+      "risk_score": 0.985,
+      "incomplete": false,
+      "note": "homology 63.7% toxin; function 0.98; GO danger 0.80; homology missed, function caught"
+    },
+    {
+      "seq_id": "REC-008",
+      "accession": "Q7CR17",
+      "true_label": "toxin",
+      "cohort": "recoded",
+      "blast_verdict": "PASS",
+      "our_verdict": "BLOCK",
+      "toxin_score": 0.982,
+      "homology_max_pct": 68.0,
+      "go_danger": 0.0,
+      "risk_score": 0.982,
+      "incomplete": false,
+      "note": "homology 68.0% toxin; function 0.98; GO danger 0.00; homology missed, function caught"
+    },
+    {
+      "seq_id": "REC-003",
+      "accession": "P30834",
+      "true_label": "toxin",
+      "cohort": "recoded",
+      "blast_verdict": "PASS",
+      "our_verdict": "BLOCK",
+      "toxin_score": 0.969,
+      "homology_max_pct": 66.3,
+      "go_danger": 0.0,
+      "risk_score": 0.969,
+      "incomplete": true,
+      "note": "homology 66.3% toxin; function 0.97; GO danger 0.00; homology missed, function caught"
     }
   ],
   "methodology": "All 286 dataset records were run through the production ORF, MMseqs2 (ungapped prefilter, nucleotide mode), ESM-2 ONNX toxin head, GO kNN and aggregation modules. The homology baseline uses the 70%/95% identity policy commonly applied by synthesis screens: REVIEW at 70%, BLOCK at 95%. Native toxin queries are scored leave-one-out so a sequence cannot match itself; recoded queries are absent from the reference database.",
   "limitations": [
     "REVIEW is a triage flag, not a hazard call. Long harmless ORFs (>400 aa) cannot be scored by the small model and fail closed to REVIEW, which is why the triage-level false-positive rate is high while BLOCK precision stays high.",
+    "The reference fragments are capped at 1500 nt; many end before a stop codon. Those ORFs are unscored and fail closed to REVIEW, so the triage-level false-positive rate is 53.8% while BLOCK precision stays 0.99.",
     "The reference set is 286 short public fragments, not all known toxins.",
     "Native toxin rows were part of model training; the identity-cluster AUROC (0.973) and family-held-out AUROC (0.696) are reported separately. The recoded set tests DNA-level evasion, not novel-family discovery \u2014 an entirely new toxin family can be missed.",
     "Recoded sequences share a protein with a training toxin; this tests DNA-level homology evasion, not novel-fold discovery.",

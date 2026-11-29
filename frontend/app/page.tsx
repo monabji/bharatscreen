@@ -140,8 +140,8 @@ export default function HomePage() {
               Homology baseline flags a sequence only at ≥70% identity to a toxin reference. The
               current benchmark has {oursMissed} missed recoded sequences for BharatScreen and BLOCK
               precision of {blockPrecision.toFixed(2)}. At triage level the tool is deliberately
-              over-cautious: long harmless ORFs above the 400 aa cap fail closed to REVIEW, so 29%
-              of harmless records are flagged. REVIEW is a triage flag, not a hazard call.
+              over-cautious: long or 3′-truncated harmless ORFs fail closed to REVIEW, so about half of
+              harmless records are flagged. REVIEW is a triage flag, not a hazard call.
             </p>
           </div>
         </div>

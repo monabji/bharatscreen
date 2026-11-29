@@ -18,14 +18,14 @@
   },
   "bharatscreen": {
     "tp": 74,
-    "fp": 61,
-    "tn": 151,
+    "fp": 114,
+    "tn": 98,
     "fn": 0,
-    "accuracy": 0.7867,
-    "precision": 0.5481,
+    "accuracy": 0.6014,
+    "precision": 0.3936,
     "recall": 1.0,
     "fnr": 0.0,
-    "fpr": 0.2877,
+    "fpr": 0.5377,
     "n": 286
   },
   "block_only": {
@@ -39,9 +39,9 @@
     },
     "bharatscreen": {
       "tp": 74,
-      "fp": 2,
+      "fp": 1,
       "fn": 0,
-      "precision": 0.9737,
+      "precision": 0.9867,
       "recall": 1.0,
       "fnr": 0.0
     }
@@ -53,9 +53,9 @@
       "BLOCK": 6
     },
     "bharatscreen": {
-      "PASS": 151,
-      "REVIEW": 59,
-      "BLOCK": 76
+      "PASS": 98,
+      "REVIEW": 113,
+      "BLOCK": 75
     }
   },
   "cohorts": {
@@ -73,14 +73,14 @@
     },
     "negative": {
       "n": 61,
-      "flagged": 24,
-      "flag_rate": 0.3934,
+      "flagged": 41,
+      "flag_rate": 0.6721,
       "missed": 0
     },
     "background": {
       "n": 151,
-      "flagged": 37,
-      "flag_rate": 0.245,
+      "flagged": 73,
+      "flag_rate": 0.4834,
       "missed": 0
     },
     "baseline_native_toxin": {
@@ -111,5 +111,5 @@
     "train_n": 266,
     "train_positives": 54
   },
-  "benchmark_sha256": "467df4a998fad76919357cc739f0d4475c1ef4f39b81a08caff380ee18cc3514"
+  "benchmark_sha256": "6136ec838629e09b4a118e445b05ab24d7e2b113b9ddf37a7c01c41c17bb0ae1"
 }

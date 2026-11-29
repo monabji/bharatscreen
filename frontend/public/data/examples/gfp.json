@@ -109,7 +109,7 @@
           "organism": "Aequorea victoria"
         }
       ],
-      "ms": 221
+      "ms": 96
     },
     "function": {
       "status": "OK",
@@ -177,8 +177,8 @@
           "toxinScore": 0.003
         }
       ],
-      "batchMs": 3977,
-      "ms": 3977
+      "batchMs": 3923,
+      "ms": 3923
     },
     "input": {
       "filename": "gfp.fasta",

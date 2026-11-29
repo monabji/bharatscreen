@@ -73,3 +73,13 @@ def test_terminal_report_write_is_not_guarded(tmp_path):
     store.update_job("j1", status="DONE", report={"status": "PENDING"})
     store.update_job("j1", report={"status": "READY"})
     assert store.get_job("j1")["report"]["status"] == "READY"
+
+
+def test_expired_hash_pointer_allows_a_new_job(tmp_path):
+    store = LocalStore(tmp_path)
+    make(store, "j1", "client-a")
+    pointer = tmp_path / "hash" / "client-a-hash-1.json"
+    pointer.write_text('{"jobId": "j1", "expires": 0}', encoding="utf-8")
+    _, created = make(store, "j2", "client-a")
+    assert created is True
+    assert store.get_job("j2")["jobId"] == "j2"

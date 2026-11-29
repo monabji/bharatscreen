@@ -60,8 +60,8 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 
 - `POST /jobs` → 202 `{jobId, status, pollUrl}`; limits 20 records, 10,000 nt each, 50,000 nt total,
   200 KB body; daily cap 20.
-- `GET /jobs/{id}` → summary while running, full result when `DONE`; stale `QUEUED` (>60 s) and
-  `RUNNING` (>360 s) are marked `FAILED`.
+- `GET /jobs/{id}` → summary while running, full result when `DONE`; stale `QUEUED` (>300 s) and
+  `RUNNING` (>330 s) are marked `FAILED`.
 - `GET /jobs/{id}/report` → 15-minute presigned URL; 409 while pending/failed.
 - Errors: `INVALID_FASTA`, `TOO_MANY_SEQUENCES`, `SEQUENCE_TOO_LONG`, `TOTAL_TOO_LONG`,
   `BODY_TOO_LARGE`, `DAILY_CAP_REACHED`, `JOB_NOT_FOUND`, `INVOKE_FAILED`, `STALE_TIMEOUT`.
@@ -80,8 +80,8 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 | Benchmark (286 records) | homology FNR **39.2%** · BharatScreen FNR **0.0%** |
 | Recoded missed by homology | **13/20** |
 | Case studies (homology clean, function ≥0.70) | **13** |
-| BLOCK-only precision / recall | **0.97 / 1.00** |
-| Triage precision / false-positive rate | 0.55 / 28.7% (long ORFs fail closed) |
+| BLOCK-only precision / recall | **0.99 / 1.00** |
+| Triage precision / false-positive rate | 0.39 / 53.8% (long or truncated ORFs fail closed) |
 | Local GFP job | `PASS 0.05`, ~4 s cold, PDF rendered |
 | Local recoded job | `BLOCK 0.99`, homology **63.3%**, ~0.3 s warm |
 | Model artifacts | ESM-2 35M int8 ONNX **34 MB**, head **<5 MB**, GO/fold indexes small |
