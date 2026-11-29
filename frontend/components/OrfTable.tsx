@@ -18,6 +18,7 @@ export function OrfTable({ orfs }: { orfs: Orf[] }) {
             <th scope="col" className="py-2 pr-3 font-medium">Position</th>
             <th scope="col" className="py-2 pr-3 font-medium">Frame</th>
             <th scope="col" className="py-2 pr-3 font-medium">Strand</th>
+            <th scope="col" className="py-2 pr-3 font-medium">Snippet</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Length</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Toxin score</th>
             <th scope="col" className="py-2 text-right font-medium">Scored</th>
@@ -34,6 +35,9 @@ export function OrfTable({ orfs }: { orfs: Orf[] }) {
               </td>
               <td className="py-2 pr-3 font-data text-[12px]">{orf.frame}</td>
               <td className="py-2 pr-3 font-data text-[12px]">{orf.strand}</td>
+              <td className="py-2 pr-3 font-data text-[11px] text-ink-soft">
+                {orf.proteinSnippet ?? "—"}
+              </td>
               <td className="py-2 pr-3 text-right font-data text-[12px] tabular-nums">
                 {orf.lengthAa} aa
               </td>

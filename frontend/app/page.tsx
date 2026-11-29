@@ -30,7 +30,7 @@ const steps = [
   {
     n: "2",
     title: "Check homology",
-    body: "MMseqs2 nucleotide search against 286 public, non-hazardous fragments.",
+    body: "MMseqs2 nucleotide search against 266 native public fragments.",
     color: "bg-base-c",
   },
   {
@@ -139,7 +139,9 @@ export default function HomePage() {
             <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
               Homology baseline flags a sequence only at ≥70% identity to a toxin reference. The
               current benchmark has {oursMissed} missed recoded sequences for BharatScreen and BLOCK
-              precision of {blockPrecision.toFixed(2)}. REVIEW is a triage flag, not a hazard call.
+              precision of {blockPrecision.toFixed(2)}. At triage level the tool is deliberately
+              over-cautious: long harmless ORFs above the 400 aa cap fail closed to REVIEW, so 29%
+              of harmless records are flagged. REVIEW is a triage flag, not a hazard call.
             </p>
           </div>
         </div>
@@ -182,7 +184,7 @@ export default function HomePage() {
               {[
                 ["Defensive scope", "Screens for risk. No design, optimization or synthesis guidance."],
                 ["Explainable scores", "Deterministic models and rules. No language model in the verdict."],
-                ["Honest limits", "Small model, short fragments, 400 aa scoring cap, human review required."],
+                ["Honest limits", "Small model, short fragments, 400 aa cap, family-held-out AUROC 0.70, human review required."],
                 ["India aligned", "DBT 2017 recombinant DNA guidance and the IBSC review path."],
               ].map(([title, body]) => (
                 <li key={title} className="bg-panel px-4 py-4">

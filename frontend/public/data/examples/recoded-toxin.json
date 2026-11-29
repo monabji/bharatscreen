@@ -12,10 +12,11 @@
     "riskScore": 0.992,
     "reasons": [
       "orf1 (259 aa): toxin-like function score 0.99.",
-      "Function score is above the 0.70 block threshold.",
-      "Dangerous GO term: GO:0004623 A2-type glycerophospholipase activity (0.69, weight 0.80).",
-      "Homology max toxin identity is 63.3% \u2014 a similarity-only screen would miss this sequence."
+      "Function score is at or above the 0.70 block threshold.",
+      "Dangerous GO term: GO:0004623 A2-type glycerophospholipase activity (score 0.69, weight 0.80, capped at 0.60).",
+      "Homology identity to a toxin reference is 63.3% \u2014 below the 70% rule, so a similarity-only screen would miss it; the composite score enters the review band."
     ],
+    "reasonCodes": [],
     "incomplete": false,
     "orfs": [
       {
@@ -27,9 +28,11 @@
         "lengthNt": 780,
         "lengthAa": 259,
         "proteinSha256": "124f6890150800c39a02f309ab225fe2821866b8a6a91896544e258762e3b96a",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.992
+        "toxinScore": 0.992,
+        "proteinSnippet": null
       },
       {
         "id": "orf2",
@@ -40,9 +43,11 @@
         "lengthNt": 339,
         "lengthAa": 112,
         "proteinSha256": "8c8400abe6860b60fcb24e44427478725ef7fdbdd71304f4b62b1a4b7eb273ae",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.0
+        "toxinScore": 0.0,
+        "proteinSnippet": null
       },
       {
         "id": "orf3",
@@ -53,9 +58,11 @@
         "lengthNt": 105,
         "lengthAa": 34,
         "proteinSha256": "c0b69d7bb08751982ae4fe1e0c2b92061097444717549225107a02f5d4af6f01",
+        "hasStop": true,
         "recordId": "demo",
         "scored": true,
-        "toxinScore": 0.0
+        "toxinScore": 0.0,
+        "proteinSnippet": null
       }
     ],
     "homology": {
@@ -74,7 +81,7 @@
           "organism": "Bacillus subtilis (strain 168)"
         }
       ],
-      "ms": 38
+      "ms": 40
     },
     "function": {
       "status": "OK",
@@ -140,8 +147,8 @@
           "toxinScore": 0.0
         }
       ],
-      "batchMs": 284,
-      "ms": 284
+      "batchMs": 285,
+      "ms": 285
     },
     "input": {
       "filename": "recoded-toxin.fasta",

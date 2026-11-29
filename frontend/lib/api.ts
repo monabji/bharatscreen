@@ -28,17 +28,39 @@ async function parseError(response: Response): Promise<ApiClientError> {
   return new ApiClientError(code, response.status, message);
 }
 
+function getClientId(): string {
+  if (typeof window === "undefined") return "server";
+  const key = "bharatscreen.client_id";
+  let value = window.localStorage.getItem(key);
+  if (!value) {
+    value = crypto.randomUUID();
+    window.localStorage.setItem(key, value);
+  }
+  return value;
+}
+
+function rotateClientId(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem("bharatscreen.client_id", crypto.randomUUID());
+}
+
 export async function createJob(
   fasta: string,
   filename: string,
   signal?: AbortSignal,
+  allowRetry = true,
 ): Promise<{ jobId: string; pollUrl: string; deduplicated?: boolean }> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}/jobs`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ fasta, filename }),
+      body: JSON.stringify({
+        fasta,
+        filename,
+        clientId: getClientId(),
+        idempotencyKey: crypto.randomUUID(),
+      }),
       signal,
     });
   } catch (error) {
@@ -49,7 +71,14 @@ export async function createJob(
       "Could not reach the screening service. Check that the API is running.",
     );
   }
-  if (!response.ok) throw await parseError(response);
+  if (!response.ok) {
+    const error = await parseError(response);
+    if (error.code === "RETRY_WITH_NEW_KEY" && allowRetry) {
+      rotateClientId();
+      return createJob(fasta, filename, signal, false);
+    }
+    throw error;
+  }
   return (await response.json()) as { jobId: string; pollUrl: string; deduplicated?: boolean };
 }
 

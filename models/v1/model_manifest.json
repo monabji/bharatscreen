@@ -10,7 +10,7 @@
     "toxin_head.onnx": "b769da5de797cb1c8aff20fc42ac8abcf8a87775c3f3fe1dd1c80a85b0f6ad24",
     "go_index.npz": "4554884c4cb588f11b4e3f07eaa5be0acb4d336719a13e0cca20948193f91d0a",
     "go_terms.json": "4e14a594857b35be5149d63dfa47ea29ca6a0cb001294ea24c74b93ad47aa3a2",
-    "go_weights.json": "f5e471707d53207fc887ed97eb518cf1a1e674d32a40ae1a6a8d7e7d0ca74391",
+    "go_weights.json": "c896ba7011c1f66ce96f5122c0967a161a1614d097b26ad40240f802eb5ab496",
     "fold_library.npz": "54844b5c4ac0d9c3efa9ce957e8e2565aa2bc877353b2a1fc25fef37e4adb55a"
   },
   "esm2Onnx": {

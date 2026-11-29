@@ -1,0 +1,13 @@
+{
+  "n": 286,
+  "dataset": "v1",
+  "model": "v1",
+  "homology_fnr": 0.3919,
+  "bharatscreen_fnr": 0.0,
+  "recoded_total": 20,
+  "recoded_missed_by_homology": 13,
+  "recoded_missed_by_bharatscreen": 0,
+  "case_studies": 13,
+  "block_precision": 0.9737,
+  "benchmark_sha256": "467df4a998fad76919357cc739f0d4475c1ef4f39b81a08caff380ee18cc3514"
+}
