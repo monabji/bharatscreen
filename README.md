@@ -110,17 +110,36 @@ Amplify (Next.js static export)
 One pipeline Lambda, one cold start, no Step Functions in the MVP, no VPC/NAT/EFS/GPU.
 Full contracts: [`ARCHITECTURE.md`](ARCHITECTURE.md). Deploy runbook: [`infra/README.md`](infra/README.md).
 
+## Live deployment
+
+| What | URL |
+|---|---|
+| Site (Amplify Hosting) | https://main.d1ynaxq7mgl8mj.amplifyapp.com |
+| API | https://tc5f5mopeb.execute-api.ap-southeast-2.amazonaws.com |
+| Health | https://tc5f5mopeb.execute-api.ap-southeast-2.amazonaws.com/health |
+
+Region `ap-southeast-2` (Sydney) — the Region assigned to this AWS project. Account concurrency is
+10, so the pipeline Lambda reserves none; the 20/day job cap is the spend guard.
+
 ## Deploy (Free Tier, ap-southeast-2)
 
 ```bash
-make models
-export AWS_REGION=ap-southeast-2 ALERT_EMAIL=you@example.com
-cd infra && ./deploy.sh --guided
+export AWS_PROFILE=obex AWS_REGION=ap-southeast-2
+export ALERT_EMAIL=you@example.com          # optional: budget + alarm subscribers
+export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
+cd infra && ./deploy.sh
 ```
 
-Then connect Amplify to the repo with [`amplify.yml`](amplify.yml), set `NEXT_PUBLIC_API_URL` to the
-`ApiUrl` output, and lock `AllowedOrigin` to the Amplify domain. If credentials are absent, the
-deploy is queued in [`HUMAN_TASKS.md`](HUMAN_TASKS.md); the local demo is already green.
+`deploy.sh` builds and pushes the pipeline image, packages the API zip to S3, deploys the SAM stack
+through CloudFormation, and seeds the bucket. It is idempotent — rerun it for any change. The site is
+built separately because `NEXT_PUBLIC_API_URL` is baked in at build time:
+
+```bash
+cd frontend && NEXT_PUBLIC_API_URL=<ApiUrl output> npm run build
+# then deploy frontend/out to Amplify (manual deploy) or connect the repo with amplify.yml
+```
+
+Verify the deployed stack with `python scripts/smoke.py <ApiUrl output>`.
 
 ## Repository layout
 
