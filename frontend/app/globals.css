@@ -1,76 +1,914 @@
 @import "tailwindcss";
 
+/*
+  Obex design system.
+  Typography and layout follow the Distill article grammar: one measured text
+  column, hairline rules instead of cards, margin notes, and figures that can
+  break out of the column. Colour is ink on paper plus three functional tones
+  for PASS / REVIEW / BLOCK. Nothing is decorative unless it carries meaning.
+*/
+
 @theme {
-  /* Cool paper, not cream. */
-  --color-paper: #f4f6f3;
+  --color-paper: #ffffff;
   --color-panel: #ffffff;
-  --color-ink: #0e1417;
-  --color-ink-soft: #2c373c;
-  --color-muted: #5b686f;
-  --color-line: #d3dbe0;
-  --color-line-strong: #a7b3ba;
+  --color-wash: #f7f7f6;
+  --color-ink: rgba(0, 0, 0, 0.86);
+  --color-ink-soft: rgba(0, 0, 0, 0.7);
+  --color-muted: rgba(0, 0, 0, 0.55);
+  --color-faint: rgba(0, 0, 0, 0.38);
+  --color-line: rgba(0, 0, 0, 0.12);
+  --color-line-strong: rgba(0, 0, 0, 0.3);
 
-  /* DNA base colors: the page's accent language, drawn from sequencing traces. */
-  --color-base-a: #1c7a4d;
-  --color-base-c: #2b5bd7;
-  --color-base-g: #a46800;
-  --color-base-t: #bd3a2a;
+  --color-link: #004276;
+  --color-accent: #004276;
+  --color-accent-soft: #edf2f7;
 
-  --color-accent: #2b5bd7;
-  --color-accent-soft: #e4eafb;
-  --color-pass: #1c7a4d;
-  --color-pass-soft: #e2f1e8;
-  --color-review: #a46800;
-  --color-review-soft: #f7ecd4;
-  --color-block: #bd3a2a;
-  --color-block-soft: #f8e2de;
+  /* Read from a chromatogram trace; used only for sequence glyphs. */
+  --color-base-a: #1d7a4f;
+  --color-base-c: #24479a;
+  --color-base-g: #8a5a00;
+  --color-base-t: #ad2c1f;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-pass: #0f6b3d;
+  --color-pass-soft: #edf5f0;
+  --color-review: #8a5300;
+  --color-review-soft: #fbf4e9;
+  --color-block: #a8241c;
+  --color-block-soft: #fbeeec;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+    Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+:root {
+  --col: 60px;
+  --gap: 32px;
+  --text-w: calc(8 * var(--col) + 7 * var(--gap));
+  --gutter-w: calc(3 * var(--col) + 2 * var(--gap));
+  --sheet-w: calc(12 * var(--col) + 11 * var(--gap));
+  --measure: 42rem;
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --col: 48px;
+    --gap: 24px;
+  }
+}
+
+@media (max-width: 980px) {
+  :root {
+    --col: 40px;
+    --gap: 20px;
+  }
 }
 
 html {
+  font-size: 14px;
+  line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
 
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
 body {
-  background-color: var(--color-paper);
+  margin: 0;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   font-synthesis-weight: none;
 }
 
 ::selection {
-  background: var(--color-accent-soft);
-  color: var(--color-ink);
+  background: #dfe9f2;
+  color: #000;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
-.font-data {
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+figure,
+table {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sheet: the twelve-column page grid. Everything defaults to the text
+ * column; .fit, .wide and .bleed widen a figure or a table.
+ * ------------------------------------------------------------------ */
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  width: 100%;
+  max-width: var(--sheet-w);
+  margin-inline: auto;
+  align-content: start;
+}
+
+.sheet > * {
+  grid-column: 1 / 9;
+  min-width: 0;
+}
+
+.sheet > .fit {
+  grid-column: 1 / 11;
+}
+
+.sheet > .wide,
+.sheet > .bleed {
+  grid-column: 1 / 13;
+}
+
+.sheet > .end {
+  grid-column: 9 / 13;
+}
+
+.sheet--pad {
+  padding-top: 3rem;
+  padding-bottom: 5rem;
+}
+
+/* Figures inside a wide sheet still read from the same left edge. */
+.sheet > .wide > *,
+.sheet > .fit > * {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Title block
+ * ------------------------------------------------------------------ */
+
+.titleblock {
+  /* The masthead rule runs the full sheet; the display type stays measured. */
+  grid-column: 1 / 13 !important;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.titleblock h1 {
+  max-width: 46rem;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  margin-bottom: 0.85rem;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .titleblock h1 {
+    font-size: 3.05rem;
+  }
+}
+
+.kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--color-muted);
+  margin-bottom: 0.6rem;
+}
+
+.deck {
+  font-size: 1.28rem;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+  max-width: 36rem;
+  text-wrap: pretty;
+}
+
+.byline {
+  display: grid;
+  gap: 0.35rem 1.5rem;
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+@media (min-width: 640px) {
+  .byline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.byline b {
+  display: block;
+  color: var(--color-ink);
+  font-weight: 600;
+  margin-bottom: 0.1rem;
+}
+
+/* ------------------------------------------------------------------ *
+ * Article prose
+ * ------------------------------------------------------------------ */
+
+.article {
+  font-size: 1rem;
+  line-height: 1.7em;
+  color: var(--color-ink);
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .article {
+    font-size: 1.0625rem;
+  }
+}
+
+.article > p,
+.article > ul,
+.article > ol,
+.article > blockquote,
+.article > dl {
+  margin-bottom: 1.15em;
+  max-width: var(--measure);
+}
+
+.article > p.lede {
+  font-size: 1.06em;
+  color: var(--color-ink-soft);
+}
+
+.article h2 {
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  margin: 3.2rem 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-line);
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .article h2 {
+    font-size: 2.05rem;
+  }
+}
+
+.article h3 {
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 2rem 0 0.55rem;
+}
+
+.article h4 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+  margin: 1.6rem 0 0.4rem;
+}
+
+.article a {
+  color: var(--color-link);
+  border-bottom: 1px solid rgba(0, 66, 118, 0.32);
+}
+
+.article a:hover {
+  border-bottom-color: var(--color-link);
+}
+
+.article strong {
+  font-weight: 600;
+}
+
+.article em {
+  font-style: italic;
+}
+
+.article ul,
+.article ol {
+  padding-left: 1.35em;
+}
+
+/* Preflight removes markers; a paper keeps them. */
+.article ul {
+  list-style: disc;
+}
+
+.article ol {
+  list-style: decimal;
+}
+
+.article li::marker {
+  color: var(--color-muted);
+}
+
+.article li {
+  margin-bottom: 0.5em;
+}
+
+.article li:last-child {
+  margin-bottom: 0;
+}
+
+.article > ul.no-list,
+.article ul.no-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+/* A stat block is a plate, not a paragraph: let it use the full sheet. */
+.article > .statgrid {
+  max-width: none;
+}
+
+.article blockquote {
+  border-left: 2px solid var(--color-line-strong);
+  padding-left: 1.3em;
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+
+.article hr {
+  grid-column: 1 / 13;
+  border: none;
+  border-top: 1px solid var(--color-line);
+  margin: 3rem 0;
+}
+
+.article code,
+.article .mono {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.article code {
+  background: rgba(0, 0, 0, 0.045);
+  padding: 0.08em 0.3em;
+}
+
+.small {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.small--ink {
+  color: var(--color-ink-soft);
+}
+
+/* ------------------------------------------------------------------ *
+ * Margin notes, the Distill device for defining a term once, beside the
+ * sentence that needs it.
+ * ------------------------------------------------------------------ */
+
+.article .note {
+  float: right;
+  clear: right;
+  width: calc(3 * var(--col) + 2 * var(--gap));
+  margin: 0.15rem calc(-1 * (3 * var(--col) + 3 * var(--gap))) 1rem 1.6rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+  font-weight: 400;
+  font-style: normal;
+}
+
+.article .note b {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 900px) {
+  .article .note {
+    float: none;
+    width: auto;
+    margin: 0.9rem 0 1.2rem;
+    padding: 0.55rem 0 0;
+    border-top: 1px solid var(--color-line);
+    border-left: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Figures
+ * ------------------------------------------------------------------ */
+
+.fig {
+  margin-top: 2.3rem;
+  margin-bottom: 2.6rem;
+}
+
+.fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fig-body {
+  min-width: 0;
+}
+
+.fig-frame {
+  border-top: 1px solid var(--color-line-strong);
+  border-bottom: 1px solid var(--color-line-strong);
+  padding: 1.1rem 0 1rem;
+}
+
+.fig-wash {
+  background: var(--color-wash);
+  padding: 1.2rem 1.1rem;
+}
+
+.figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.figcaption b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.figcaption a {
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.fignum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figure type roles: serif for plotted labels and annotations, mono for
+   sequence and identifiers, sans for everything that is interface. */
+.fig-serif {
+  font-family: var(--font-serif);
+}
+
+.fig-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* A thin chromatogram-style rule used as a structural divider, not decoration. */
-.trace-rule {
-  background-image: linear-gradient(
-    to right,
-    var(--color-base-a) 0 25%,
-    var(--color-base-c) 25% 50%,
-    var(--color-base-g) 50% 75%,
-    var(--color-base-t) 75% 100%
-  );
-  height: 3px;
+.fig-sans {
+  font-family: var(--font-sans);
 }
+
+/* ------------------------------------------------------------------ *
+ * Tables
+ * ------------------------------------------------------------------ */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.data-table caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  padding-bottom: 0.6rem;
+}
+
+.data-table thead th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  font-weight: 600;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  vertical-align: top;
+  text-align: left;
+}
+
+.data-table td {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  vertical-align: top;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.data-table .num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stats
+ * ------------------------------------------------------------------ */
+
+.statgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+@media (min-width: 640px) {
+  .statgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.statgrid > div {
+  padding: 0.85rem 0 0.95rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.statgrid dd {
+  margin: 0;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------ *
+ * Controls
+ * ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.btn--solid {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.btn--solid:hover {
+  background: var(--color-link);
+  border-color: var(--color-link);
+  color: #fff;
+}
+
+.btn:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.btn--quiet {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+
+.btn--quiet:hover {
+  background: transparent;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.textlink {
+  color: var(--color-link);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 66, 118, 0.32);
+  padding: 0;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.textlink:hover {
+  border-bottom-color: var(--color-link);
+}
+
+/* Links inside the article inherit prose link styling, which would otherwise
+   win against the button classes. */
+.article a.btn,
+.article a.btn:hover {
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+}
+
+.article a.btn--solid,
+.article a.btn--solid:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.article a.btn--solid:hover {
+  background: var(--color-link);
+  border-color: var(--color-link);
+}
+
+.article a.textlink,
+.article a.textlink:hover {
+  border: 0;
+  border-bottom: 1px solid rgba(0, 66, 118, 0.32);
+  color: var(--color-link);
+}
+
+.clause-title {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+}
+
+.clauses {
+  list-style: none;
+  padding-left: 0;
+}
+
+.clauses > li {
+  margin-bottom: 1.7rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--color-line);
+  padding: 0.15rem 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-muted);
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--color-line-strong);
+  background: #fff;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.86rem;
+  color: var(--color-ink);
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--color-link);
+  box-shadow: 0 0 0 1px var(--color-link);
+}
+
+/* ------------------------------------------------------------------ *
+ * Verdict tones: colour never carries the meaning alone. Every use pairs
+ * it with the word PASS, REVIEW or BLOCK.
+ * ------------------------------------------------------------------ */
+
+.v-pass {
+  color: var(--color-pass);
+}
+
+.v-review {
+  color: var(--color-review);
+}
+
+.v-block {
+  color: var(--color-block);
+}
+
+.bg-v-pass {
+  background: var(--color-pass);
+}
+
+.bg-v-review {
+  background: var(--color-review);
+}
+
+.bg-v-block {
+  background: var(--color-block);
+}
+
+/* ------------------------------------------------------------------ *
+ * Site chrome
+ * ------------------------------------------------------------------ */
+
+.site-header {
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--sheet-w);
+  margin-inline: auto;
+  padding: 0.85rem 0 0.75rem;
+}
+
+@media (max-width: 820px) {
+  .site-header__inner {
+    padding-inline: 20px;
+    flex-wrap: wrap;
+  }
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-ink);
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.wordmark svg {
+  display: block;
+}
+
+.wordmark span.tagline {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--color-line-strong);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  letter-spacing: 0;
+}
+
+@media (max-width: 640px) {
+  .wordmark span.tagline {
+    display: none;
+  }
+}
+
+.site-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 1.15rem;
+  font-size: 0.82rem;
+}
+
+.site-nav a {
+  color: var(--color-muted);
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--color-ink);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
+}
+
+.site-footer {
+  margin-top: 5rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: 1.75rem;
+  max-width: var(--sheet-w);
+  margin-inline: auto;
+  padding: 1.75rem 0 3rem;
+}
+
+@media (min-width: 700px) {
+  .site-footer__inner {
+    grid-template-columns: 1.2fr 1.4fr 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-footer__inner {
+    padding-inline: 20px;
+  }
+}
+
+.site-footer b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.site-footer a {
+  color: var(--color-ink-soft);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+/* ------------------------------------------------------------------ *
+ * Sequence glyphs
+ * ------------------------------------------------------------------ */
+
+.seq {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  word-break: break-all;
+}
+
+.base-a {
+  color: var(--color-base-a);
+}
+
+.base-c {
+  color: var(--color-base-c);
+}
+
+.base-g {
+  color: var(--color-base-g);
+}
+
+.base-t {
+  color: var(--color-base-t);
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion
+ * ------------------------------------------------------------------ */
 
 @keyframes scan {
   0% {
@@ -92,56 +930,110 @@ body {
   inset-block: 0;
   left: 0;
   width: 22%;
-  background: linear-gradient(90deg, transparent, rgba(43, 91, 215, 0.22), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0, 66, 118, 0.18), transparent);
   animation: scan 1.5s linear infinite;
 }
 
-@keyframes stamp {
-  0% {
-    transform: rotate(-4deg) scale(1.08);
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
-  60% {
-    transform: rotate(-1.2deg) scale(0.99);
-  }
-  100% {
-    transform: rotate(-1.2deg) scale(1);
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-.verdict-stamp {
-  animation: stamp 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.settle {
+  animation: settle 320ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scanning::after,
-  .verdict-stamp {
-    animation: none;
-  }
   html {
     scroll-behavior: auto;
   }
+  .scanning::after,
+  .settle {
+    animation: none;
+  }
 }
 
-/* Keep long tables usable on small screens without changing page width. */
-.table-scroll {
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
+/* ------------------------------------------------------------------ *
+ * Small screens: the grid collapses to a single measured column.
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 820px) {
+  .sheet {
+    display: block;
+    max-width: none;
+    padding-inline: 20px;
+  }
+
+  .sheet--pad {
+    padding-top: 2rem;
+  }
+
+  .titleblock {
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .titleblock h1 {
+    font-size: 2.05rem;
+  }
+
+  .deck {
+    font-size: 1.12rem;
+  }
+
+  .fig {
+    margin-top: 1.9rem;
+    margin-bottom: 2.1rem;
+  }
+
+  .fig-wash {
+    padding: 0.9rem 0.7rem;
+  }
 }
+
+/* ------------------------------------------------------------------ *
+ * Print: the report page becomes the paper report.
+ * ------------------------------------------------------------------ */
 
 @media print {
-  header,
-  footer,
+  .site-header,
+  .site-footer,
   [role="note"],
   .no-print {
     display: none !important;
   }
+
   body {
     background: #fff;
+    color: #000;
   }
-  main {
-    padding: 0 !important;
+
+  .sheet {
+    display: block;
+    max-width: none;
+    padding-inline: 0;
   }
+
   .print-block {
     break-inside: avoid;
+  }
+
+  a {
+    color: #000;
+    border-bottom: none !important;
+  }
+
+  .fig {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 18mm 16mm;
   }
 }
