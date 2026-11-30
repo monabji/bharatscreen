@@ -7,7 +7,7 @@
 
 ## 1. One-line pitch
 
-> Upload a DNA order, get a function-level biosecurity report in 2 minutes — built for Indian university labs.
+> Upload a DNA order, get a function-level biosecurity report in under three minutes — built for Indian university labs.
 
 Function, not just sequence similarity. If a sequence *looks* new but *behaves* like a toxin, we flag it.
 
@@ -152,7 +152,7 @@ Add `SAFETY.md` + in-UI banner.
 
 ## 11. UX pages (3 primary + policy)
 
-1. `/` — hero: "Paste DNA, know its function." Upload box + cached example buttons [Safe GFP] [Recoded toxin demo] + verdict card.
+1. `/` — hero: "Screen a DNA order.", eyebrow "Biosecurity screening for Indian university labs"; upload box + two labelled samples + verdict cards. The argument, benchmark snapshot and recoding explainer live at `/about`.
 2. `/report?job=<id>` — ORFs, scores, verdict, download PDF. Query param because the app is a static export.
 3. `/benchmark` + `/policy` — tables, false-negative analysis, note.
 

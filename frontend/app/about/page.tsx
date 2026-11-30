@@ -73,7 +73,8 @@ export default function AboutPage() {
           Same protein. Different DNA.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-          A DNA order is a purchase order. Any student with a lab account can order a synthetic
+          Obex is a function-level biosecurity screen for academic DNA orders. A DNA order is a
+          purchase order. Any student with a lab account can order a synthetic
           gene. What arrives is a string of DNA; the question that matters is what protein it
           builds. A similarity lookup answers a different question —{" "}
           <em>does this DNA look like something we already hold?</em> — and a recoded sequence can

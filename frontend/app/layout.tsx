@@ -20,16 +20,16 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Obex | Check what a DNA order builds",
+    default: "Obex — function-level biosecurity screening for DNA orders",
     template: "%s | Obex",
   },
   description:
     "Paste a DNA sequence and get a one-page PASS, REVIEW or BLOCK report for your PI or campus biosafety committee. Built for Indian university labs. Advisory only.",
   metadataBase: new URL("https://obex.example"),
   openGraph: {
-    title: "Obex | Check what a DNA order builds",
+    title: "Obex — function-level biosecurity screening for DNA orders",
     description:
-      "Translates a DNA sequence into the protein it encodes, then checks whether that protein behaves like a known toxin.",
+      "Obex is a function-level biosecurity screen for Indian university labs: paste a DNA sequence, see what protein it builds, and get an advisory PASS, REVIEW or BLOCK report.",
     type: "website",
   },
 };
@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="h-2 w-2 bg-base-g" />
                 <span className="h-2 w-2 bg-base-t" />
               </span>
-              <span className="hidden text-[17px] font-semibold tracking-tight min-[420px]:inline">Obex</span>
+              <span className="text-[17px] font-semibold tracking-tight">Obex</span>
             </Link>
             <SiteNav />
           </div>

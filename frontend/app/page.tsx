@@ -41,7 +41,7 @@ export default function HomePage() {
     <div className="mx-auto max-w-5xl px-4 pb-10 pt-8 sm:px-6 lg:pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-[13px] font-medium text-base-c">For Indian university labs</p>
+          <p className="text-[13px] font-medium text-base-c">Biosecurity screening for Indian university labs</p>
           <h1 className="mt-2 text-[34px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[44px]">
             Screen a DNA order.
           </h1>

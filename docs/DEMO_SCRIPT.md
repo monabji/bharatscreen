@@ -23,7 +23,7 @@ Show the landing page. Point at **Same protein, recoded DNA → BLOCK**, not the
 
 ## 0:25–0:50 — Safe sequence: PASS
 
-Click **Safe fluorescent protein**. The cached report opens instantly.
+Click **Harmless fluorescent protein**. The cached report opens instantly.
 
 > "GFP. ORF found, 238 amino acids. No toxin homology, function score 0.05. PASS — and the PDF is
 > one page for the PI."
@@ -32,7 +32,7 @@ Point at: verdict, toxin score, ORF table, the advisory line ("a PASS is not cle
 
 ## 0:50–1:25 — Recoded toxin: BLOCK
 
-Back, click **Recoded toxin fragment**.
+Back, click **Same protein, recoded DNA**.
 
 > "This is the same phospholipase protein, codon-shuffled. DNA identity to the known fragment is
 > 63.3% — below the 70% rule, so a similarity screen passes it. Obex translates the ORF,
@@ -65,11 +65,11 @@ Show `infra/README.md` or the architecture block in `docs/BUILD_SUMMARY.md` for 
 ## 2:35–3:00 — Impact and ask
 
 > "Hundreds of Indian university bio-labs order DNA, and few have a local, protein-level check.
-> Obex gives them a two-minute first pass mapped to DBT 2017 and the IBSC review. It is
+> Obex gives them a first pass in under three minutes, mapped to DBT 2017 and the IBSC review. It is
 > defensive, advisory, and it never helps design an agent. We want one campus pilot before
 > Demo Day."
 
-If time remains, click **Run live through the pipeline** on the recoded report and let it run while
+If time remains, click **Run this sequence live** on the recoded report and let it run while
 thanking the judges. Never wait on it live.
 
 ## Contingency

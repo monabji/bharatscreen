@@ -6,6 +6,8 @@
 Paste a DNA order, get a PASS / REVIEW / BLOCK report in under three minutes — built for Indian
 university labs.
 
+*Obex* is Latin for the bolt that holds a door shut — the check between a sequence and a synthesis order.
+
 > **Advisory only.** Obex is a defensive screening tool. It cannot design, optimize, or
 > synthesize biological agents, and it never clears a sequence for use. Every REVIEW or BLOCK
 > requires PI and Institutional Biosafety Committee sign-off. Read [`SAFETY.md`](SAFETY.md) first.
