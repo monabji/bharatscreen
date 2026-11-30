@@ -1,4 +1,4 @@
-# Infrastructure runbook — BharatScreen on AWS Free Tier
+# Infrastructure runbook — Obex on AWS Free Tier
 
 One SAM stack in **ap-south-1**, one container image, two Lambdas. No Step Functions, no VPC, no
 NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
@@ -7,8 +7,8 @@ NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
 
 | Resource | Purpose | Free Tier position |
 |---|---|---|
-| S3 `bharatscreen-data-<account>-<region>` | uploads, intermediates, results, reports, models, datasets | 5 GB, 20k GET, 2k PUT |
-| DynamoDB `bharatscreen-jobs` (pk/sk, TTL) | jobs, idempotency pointers, daily counter | 25 GB always free |
+| S3 `obex-data-<account>-<region>` | uploads, intermediates, results, reports, models, datasets | 5 GB, 20k GET, 2k PUT |
+| DynamoDB `obex-jobs` (pk/sk, TTL) | jobs, idempotency pointers, daily counter | 25 GB always free |
 | HTTP API (`$default`) | POST /jobs, GET /jobs/{id}, GET /jobs/{id}/report, GET /health | 1M req/month (12 mo) |
 | Lambda `api` (zip, 256 MB / 10 s) | validate, idempotency, daily cap, async invoke | 400k GB-s, 1M req |
 | Lambda `pipeline` (container, 3 GB / 300 s) | ORF, MMseqs2, ONNX function, aggregate, PDF | 400k GB-s |
@@ -60,6 +60,31 @@ curl -s -X POST "$API_URL/jobs" -H 'content-type: application/json' \
   -d '{"filename":"gfp.fasta","fasta":">gfp\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAAGACCCGCGCCGAGGTGAAGTTCGAGGGCGACACCCTGGTGAACCGCATCGAGCTGAAGGGCATCGACTTCAAGGAGGACGGCAACATCCTGGGGCACAAGCTGGAGTACAACTACAACAGCCACAACGTCTATATCATGGCCGACAAGCAGAAGAACGGCATCAAGGTGAACTTCAAGATCCGCCACAACATCGAGGACGGCAGCGTGCAGCTCGCCGACCACTACCAGCAGAACACCCCCATCGGCGACGGCCCCGTGCTGCTGCCCGACAACCACTACCTGAGCACCCAGTCCGCCCTGAGCAAAGACCCCAACGAGAAGCGCGATCACATGGTCCTGCTGGAGTTCGTGACCGCCGCCGGGATCACTCTCGGCATGGACGAGCTGTACAAGTAA\n"}'
 ```
 
+## Migrating an existing stack to the Obex names
+
+The template names every resource `obex-*` and `deploy.sh` defaults to `STACK_NAME=obex`. If a
+`bharatscreen` stack is already running, the rename has to be applied deliberately — CloudFormation
+treats a changed table or bucket name as a replacement, not an update.
+
+**Recommended: new stack, then retire the old one.**
+
+```bash
+export STACK_NAME=obex AWS_REGION=ap-south-1 ALERT_EMAIL=you@example.com
+export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
+cd infra && ./deploy.sh --guided
+# point Amplify's NEXT_PUBLIC_API_URL at the new ApiUrl, redeploy, smoke-test
+aws s3 rm "s3://bharatscreen-data-<account>-ap-south-1" --recursive
+aws cloudformation delete-stack --stack-name bharatscreen
+```
+
+**Alternative: replace in place** with `STACK_NAME=bharatscreen ./deploy.sh`. The jobs table is
+recreated empty (jobs already have a 30-day TTL, so only demo rows are lost), and the old data
+bucket must be emptied first — CloudFormation cannot delete a non-empty bucket and the update will
+roll back. The HTTP API keeps its URL, so Amplify does not need re-pointing.
+
+Either way, the budget and alarm names change, so confirm the $5/$10 guards exist on the new stack
+before closing the old one.
+
 ## Local verification before deploy
 
 ```bash
@@ -67,13 +92,13 @@ make test
 make api          # http://localhost:3001/docs
 make smoke        # health -> GFP -> recoded -> PDF
 sam validate --template infra/template.yaml --region ap-south-1
-docker build -t bharatscreen-bio:local -f infra/Dockerfile.bio .
-docker images bharatscreen-bio:local --format '{{.Size}}'
+docker build -t obex-bio:local -f infra/Dockerfile.bio .
+docker images obex-bio:local --format '{{.Size}}'
 ```
 
 ## Amplify Hosting
 
-1. Amplify Console → Hosting → connect `monabji/bharatscreen`, branch `main`.
+1. Amplify Console → Hosting → connect `monabji/obex`, branch `main`.
 2. The build spec is [`amplify.yml`](../amplify.yml).
 3. Set `NEXT_PUBLIC_API_URL` to the `ApiUrl` output (replace the placeholder).
 4. After the first Amplify deploy, set `AllowedOrigin` to the Amplify domain and redeploy the stack
@@ -82,14 +107,14 @@ docker images bharatscreen-bio:local --format '{{.Size}}'
 ## Rollback
 
 ```bash
-aws cloudformation rollback-stack --stack-name bharatscreen --region ap-south-1
+aws cloudformation rollback-stack --stack-name obex --region ap-south-1
 docker pull "$IMAGE_URI"   # or redeploy a previous tag: IMAGE_TAG=<sha> ./deploy.sh
 ```
 
 ## Teardown (after Demo Day)
 
 ```bash
-aws cloudformation delete-stack --stack-name bharatscreen --region ap-south-1
-aws ecr delete-repository --repository-name bharatscreen-bio --force --region ap-south-1
-aws s3 rm s3://bharatscreen-data-<account>-ap-south-1 --recursive
+aws cloudformation delete-stack --stack-name obex --region ap-south-1
+aws ecr delete-repository --repository-name obex-bio --force --region ap-south-1
+aws s3 rm s3://obex-data-<account>-ap-south-1 --recursive
 ```

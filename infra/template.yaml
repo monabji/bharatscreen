@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  BharatScreen — function-level biosecurity screening for academic DNA synthesis.
+  Obex — function-level biosecurity screening for academic DNA synthesis.
   Free-tier serverless stack in ap-south-1: S3 + DynamoDB + HTTP API + one async pipeline
   Lambda (container) + one API Lambda (zip) + CloudWatch alarms + $5/$10 budget guardrails.
 
@@ -38,7 +38,7 @@ Resources:
   DataBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "bharatscreen-data-${AWS::AccountId}-${AWS::Region}"
+      BucketName: !Sub "obex-data-${AWS::AccountId}-${AWS::Region}"
       VersioningConfiguration:
         Status: Enabled
       PublicAccessBlockConfiguration:
@@ -91,7 +91,7 @@ Resources:
   JobsTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: bharatscreen-jobs
+      TableName: obex-jobs
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: pk
@@ -115,13 +115,13 @@ Resources:
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub "/aws/lambda/bharatscreen-${StageName}-api"
+      LogGroupName: !Sub "/aws/lambda/obex-${StageName}-api"
       RetentionInDays: 14
 
   PipelineLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub "/aws/lambda/bharatscreen-${StageName}-pipeline"
+      LogGroupName: !Sub "/aws/lambda/obex-${StageName}-pipeline"
       RetentionInDays: 14
 
   # ---------------------------------------------------------------------------
@@ -130,7 +130,7 @@ Resources:
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-api"
+      FunctionName: !Sub "obex-${StageName}-api"
       Runtime: python3.12
       Handler: api.handler.api_handler
       CodeUri: build/api
@@ -222,7 +222,7 @@ Resources:
   PipelineFunction:
     Type: AWS::Serverless::Function
     Properties:
-      FunctionName: !Sub "bharatscreen-${StageName}-pipeline"
+      FunctionName: !Sub "obex-${StageName}-pipeline"
       PackageType: Image
       ImageUri: !Ref BioImageUri
       ImageConfig:
@@ -294,7 +294,7 @@ Resources:
   AlertsTopic:
     Type: AWS::SNS::Topic
     Properties:
-      TopicName: !Sub "bharatscreen-${StageName}-alerts"
+      TopicName: !Sub "obex-${StageName}-alerts"
 
   AlertsSubscription:
     Type: AWS::SNS::Subscription
@@ -307,7 +307,7 @@ Resources:
   PipelineErrorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmName: !Sub "bharatscreen-${StageName}-pipeline-errors"
+      AlarmName: !Sub "obex-${StageName}-pipeline-errors"
       AlarmDescription: Pipeline Lambda errors in a 5-minute window
       Namespace: AWS/Lambda
       MetricName: Errors
@@ -325,7 +325,7 @@ Resources:
   Api5xxAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmName: !Sub "bharatscreen-${StageName}-api-5xx"
+      AlarmName: !Sub "obex-${StageName}-api-5xx"
       AlarmDescription: API Gateway 5XX responses in a 5-minute window
       Namespace: AWS/ApiGateway
       MetricName: 5xx
@@ -344,7 +344,7 @@ Resources:
     Type: AWS::Budgets::Budget
     Properties:
       Budget:
-        BudgetName: !Sub "bharatscreen-${StageName}-monthly"
+        BudgetName: !Sub "obex-${StageName}-monthly"
         BudgetType: COST
         TimeUnit: MONTHLY
         BudgetLimit:
@@ -374,7 +374,7 @@ Resources:
     Type: AWS::Budgets::Budget
     Properties:
       Budget:
-        BudgetName: !Sub "bharatscreen-${StageName}-hard-stop"
+        BudgetName: !Sub "obex-${StageName}-hard-stop"
         BudgetType: COST
         TimeUnit: MONTHLY
         BudgetLimit:

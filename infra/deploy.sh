@@ -11,8 +11,8 @@
 set -euo pipefail
 
 REGION="${AWS_REGION:-ap-south-1}"
-STACK="${STACK_NAME:-bharatscreen}"
-REPO="${ECR_REPO:-bharatscreen-bio}"
+STACK="${STACK_NAME:-obex}"
+REPO="${ECR_REPO:-obex-bio}"
 TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
 ALERT_EMAIL="${ALERT_EMAIL:-}"
 ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-http://localhost:3000}"
