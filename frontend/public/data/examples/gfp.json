@@ -12,7 +12,7 @@
     "riskScore": 0.052,
     "reasons": [
       "orf1 (238 aa): toxin-like function score 0.05.",
-      "Homology max toxin identity is 0.0% \u2014 no toxin reference matched, so the function score carries this decision."
+      "Homology max toxin identity is 0.0%. No toxin reference matched, so the function score carries this decision."
     ],
     "reasonCodes": [],
     "incomplete": false,
@@ -99,7 +99,7 @@
       "maxPctId": 0.0,
       "maxToxinPctId": 0.0,
       "topHits": [],
-      "ms": 85
+      "ms": 91
     },
     "function": {
       "status": "OK",
@@ -167,8 +167,8 @@
           "toxinScore": 0.003
         }
       ],
-      "batchMs": 3920,
-      "ms": 3920
+      "batchMs": 3943,
+      "ms": 3943
     },
     "input": {
       "filename": "gfp.fasta",

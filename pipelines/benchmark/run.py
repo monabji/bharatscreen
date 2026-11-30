@@ -360,7 +360,7 @@ def main() -> int:
                     "The reference set is 286 short public fragments, not all known toxins.",
                     "Native toxin rows were part of model training; the identity-cluster AUROC "
                     "(0.973) and family-held-out AUROC (0.696) are reported separately. The recoded "
-                    "set tests DNA-level evasion, not novel-family discovery — an entirely new toxin "
+                    "set tests DNA-level evasion, not novel-family discovery. An entirely new toxin "
                     "family can be missed.",
                     "Recoded sequences share a protein with a training toxin; this tests DNA-level "
                     "homology evasion, not novel-fold discovery.",

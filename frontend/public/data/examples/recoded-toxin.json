@@ -14,7 +14,7 @@
       "orf1 (259 aa): toxin-like function score 0.99.",
       "Function score is at or above the 0.70 block threshold.",
       "Dangerous GO term: GO:0004623 A2-type glycerophospholipase activity (score 0.69, weight 0.80, capped at 0.60).",
-      "Homology identity to a toxin reference is 63.3% \u2014 below the 70% rule, so a similarity-only screen would miss it. The function evidence is what blocks it."
+      "Homology identity to a toxin reference is 63.3%, below the 70% rule, so a similarity-only screen would miss it. The function evidence is what blocks it."
     ],
     "reasonCodes": [],
     "incomplete": false,
@@ -81,7 +81,7 @@
           "organism": "Bacillus subtilis (strain 168)"
         }
       ],
-      "ms": 40
+      "ms": 44
     },
     "function": {
       "status": "OK",
@@ -147,8 +147,8 @@
           "toxinScore": 0.0
         }
       ],
-      "batchMs": 292,
-      "ms": 292
+      "batchMs": 297,
+      "ms": 297
     },
     "input": {
       "filename": "recoded-toxin.fasta",
