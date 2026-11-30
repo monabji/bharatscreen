@@ -14,7 +14,7 @@ export function SampleSequences({
   return (
     <section id="samples" aria-labelledby="samples-heading" className="mt-8 scroll-mt-24">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line-strong pb-1.5">
-        <h2 id="samples-heading" className="text-[0.82rem] font-semibold text-ink">
+        <h2 id="samples-heading" className="app-heading app-heading--small">
           Two saved runs of this pipeline
         </h2>
         <span className="text-[0.72rem] text-muted">public, non-hazardous fragments</span>

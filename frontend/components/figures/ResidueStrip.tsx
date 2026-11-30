@@ -18,7 +18,7 @@ export function ResidueStrip({ orf, blocked = false }: { orf: Orf; blocked?: boo
   const withheld = shown.length === 0;
   const remaining = Math.max(0, orf.lengthAa - shown.length);
   const W = 520;
-  const H = 158;
+  const H = withheld ? 132 : 158;
 
   return (
     <svg
@@ -85,7 +85,7 @@ export function ResidueStrip({ orf, blocked = false }: { orf: Orf; blocked?: boo
         </g>
       ) : null}
 
-      <g transform={`translate(0, ${remaining > 0 && !withheld ? 90 : 62})`}>
+      <g transform={`translate(0, ${withheld ? 58 : 90})`}>
         {(["nonpolar", "polar", "acidic", "basic"] as const).map((chem, i) => (
           <g key={chem} transform={`translate(${i * 96}, 0)`}>
             <rect x={0} y={-8} width="9" height="9" fill={CHEM_COLOR[chem]} stroke={P.rule} strokeWidth="0.6" />

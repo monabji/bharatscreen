@@ -93,7 +93,7 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
     <div>
       <form onSubmit={submit} className="border-y border-line-strong py-4">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[0.95rem] font-semibold text-ink">Paste a DNA order</h2>
+          <h2 className="app-heading">Paste a DNA order</h2>
           <span className="font-mono text-[0.68rem] text-muted">
             FASTA · 1 to 20 records · 10,000 nt each
           </span>

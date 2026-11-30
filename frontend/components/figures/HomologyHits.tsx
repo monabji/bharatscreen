@@ -33,7 +33,7 @@ export function HomologyHits({ hits }: { hits: TopHit[] }) {
     >
       <title>What the DNA search actually found</title>
 
-      {[0, 50, 70, 95, 100].map((tick) => (
+      {[0, 50, 70, 95].map((tick) => (
         <g key={tick}>
           <line
             x1={xOf(tick)}

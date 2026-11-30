@@ -111,22 +111,31 @@ export function CodonTable() {
         </g>
       ))}
 
-      {/* Glycine: four spellings, one amino acid. */}
-      <rect
-        x={LEFT + 15 * CELL - 1}
-        y={TOP + 3 * ROW_H - 1}
-        width={4 * CELL + 2}
-        height={ROW_H + 2}
-        fill="none"
-        stroke={P.block}
-        strokeWidth="1.6"
-      />
-      <path
-        d={`M${LEFT + 13 * CELL},${TOP + 3 * ROW_H + ROW_H + 8} L${LEFT + 13 * CELL},${TOP + 3 * ROW_H + ROW_H + 20} L${LEFT + 15 * CELL + 2 * CELL},${TOP + 3 * ROW_H + ROW_H + 20}`}
-        fill="none"
-        stroke={P.block}
-        strokeWidth="0.9"
-      />
+      {/* Glycine: four spellings, one amino acid. Row G, second base G, all
+          four third positions: cell indices 12 to 15. */}
+      {(() => {
+        const x0 = LEFT + 12 * CELL;
+        const bottom = TOP + 4 * ROW_H;
+        return (
+          <>
+            <rect
+              x={x0 - 1}
+              y={TOP + 3 * ROW_H - 1}
+              width={4 * CELL + 2}
+              height={ROW_H + 2}
+              fill="none"
+              stroke={P.block}
+              strokeWidth="1.6"
+            />
+            <path
+              d={`M${x0 + 2 * CELL},${bottom + 4} L${x0 + 2 * CELL},${bottom + 15} L${LEFT + 150},${bottom + 15}`}
+              fill="none"
+              stroke={P.block}
+              strokeWidth="0.9"
+            />
+          </>
+        );
+      })()}
       <text className="fig-sans" x={LEFT} y={TOP + 3 * ROW_H + ROW_H + 34} fontSize="10" fill={P.ink}>
         <tspan fill={P.block} fontWeight="600">
           Four spellings, one amino acid.
