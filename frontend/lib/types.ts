@@ -46,6 +46,10 @@ export interface Homology {
 export interface FunctionPayload {
   status: string;
   toxinScore: number;
+  topOrfId?: string;
+  /** Wall time for the function branch, and for the batched model call. */
+  ms?: number | null;
+  batchMs?: number | null;
   goTerms: GoTerm[];
   goDanger: number;
   goDangerTerm?: { id: string; name: string; score: number } | null;

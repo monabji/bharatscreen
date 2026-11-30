@@ -14,9 +14,9 @@ export type LadderItem = {
  */
 export function SignalLadder({ items }: { items: LadderItem[] }) {
   const ROW = 54;
-  const W = 640;
-  const LEFT = 200;
-  const TRACK = 380;
+  const W = 760;
+  const LEFT = 230;
+  const TRACK = 430;
   const height = items.length * ROW + 20;
 
   return (

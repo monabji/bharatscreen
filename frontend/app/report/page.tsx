@@ -14,6 +14,10 @@ import { VerdictBadge } from "@/components/VerdictBadge";
 import { Figure } from "@/components/figures/Figure";
 import { RunTimeline } from "@/components/figures/RunTimeline";
 import { SignalLadder } from "@/components/figures/SignalLadder";
+import { OrfProfile } from "@/components/figures/OrfProfile";
+import { HomologyHits } from "@/components/figures/HomologyHits";
+import { GoTerms } from "@/components/figures/GoTerms";
+import { RunRecord } from "@/components/figures/RunRecord";
 
 const cachedExamples = [gfpJson, recodedJson] as unknown as CachedExample[];
 const BACKOFF = [1500, 2000, 3000, 5000];
@@ -266,6 +270,8 @@ function ReportPageInner() {
   const homology = result.homology;
   const fn = result.function;
   const structure = fn.structure;
+  const homologyMs = homology.ms ?? job?.branches?.homology?.ms ?? null;
+  const functionMs = fn.ms ?? job?.branches?.function?.ms ?? null;
   const plain = plainSummary({
     verdict,
     orfCount: result.orfs.length,
@@ -395,6 +401,15 @@ function ReportPageInner() {
         <OrfMap orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
       </Figure>
 
+      <Figure
+        number={2}
+        className="fit"
+        frame="rule"
+        caption="Which segment carries the signal. The horizontal position is length, which is not a judgement; the vertical position is the function score, which is. A segment above 400 amino acids is left unscored rather than guessed at."
+      >
+        <OrfProfile orfs={result.orfs} />
+      </Figure>
+
       <div className="wide">
         <OrfTable orfs={result.orfs} />
       </div>
@@ -418,7 +433,7 @@ function ReportPageInner() {
       ) : null}
 
       <Figure
-        number={2}
+        number={3}
         className="fit"
         frame="rule"
         caption="Every score on the axis it is judged against, with the thresholds that matter marked. A number without its scale is not evidence, which is why these never appear alone in the report."
@@ -474,6 +489,15 @@ function ReportPageInner() {
         {formatPct(homology.maxToxinPctId)}.
       </p>
 
+      <Figure
+        number={4}
+        className="fit"
+        frame="rule"
+        caption="Every reported hit against the two policy thresholds. A hit below 70% is still a real alignment; the line is where the policy changes its answer, not where the search stops finding matches."
+      >
+        <HomologyHits hits={homology.topHits} />
+      </Figure>
+
       <div className="table-scroll wide">
         {homology.topHits.length ? (
           <table className="data-table min-w-[600px]">
@@ -521,37 +545,27 @@ function ReportPageInner() {
         activity.
       </p>
 
-      <div className="table-scroll">
-        {fn.goTerms.length ? (
-          <table className="data-table">
-            <caption>Gene Ontology terms voted by the nearest annotated proteins.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Term</th>
-                <th scope="col">Name</th>
-                <th scope="col">Aspect</th>
-                <th scope="col" className="num">
-                  Score
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {fn.goTerms.map((term) => (
-                <tr key={term.id}>
-                  <th scope="row" className="font-mono text-[0.72rem] font-normal">
-                    {term.id}
-                  </th>
-                  <td>{term.name}</td>
-                  <td className="font-mono text-[0.72rem]">{term.aspect}</td>
-                  <td className="num">{term.score.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="text-[0.85rem] text-muted">No GO term passed the neighbour threshold.</p>
-        )}
-      </div>
+      {fn.goTerms.length ? (
+        <Figure
+          number={5}
+          className="fit"
+          frame="rule"
+          caption={
+            <>
+              {fn.goTerms.length} predicted terms, by neighbour vote. These are scores on a 0 to 1
+              scale from the nearest annotated proteins, not p-values, and they describe likely
+              activity rather than confirmed activity. The danger cap of 0.60 means GO terms alone
+              can raise a REVIEW but never produce a BLOCK.
+            </>
+          }
+        >
+          <GoTerms terms={fn.goTerms} />
+        </Figure>
+      ) : (
+        <p className="border-l-2 border-line py-1 pl-3 text-[0.85rem] text-muted">
+          No GO term passed the neighbour threshold.
+        </p>
+      )}
 
       <p className="mt-4">
         Structure: <strong>{structure.mode.replaceAll("_", " ")}</strong>
@@ -591,6 +605,17 @@ function ReportPageInner() {
           </tbody>
         </table>
       </div>
+
+      {homologyMs || functionMs ? (
+        <Figure
+          number={6}
+          className="wide"
+          frame="rule"
+          caption="Branch timings recorded with this run. Homology and function scoring are independent and run in parallel, so the slower branch sets the floor on wall time. These are measurements, not estimates."
+        >
+          <RunRecord homologyMs={homologyMs} functionMs={functionMs} />
+        </Figure>
+      ) : null}
 
       <p className="mt-6 border-l-2 border-review pl-3 text-[0.85rem] leading-relaxed text-ink-soft">
         <strong className="text-ink">Limits of this report.</strong> This is not a safety certificate,
