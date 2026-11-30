@@ -68,7 +68,7 @@ export async function createJob(
     throw new ApiClientError(
       "NETWORK",
       0,
-      "Could not reach the screening service. Check that the API is running.",
+      "The live screening service is unreachable right now.",
     );
   }
   if (!response.ok) {

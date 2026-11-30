@@ -48,6 +48,7 @@ export interface FunctionPayload {
   toxinScore: number;
   goTerms: GoTerm[];
   goDanger: number;
+  goDangerTerm?: { id: string; name: string; score: number } | null;
   structure: {
     mode: string;
     nearestPdbId: string | null;
@@ -105,6 +106,21 @@ export interface CachedExample {
   result: PipelineResult;
   report: { status: string; downloadUrl: string };
   versions: Record<string, string>;
+}
+
+/** The small, serialisable slice of a cached run the home page shows to clients. */
+export interface SampleSequence {
+  slug: string;
+  title: string;
+  note: string;
+  accession: string;
+  lengthNt: number;
+  verdict: Verdict;
+  toxinScore: number;
+  maxToxinPct: number;
+  riskScore: number;
+  fasta: string;
+  reportHref: string;
 }
 
 export interface BenchmarkRow {

@@ -20,16 +20,16 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BharatScreen — function-level biosecurity screening",
-    template: "%s — BharatScreen",
+    default: "BharatScreen | Check what a DNA order builds",
+    template: "%s | BharatScreen",
   },
   description:
-    "Paste a DNA order and get a PASS, REVIEW or BLOCK biosecurity report in minutes. Function-level screening for Indian university labs. Advisory only.",
+    "Paste a DNA sequence and get a one-page PASS, REVIEW or BLOCK report for your PI or campus biosafety committee. Built for Indian university labs. Advisory only.",
   metadataBase: new URL("https://bharatscreen.example"),
   openGraph: {
-    title: "BharatScreen — function-level biosecurity screening",
+    title: "BharatScreen | Check what a DNA order builds",
     description:
-      "Homology misses recoded sequences. BharatScreen adds a function layer for Indian university labs.",
+      "Translates a DNA sequence into the protein it encodes, then checks whether that protein behaves like a known toxin.",
     type: "website",
   },
 };
@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="h-2 w-2 bg-base-g" />
                 <span className="h-2 w-2 bg-base-t" />
               </span>
-              <span className="text-[17px] font-semibold tracking-tight">BharatScreen</span>
+              <span className="hidden text-[17px] font-semibold tracking-tight min-[420px]:inline">BharatScreen</span>
             </Link>
             <SiteNav />
           </div>
@@ -65,20 +65,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <p className="font-medium text-ink">BharatScreen</p>
               <p className="mt-2 max-w-xs">
-                Function-level biosecurity screening for academic DNA orders. Built for Indian
-                university labs, aligned to DBT 2017 and IBSC review.
+                A first-pass safety check for DNA orders at Indian university labs. Built around
+                DBT 2017 guidance and the campus biosafety committee review path.
               </p>
             </div>
             <div className="font-data text-[11px] leading-6">
-              <p>Public non-hazardous fragments only</p>
-              <p>BSL1 and BSL2-demo data</p>
-              <p>30-day job retention</p>
-              <p>No sequence content in logs</p>
+              <p>AWS Free Tier · ap-south-1 (Mumbai)</p>
+              <p>Amplify · API Gateway · Lambda · S3 · DynamoDB</p>
+              <p>Public, non-hazardous reference fragments</p>
+              <p>30-day retention · no sequence content in logs</p>
             </div>
             <div className="sm:text-right">
               <p className="font-medium text-ink">Advisory, not clearance</p>
               <p className="mt-2">
-                Every REVIEW or BLOCK needs a PI and Institutional Biosafety Committee sign-off.
+                A PI and the Institutional Biosafety Committee must review every REVIEW or BLOCK.
               </p>
               <Link
                 href="/policy"

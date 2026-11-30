@@ -59,7 +59,8 @@ make web            # http://localhost:3000
 
 Demo pages:
 
-- `/` — upload or paste, two cached worked examples
+- `/` — screening tool plus two sample sequences that load into it
+- `/about` — why function screening matters, benchmark snapshot and pipeline
 - `/report?example=gfp` — cached PASS report + PDF
 - `/report?example=recoded-toxin` — cached BLOCK report + PDF
 - `/benchmark`, `/policy`
@@ -122,7 +123,7 @@ deploy is queued in [`HUMAN_TASKS.md`](HUMAN_TASKS.md); the local demo is alread
 ## Repository layout
 
 ```text
-frontend/            Next.js static export (4 pages, cached examples)
+frontend/            Next.js static export (5 pages, cached samples)
 api/                 Shared API service + local FastAPI server + Lambda handler
 pipelines/
   common/            limits, FASTA validation, hashing

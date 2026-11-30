@@ -62,6 +62,7 @@ bench:
 	$(PY) -m pipelines.benchmark.run
 	$(PY) -m pipelines.benchmark.examples
 	cp benchmark.csv frontend/public/data/benchmark.csv
+	$(PY) scripts/build_chart_data.py
 
 api:
 	$(PY) -m uvicorn api.local_server:app --reload --port 3001

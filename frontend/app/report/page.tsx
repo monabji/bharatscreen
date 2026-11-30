@@ -8,6 +8,7 @@ import recodedJson from "@/public/data/examples/recoded-toxin.json";
 import { ApiClientError, createJob, getJob, getReportUrl } from "@/lib/api";
 import { formatDate, formatEvalue, formatPct, shortHash } from "@/lib/format";
 import type { CachedExample, JobResponse, PipelineResult, Verdict } from "@/lib/types";
+import { OrfMap } from "@/components/OrfMap";
 import { OrfTable } from "@/components/OrfTable";
 import { ScoreBar } from "@/components/ScoreBar";
 import { StageTimeline } from "@/components/StageTimeline";
@@ -68,7 +69,7 @@ function ReportPageInner() {
         if (Date.now() - startedAtMs > 60_000) {
           setError({
             code: "NETWORK",
-            message: "Lost connection to the screening service. The job may still be running.",
+            message: "The screening service lost its connection. Your job may still be running.",
           });
           return;
         }
@@ -109,11 +110,11 @@ function ReportPageInner() {
       const message =
         err instanceof ApiClientError
           ? err.code === "REPORT_NOT_READY"
-            ? "The PDF is still being written. Try again in a few seconds."
+            ? "The PDF is still being created. Try again in a few seconds."
             : err.code === "REPORT_FAILED"
-              ? "PDF generation failed. The verdict is still available above; use Print this report."
+              ? "The PDF could not be created. The verdict is above. Use Print this report instead."
               : err.message
-          : "Could not open the report.";
+          : "The report could not be opened.";
       setPdfError(message);
     }
   }, [cached, jobId]);
@@ -129,7 +130,7 @@ function ReportPageInner() {
       setError(
         err instanceof ApiClientError
           ? { code: err.code, message: err.message }
-          : { code: "INTERNAL", message: "Could not start a live run." },
+          : { code: "INTERNAL", message: "The live screen could not be started." },
       );
       setStarting(false);
     }
@@ -140,10 +141,10 @@ function ReportPageInner() {
       <Shell>
         <h1 className="text-[32px] font-semibold tracking-[-0.02em]">No job selected</h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          A report needs a job id. Screen a sequence first, or open one of the precomputed examples.
+          Select a screening job, screen a sequence, or open a cached example.
         </p>
         <Link href="/" className="mt-5 inline-block bg-ink px-4 py-2.5 text-[13px] font-semibold text-white">
-          Back to screening
+          Back to screen
         </Link>
       </Shell>
     );
@@ -201,8 +202,8 @@ function ReportPageInner() {
         <p className="font-data text-[11px] text-muted">{jobId}</p>
         <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Still running</h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          This job passed the 6-minute polling window without a result. It may still be running, or
-          it may have failed without a status write. Check again, or start a new screening.
+          No result arrived within six minutes. The job may still be running, or it may have failed.
+          Check again or start a new screen.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button
@@ -226,8 +227,8 @@ function ReportPageInner() {
         <p className="font-data text-[11px] text-block">RESULT_MISSING</p>
         <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Result unavailable</h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          The job finished but its result object could not be read. The verdict may still exist in
-          the report; try the PDF, or run the sequence again.
+          The job finished, but the result could not be read. The verdict may still be in the PDF.
+          Try the PDF or screen the sequence again.
         </p>
         <Link href="/" className="mt-5 inline-block bg-ink px-4 py-2.5 text-[13px] font-semibold text-white">
           Screen another sequence
@@ -252,8 +253,8 @@ function ReportPageInner() {
         </div>
         <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted" aria-live="polite">
           {elapsed > SLOW_AFTER_MS
-            ? "This is taking longer than usual. The job is still running; the page will keep checking until 6 minutes."
-            : "Reading the sequence, finding ORFs, then running homology and function scoring. This normally takes under a minute."}
+            ? "This is taking longer than usual. The page will keep checking for up to six minutes."
+            : "The screen is finding ORFs and running homology and function scoring. It usually takes less than a minute."}
         </p>
       </Shell>
     );
@@ -265,25 +266,34 @@ function ReportPageInner() {
   const fn = result.function;
   const structure = fn.structure;
   const goDangerCapped = Math.min(fn.goDanger, 0.6);
+  const plain = plainSummary({
+    verdict,
+    orfCount: result.orfs.length,
+    topLen: topOrf?.lengthAa ?? 0,
+    toxinScore: fn.toxinScore,
+    goTerm: fn.goDangerTerm ?? null,
+    toxinPct: homology.maxToxinPctId,
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-data text-[11px] text-muted">
-            {cached ? "cached example" : "live screening report"}, {input?.sequenceCount ?? 1} record(s)
+            {cached ? "Saved example" : "Live screening report"} ·{" "}
+            {input?.sequenceCount ?? 1} sequence{(input?.sequenceCount ?? 1) === 1 ? "" : "s"}
           </p>
           <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-[-0.025em] sm:text-[36px]">
             {verdict === "PASS"
-              ? "No strong hazard signal."
+              ? "No strong hazard signal found."
               : verdict === "REVIEW"
-                ? "A human should look at this."
-                : "Do not order without sign-off."}
+                ? "This result needs human review."
+                : "Do not order before sign-off."}
           </h1>
         </div>
-        <div className="text-right font-data text-[11px] leading-5 text-muted">
+        <div className="w-full text-left font-data text-[11px] leading-5 text-muted sm:w-auto sm:text-right">
           <p>{cached ? cached.jobId : job?.jobId}</p>
-          <p>{formatDate(cached ? undefined : job?.createdAt)}</p>
+          {cached ? null : <p>{formatDate(job?.createdAt)}</p>}
           <p>hash {shortHash(input?.inputHash ?? result.inputHash, 16)}</p>
         </div>
       </div>
@@ -291,11 +301,11 @@ function ReportPageInner() {
       <div className="trace-rule mt-5" aria-hidden="true" />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <section className="border border-line bg-panel">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-4 py-4 sm:px-5">
+            <div className="flex flex-col items-start gap-4 border-b border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <VerdictBadge verdict={verdict} size="lg" animate />
-              <dl className="flex flex-wrap gap-6">
+              <dl className="flex flex-wrap gap-x-6 gap-y-3">
                 <div>
                   <dt className="text-[11px] text-muted">Risk score</dt>
                   <dd className="font-data text-[22px] font-semibold leading-none">
@@ -309,7 +319,7 @@ function ReportPageInner() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-muted">Toxin homology</dt>
+                  <dt className="text-[11px] text-muted">Toxin DNA match</dt>
                   <dd className="font-data text-[22px] font-semibold leading-none">
                     {formatPct(homology.maxToxinPctId)}
                   </dd>
@@ -327,30 +337,49 @@ function ReportPageInner() {
             >
               {verdict === "PASS" ? (
                 <>
-                  <strong className="text-ink">Advisory only.</strong> A PASS is not clearance to
-                  order or use this sequence. Institutional review still applies.
+                  <strong className="text-ink">Advisory only.</strong> PASS does not clear this
+                  sequence for an order or experiment. Follow your institution&apos;s review process.
                 </>
               ) : (
                 <>
                   <strong className="text-ink">Action required.</strong> A PI and the Institutional
                   Biosafety Committee must review this result before any synthesis order or
-                  experiment. Screening is advisory, not clearance.
+                  experiment. This screen is advisory.
                 </>
               )}
             </div>
             {result.incomplete ? (
               <div className="border-t border-review bg-review-soft px-4 py-2 text-[12px] text-ink-soft sm:px-5">
-                <strong>Incomplete screen.</strong>{" "}
+                <strong>Screen incomplete.</strong>{" "}
                 {verdict === "BLOCK"
-                  ? "A hard BLOCK signal was retained despite incomplete coverage."
-                  : "At least one ORF or branch could not be scored, so the verdict was raised to REVIEW."}{" "}
-                Details are in the reasons below.
+                  ? "A BLOCK signal remains despite incomplete coverage."
+                  : "At least one ORF or pipeline branch could not be scored. The verdict was raised to REVIEW."}{" "}
+                See the reasons below.
               </div>
             ) : null}
+            <div className="border-t border-line px-4 py-4 sm:px-5">
+              <h2 className="text-[13px] font-semibold">In plain English</h2>
+              <ul className="mt-2 space-y-1.5">
+                {plain.map((line, index) => (
+                  <li key={index} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft">
+                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 flex-none bg-line-strong" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={downloadPdf}
+                className="mt-3 w-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent sm:w-auto sm:px-6"
+              >
+                Download one-page PDF
+              </button>
+              {pdfError ? <p className="mt-2 text-[11.5px] text-block">{pdfError}</p> : null}
+            </div>
           </section>
 
           <section className="print-block">
-            <h2 className="text-[15px] font-semibold">Why</h2>
+            <h2 className="text-[15px] font-semibold">Why this verdict</h2>
             <ul className="mt-2 space-y-1.5">
               {result.reasons.map((reason, index) => (
                 <li key={`${reason}-${index}`} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft">
@@ -375,11 +404,27 @@ function ReportPageInner() {
 
           <section className="border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">Open reading frames</h2>
+              <h2 className="text-[13.5px] font-semibold">Protein segments found</h2>
               <p className="mt-0.5 text-[11px] text-muted">
-                {result.orfs.length} ORF{result.orfs.length === 1 ? "" : "s"} returned (cap 20).
-                {topOrf ? ` Longest: ${topOrf.lengthAa} aa on ${topOrf.strand} strand.` : ""}
+                {result.orfs.length} open reading frame{result.orfs.length === 1 ? "" : "s"} reported
+                (maximum 20). Protein segments are what the function model scores.
+                {topOrf ? ` Longest: ${topOrf.lengthAa} aa on the ${topOrf.strand} strand.` : ""}
               </p>
+            </div>
+            <div className="border-b border-line px-4 py-4">
+              <OrfMap orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-2 w-3 bg-block" />≥ 0.70 block range
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-2 w-3 bg-review" />0.30–0.70 review range
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="h-2 w-3 bg-line-strong" />below 0.30
+                </span>
+                <span>Arrows point 5′ → 3′</span>
+              </div>
             </div>
             <div className="px-4 py-2">
               <OrfTable orfs={result.orfs} />
@@ -388,9 +433,9 @@ function ReportPageInner() {
 
           <section className="border border-line bg-panel">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">Homology baseline</h2>
+              <h2 className="text-[13.5px] font-semibold">DNA similarity</h2>
               <span className="font-data text-[10.5px] text-muted">
-                {homology.engine}, max identity {formatPct(homology.maxPctId)}
+                {homology.engine} · best toxin match {formatPct(homology.maxToxinPctId)}
               </span>
             </div>
             <div className="table-scroll px-4 py-2">
@@ -426,8 +471,8 @@ function ReportPageInner() {
                 </table>
               ) : (
                 <p className="py-2 text-[12.5px] text-muted">
-                  No hit above the reporting threshold. A significant hit below 70% identity can
-                  still be missed by a similarity-only screen; that is why the function branch exists.
+                  No hit exceeded the reporting threshold. A similarity-only screen may miss
+                  significant matches below 70% identity. The function score adds another signal.
                 </p>
               )}
             </div>
@@ -435,10 +480,10 @@ function ReportPageInner() {
 
           <section className="border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">Function model</h2>
+              <h2 className="text-[13.5px] font-semibold">Predicted function</h2>
               <p className="mt-0.5 text-[11px] text-muted">
-                {fn.goTerms.length} GO terms transferred from annotated neighbors. Scores are model
-                or neighbor-vote values, not p-values.
+                {fn.goTerms.length} GO terms came from annotated neighbours. These are model or
+                neighbour-vote scores, not p-values.
               </p>
             </div>
             <div className="px-4 py-4">
@@ -485,29 +530,22 @@ function ReportPageInner() {
                 </p>
                 <p className="mt-1">
                   {structure.mode === "deferred"
-                    ? "Live folding is deferred above 150 aa; the verdict uses sequence and GO evidence."
+                    ? "Live folding is unavailable above 150 aa. The verdict uses sequence and GO evidence."
                     : structure.mode === "no_confident_fold"
-                      ? "No confident toxin-fold neighbor was found; this is a weak structure signal, not evidence of safety."
-                      : "The nearest fold is a calibrated embedding similarity, not a TM-score."}
+                      ? "No close toxin-fold neighbor was found. This weak signal does not show that the sequence is safe."
+                      : "The nearest-fold score measures calibrated embedding similarity. It is not a TM-score."}
                 </p>
               </div>
             </div>
           </section>
         </div>
 
-        <aside className="space-y-4 lg:col-span-4">
+        <aside className="min-w-0 space-y-4 lg:col-span-4">
           <section className="no-print border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">Report</h2>
+              <h2 className="text-[13px] font-semibold">Share and re-run</h2>
             </div>
             <div className="space-y-3 px-4 py-4">
-              <button
-                type="button"
-                onClick={downloadPdf}
-                className="w-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
-              >
-                Download one-page PDF
-              </button>
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -515,7 +553,6 @@ function ReportPageInner() {
               >
                 Print this report
               </button>
-              {pdfError ? <p className="text-[11.5px] text-block">{pdfError}</p> : null}
               {cached ? (
                 <button
                   type="button"
@@ -523,27 +560,27 @@ function ReportPageInner() {
                   disabled={starting}
                   className="w-full border border-ink px-4 py-2.5 text-[13px] font-medium hover:border-accent hover:text-accent disabled:opacity-60"
                 >
-                  {starting ? "Starting live run…" : "Run live through the pipeline"}
+                  {starting ? "Starting live screen…" : "Run this sequence live"}
                 </button>
               ) : null}
               <p className="text-[11px] leading-relaxed text-muted">
                 {cached
-                  ? "This is a cached example. The PDF is a static file generated by the same pipeline."
-                  : "PDF links are presigned for 15 minutes. The verdict is already final and stored separately from the PDF."}
+                  ? "This is a saved run of the same pipeline, with a static PDF. Re-running it live should reproduce the same verdict."
+                  : "The PDF link expires after 15 minutes. The verdict is stored separately from the PDF."}
               </p>
             </div>
           </section>
 
           <section className="border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">Score readout</h2>
+              <h2 className="text-[13px] font-semibold">Scores at a glance</h2>
             </div>
             <div className="space-y-4 px-4 py-4">
               <ScoreBar label="Risk score" value={result.riskScore} />
               <ScoreBar label="Toxin score" value={fn.toxinScore} />
               <div className="grid grid-cols-2 gap-3 border-t border-line pt-3 text-[11.5px]">
                 <div>
-                  <p className="text-muted">Homology max</p>
+                  <p className="text-muted">Best DNA match</p>
                   <p className="font-data font-semibold">{formatPct(homology.maxPctId)}</p>
                 </div>
                 <div>
@@ -564,7 +601,7 @@ function ReportPageInner() {
 
           <section className="border border-line bg-panel">
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">Input</h2>
+              <h2 className="text-[13px] font-semibold">What was screened</h2>
             </div>
             <dl className="space-y-2 px-4 py-4 text-[11.5px]">
               <div className="flex justify-between gap-3">
@@ -599,17 +636,93 @@ function ReportPageInner() {
           </section>
 
           <section className="border-l-4 border-review bg-panel px-4 py-3 text-[11.5px] leading-relaxed text-ink-soft">
-            <p className="font-semibold text-ink">What this report is not</p>
+            <p className="font-semibold text-ink">Limits of this report</p>
             <p className="mt-1">
-              Not a safety certificate, not regulatory advice, not a synthesis authorization. The
-              model is small and the reference set is short public fragments; a novel hazard can be
-              missed. Human review is mandatory for REVIEW and BLOCK.
+              This report is not a safety certificate, regulatory advice, or synthesis
+              authorization. The model and reference set are small, so a new hazard could be
+              missed. A PI and the IBSC must review every REVIEW and BLOCK.
             </p>
           </section>
         </aside>
       </div>
     </div>
   );
+}
+
+function plainSummary({
+  verdict,
+  orfCount,
+  topLen,
+  toxinScore,
+  goTerm,
+  toxinPct,
+}: {
+  verdict: Verdict;
+  orfCount: number;
+  topLen: number;
+  toxinScore: number;
+  goTerm: { name: string } | null;
+  toxinPct: number;
+}): string[] {
+  const lines: string[] = [];
+
+  if (orfCount === 0) {
+    lines.push(
+      "No protein segment long enough to analyse was found, so the screen cannot conclude anything either way.",
+    );
+  } else {
+    lines.push(
+      `The sequence contains ${orfCount} protein segment${orfCount === 1 ? "" : "s"}${
+        topLen ? `, and the longest is ${topLen} amino acids` : ""
+      }.`,
+    );
+  }
+
+  if (toxinScore >= 0.7) {
+    lines.push(
+      `It scores ${toxinScore.toFixed(2)} for toxin-like function, inside the block range of 0.70 and above.`,
+    );
+  } else if (toxinScore >= 0.3) {
+    lines.push(
+      `It scores ${toxinScore.toFixed(2)} for toxin-like function, inside the review range of 0.30 to 0.70.`,
+    );
+  } else {
+    lines.push(
+      `It scores ${toxinScore.toFixed(2)} for toxin-like function, below the 0.30 review threshold.`,
+    );
+  }
+
+  if (goTerm) {
+    lines.push(`The closest predicted function is ${goTerm.name}.`);
+  }
+
+  if (toxinPct < 0.5) {
+    lines.push("No toxin reference in our set matched this sequence at all.");
+  } else if (toxinPct < 70) {
+    lines.push(
+      `Its closest toxin reference is ${toxinPct.toFixed(1)}% identical. That is below the 70% rule most screens use, so a similarity-only check would pass this sequence.`,
+    );
+  } else if (toxinPct < 95) {
+    lines.push(
+      `Its closest toxin reference is ${toxinPct.toFixed(1)}% identical, above the 70% review threshold.`,
+    );
+  } else {
+    lines.push(`It is ${toxinPct.toFixed(1)}% identical to a toxin reference — a direct match.`);
+  }
+
+  if (verdict === "PASS") {
+    lines.push(
+      "Treat this as a first pass, not a certificate. Follow your institution's review process.",
+    );
+  } else if (verdict === "REVIEW") {
+    lines.push("Someone on your campus should look at this before the order proceeds.");
+  } else {
+    lines.push(
+      "Do not proceed with the order until a PI and the campus biosafety committee have reviewed it.",
+    );
+  }
+
+  return lines;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

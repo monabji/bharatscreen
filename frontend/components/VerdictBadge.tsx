@@ -3,7 +3,7 @@ import type { Verdict } from "@/lib/types";
 const config = {
   PASS: {
     title: "PASS",
-    detail: "No strong hazard signal",
+    detail: "No strong hazard signal found",
     box: "border-pass bg-pass-soft text-pass",
     solid: "bg-pass text-white",
   },
@@ -15,7 +15,7 @@ const config = {
   },
   BLOCK: {
     title: "BLOCK",
-    detail: "Do not order without sign-off",
+    detail: "PI and IBSC sign-off required",
     box: "border-block bg-block-soft text-block",
     solid: "bg-block text-white",
   },

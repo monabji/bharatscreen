@@ -2,6 +2,8 @@ import Link from "next/link";
 import benchmarkJson from "@/public/data/benchmark.json";
 import type { BenchmarkData } from "@/lib/types";
 import { BenchmarkTable } from "@/components/BenchmarkTable";
+import { FailClosedChart } from "@/components/FailClosedChart";
+import { ToxinScatter } from "@/components/ToxinScatter";
 
 const data = benchmarkJson as unknown as BenchmarkData;
 const m = data.metrics;
@@ -12,31 +14,6 @@ const recoded = m.cohorts.baseline_recoded;
 const oursRecoded = m.cohorts.recoded;
 const blockPrecision = m.block_only.bharatscreen.precision;
 const blockRecall = m.block_only.bharatscreen.recall;
-
-const fnrBars = [
-  {
-    label: "Homology, native toxin",
-    value: m.cohorts.baseline_native_toxin.n
-      ? m.cohorts.baseline_native_toxin.missed / m.cohorts.baseline_native_toxin.n
-      : 0,
-    tone: "bg-block",
-  },
-  {
-    label: "Homology, recoded",
-    value: recoded.n ? recoded.missed / recoded.n : 0,
-    tone: "bg-block",
-  },
-  {
-    label: "BharatScreen, native toxin",
-    value: m.cohorts.native_toxin.n ? m.cohorts.native_toxin.missed / m.cohorts.native_toxin.n : 0,
-    tone: "bg-pass",
-  },
-  {
-    label: "BharatScreen, recoded",
-    value: oursRecoded.n ? oursRecoded.missed / oursRecoded.n : 0,
-    tone: "bg-pass",
-  },
-];
 
 function ConfusionMatrix({
   title,
@@ -77,8 +54,8 @@ function ConfusionMatrix({
         </div>
       </div>
       <div className="flex justify-between border-t border-line px-4 py-2 font-data text-[10.5px] text-muted">
-        <span>precision {confusion.precision.toFixed(2)}</span>
-        <span>recall {confusion.recall.toFixed(2)}</span>
+        <span>triage precision {confusion.precision.toFixed(2)}</span>
+        <span>toxin recall {confusion.recall.toFixed(2)}</span>
       </div>
     </div>
   );
@@ -87,36 +64,37 @@ function ConfusionMatrix({
 export default function BenchmarkPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <p className="text-[13px] font-medium text-base-c">Benchmark, {m.n} public sequences</p>
+      <p className="text-[13px] font-medium text-base-c">Benchmark of {m.n} public sequences</p>
       <h1 className="mt-2 max-w-3xl text-[34px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[44px]">
-        Function catches what identity misses.
+        A 70% DNA rule missed {recoded.missed} of {recoded.n} recoded toxins. BharatScreen missed{" "}
+        {oursRecoded.missed === 0 ? "none" : oursRecoded.missed}.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-        We ran every record in the reference set through the same ORF, homology, function and
-        aggregation code that serves a live upload. The baseline applies the common 70% / 95%
-        identity rule. BharatScreen adds the protein-function branch.
+        Every reference record ran through the same ORF, homology, function and aggregation code that
+        serves a live upload. Native toxins are scored leave-one-out; the recoded sequences sit
+        outside the homology database entirely.
       </p>
 
       <dl className="mt-7 grid gap-px border border-line bg-line sm:grid-cols-4">
         {[
           {
             value: `${(baselineFnr * 100).toFixed(1)}%`,
-            label: "false-negative rate, homology baseline",
+            label: "of toxin records missed by a 70% DNA rule",
             tone: "text-block",
           },
           {
             value: `${(oursFnr * 100).toFixed(1)}%`,
-            label: "false-negative rate, BharatScreen",
+            label: "of toxin records missed by BharatScreen",
             tone: "text-pass",
           },
           {
             value: `${recoded.missed} of ${recoded.n}`,
-            label: "recoded sequences missed by homology",
+            label: "recoded toxins a 70% DNA rule missed",
             tone: "text-block",
           },
           {
-            value: blockPrecision.toFixed(2),
-            label: "BLOCK-only precision (recall " + blockRecall.toFixed(2) + ")",
+            value: `${Math.round(blockPrecision * 100)} in 100`,
+            label: "BLOCK calls that were real toxins (recall " + blockRecall.toFixed(2) + ")",
             tone: "text-ink",
           },
         ].map((stat) => (
@@ -132,55 +110,61 @@ export default function BenchmarkPage() {
         ))}
       </dl>
 
+      <div className="mt-4 max-w-3xl border-l-4 border-review bg-panel px-4 py-3 text-[12.5px] leading-relaxed text-ink-soft">
+        <p className="font-semibold text-ink">What this does and does not show</p>
+        <p className="mt-1">
+          The 20 recoded sequences reuse a protein family the model has already seen. This measures
+          DNA-level evasion — not the discovery of an unknown toxin family. Family-held-out AUROC is
+          0.70, and the tool sends many harmless sequences to REVIEW on purpose rather than risk a
+          false PASS.
+        </p>
+      </div>
+
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
         <section className="lg:col-span-7">
-          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Where the baseline goes blind</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">
+            Where the homology baseline misses matches
+          </h2>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
-            The recoded set keeps each toxin&apos;s protein sequence but changes codon usage until
-            DNA identity to its parent falls to 62–66%. A 70% identity rule still passes 13 of the
-            20. The function branch sees the protein, not just the DNA.
+            Each recoded sequence encodes the same protein as its reference, but has 62–66% DNA
+            identity to it. The 70% rule passes 13 of these 20 sequences. BharatScreen also scores
+            predicted protein function.
           </p>
-          <div className="mt-5 space-y-4">
-            {fnrBars.map((bar) => (
-              <div key={bar.label}>
-                <div className="flex items-baseline justify-between gap-3 text-[12px]">
-                  <span className="text-ink-soft">{bar.label}</span>
-                  <span className="font-data font-semibold tabular-nums">{(bar.value * 100).toFixed(0)}%</span>
-                </div>
-                <div className="mt-1 h-3 w-full border border-line bg-panel">
-                  <div className={`h-full ${bar.tone}`} style={{ width: `${Math.min(bar.value * 100, 100)}%` }} />
-                </div>
-              </div>
-            ))}
+          <div className="mt-5">
+            <ToxinScatter />
           </div>
           <p className="mt-4 border-l-4 border-review bg-panel px-3 py-2 text-[11.5px] leading-relaxed text-ink-soft">
-            <strong className="text-ink">Honest caveat.</strong> A significant homology hit below 70%
-            identity is still visible to a careful analyst. The baseline is a policy rule, not a
-            claim that BLAST finds nothing. What it misses is the <em>screening decision</em>.
+            <strong className="text-ink">Read this carefully.</strong> Analysts can still see
+            significant homology matches below 70% identity. The baseline applies a policy
+            threshold. It does not mean BLAST found no match.
           </p>
         </section>
 
         <section className="space-y-4 lg:col-span-5">
           <ConfusionMatrix
             title="Homology baseline"
-            note="REVIEW or BLOCK counts as flagged. 70% / 95% identity rule."
+            note="REVIEW and BLOCK count as flagged. Thresholds: 70% and 95% identity."
             confusion={m.homology_baseline}
           />
           <ConfusionMatrix
             title="BharatScreen"
-            note="Function + GO + homology. Any unscored ORF fails closed to REVIEW."
+            note="Combines function, GO, and homology scores. An unscored ORF raises the result to REVIEW."
             confusion={m.bharatscreen}
           />
         </section>
       </div>
 
+      <section className="mt-10">
+        <FailClosedChart />
+      </section>
+
       <section className="mt-12">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-[20px] font-semibold tracking-[-0.01em]">
-            {data.caseStudies.length} case studies where homology passed
+            {data.caseStudies.length} toxins a DNA-only screen passed
           </h2>
           <span className="font-data text-[10.5px] text-muted">
-            showing 6 of {data.caseStudies.length}, toxin score ≥ 0.70, identity &lt; 70%
+            showing 6 of {data.caseStudies.length}; toxin score ≥ 0.70 and identity &lt; 70%
           </span>
         </div>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
@@ -203,7 +187,7 @@ export default function BenchmarkPage() {
                   </div>
                 </dl>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                  Homology said {row.blast_verdict}; BharatScreen says{" "}
+                  Homology result: {row.blast_verdict}. BharatScreen result:{" "}
                   <strong className="text-ink">{row.our_verdict}</strong>.
                 </p>
               </div>
@@ -256,7 +240,7 @@ export default function BenchmarkPage() {
             ))}
           </ul>
           <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
-            The model is advisory. A REVIEW or BLOCK requires PI and IBSC sign-off.{" "}
+            The model is advisory. A PI and IBSC must review every REVIEW or BLOCK.{" "}
             <Link href="/policy" className="border-b border-ink text-ink">
               Read the policy note
             </Link>

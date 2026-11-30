@@ -35,3 +35,4 @@ One line per decision. Newest last. Product scope lives in `PRD.md`; technical c
 | 2026-11-29 | The cached recoded example publishes its FASTA | It is checked-in, public, non-hazardous demo data; SAFETY's "never published" rule applies to user uploads, not the published demo set |
 | 2026-11-29 | MMseqs2 is pinned to release 20-ae60e | Reproducible image and DB format; no moving `latest` |
 | 2026-11-29 | Truncated ORFs (no stop at the input boundary) are unscored and force REVIEW | A missing stop means the C-terminal domain may be absent; scoring it could under-call a toxin. The dataset's 1500-nt fragments make this fail-closed path common (triage FPR is published) |
+| 2026-11-30 | Home is the screening tool plus two cached samples; the argument, benchmark snapshot and recoding explainer live at `/about` | Keeps upload and verdict interaction above the fold; the narrative keeps a stable, linkable URL |

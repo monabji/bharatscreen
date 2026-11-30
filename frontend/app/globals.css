@@ -98,15 +98,12 @@ body {
 
 @keyframes stamp {
   0% {
-    opacity: 0;
     transform: rotate(-4deg) scale(1.08);
   }
   60% {
-    opacity: 1;
     transform: rotate(-1.2deg) scale(0.99);
   }
   100% {
-    opacity: 1;
     transform: rotate(-1.2deg) scale(1);
   }
 }

@@ -53,16 +53,16 @@ The benchmark runs the same production code on all 286 reference records:
 The workload is deliberately honest: native toxin rows are scored leave-one-out, recoded rows are
 absent from the homology database, and the limitations are published on the benchmark page.
 
-## Why this wins the rubric
+## Impact
 
-- **Bharat Impact (30%):** a campus-first safety tool mapped to DBT 2017 and the IBSC workflow,
-  built for the labs that actually order DNA in India.
-- **Working AWS build (25%):** a real serverless pipeline on Free Tier — Amplify + HTTP API +
-  two Lambdas + S3 + DynamoDB + ECR, with a $5/$10 budget guard and a 50-job daily cap.
-- **Innovation (25%):** function-level screening catches what a DNA identity rule structurally
-  cannot; the benchmark quantifies the gap.
-- **Demo and storytelling (20%):** a safe GFP order passes; a recoded toxin that homology calls
-  clean is blocked on function; the PDF and benchmark are one click away.
+- **Campus safety:** a first-pass, protein-level check for the labs that actually order DNA in
+  India, mapped to DBT 2017 and the IBSC review path.
+- **A real deployment shape:** serverless on Free Tier — Amplify + HTTP API + two Lambdas + S3 +
+  DynamoDB + ECR, with a $5/$10 budget guard and a 20-job daily cap.
+- **A method that generalises:** function-level screening catches what a DNA identity rule
+  structurally cannot, and the benchmark quantifies the gap.
+- **A demo you can watch:** a harmless GFP order passes; a recoded toxin that a 70% identity rule
+  calls clean is blocked on function; the PDF and the benchmark are one click away.
 
 ## Safety position
 

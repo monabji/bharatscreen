@@ -11,7 +11,10 @@
 
 Function, not just sequence similarity. If a sequence *looks* new but *behaves* like a toxin, we flag it.
 
-Mirrors: SafeFold (UK AI Agent Hackathon 2026, 1st place). Same pipeline — ORF → structure-aware similarity → GO + toxin classifier → report. New: Indian pathogen/toxin set, public benchmark, India-specific safety policy.
+Related work: SafeFold (UK AI Agent Hackathon 2026, 1st place) established the shape of a
+function-level biosecurity screen — ORF → similarity → GO + toxin classifier → report. This project
+is our own implementation of that shape for the Indian context: an Indian pathogen/toxin reference
+set, a published benchmark, an India-specific safety policy, and a Free-Tier deployment.
 
 ## 2. Why this wins this hack
 

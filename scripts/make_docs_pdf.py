@@ -53,7 +53,7 @@ class Doc(FPDF):
         self.cell(
             0,
             4,
-            plain(f"BharatScreen - {self.doc_title} - page {self.page_no()}/{self.pages_count}"),
+            plain(f"BharatScreen - {self.doc_title} - page {self.page_no()}/{{nb}}"),
             align="C",
         )
 
