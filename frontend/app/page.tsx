@@ -24,7 +24,7 @@ const samples: SampleSequence[] = [
   {
     slug: recoded.slug,
     title: "Same protein, recoded DNA",
-    note: "A toxin protein rewritten in different DNA. A 70% DNA-identity check passes it; the function score does not.",
+    note: "A toxin protein rewritten in different DNA. A 70% DNA-identity check passes it. The function score does not.",
     accession: recoded.accession,
     lengthNt: recoded.result.input?.lengthNt ?? 0,
     verdict: recoded.result.verdict,
@@ -54,7 +54,7 @@ export default function HomePage() {
           href="/about"
           className="border-b border-ink pb-0.5 text-[12.5px] font-medium text-ink hover:text-accent"
         >
-          How scoring works →
+          How scoring works
         </Link>
       </div>
 

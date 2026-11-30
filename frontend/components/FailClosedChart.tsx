@@ -77,7 +77,7 @@ export function FailClosedChart() {
         not score, and an unscored fragment is never allowed to PASS. On the{" "}
         {scorable.n} harmless sequences that could be scored end to end, the false-positive rate is{" "}
         <strong className="text-ink">{(scorable.fpr * 100).toFixed(1)}%</strong>. A false REVIEW costs
-        an analyst two minutes; a false PASS costs an outbreak.
+        an analyst two minutes. A false PASS can let a hazard through.
       </figcaption>
     </figure>
   );

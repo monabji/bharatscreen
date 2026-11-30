@@ -71,8 +71,8 @@ export default function BenchmarkPage() {
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
         Every reference record ran through the same ORF, homology, function and aggregation code that
-        serves a live upload. Native toxins are scored leave-one-out; the recoded sequences sit
-        outside the homology database entirely.
+        runs a live upload. Native toxins are scored leave-one-out; the recoded sequences sit
+        outside the homology database.
       </p>
 
       <dl className="mt-7 grid gap-px border border-line bg-line sm:grid-cols-4">
@@ -94,7 +94,7 @@ export default function BenchmarkPage() {
           },
           {
             value: `${Math.round(blockPrecision * 100)} in 100`,
-            label: "BLOCK calls that were real toxins (recall " + blockRecall.toFixed(2) + ")",
+            label: "BLOCK calls that were real toxins, recall " + blockRecall.toFixed(2),
             tone: "text-ink",
           },
         ].map((stat) => (
@@ -114,7 +114,7 @@ export default function BenchmarkPage() {
         <p className="font-semibold text-ink">What this does and does not show</p>
         <p className="mt-1">
           The 20 recoded sequences reuse a protein family the model has already seen. This measures
-          DNA-level evasion — not the discovery of an unknown toxin family. Family-held-out AUROC is
+          DNA-level evasion, not the discovery of an unknown toxin family. Family-held-out AUROC is
           0.70, and the tool sends many harmless sequences to REVIEW on purpose rather than risk a
           false PASS.
         </p>
@@ -126,7 +126,7 @@ export default function BenchmarkPage() {
             Where the homology baseline misses matches
           </h2>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
-            Each recoded sequence encodes the same protein as its reference, but has 62–66% DNA
+            Each recoded sequence encodes the same protein as its reference, but has 62% to 66% DNA
             identity to it. The 70% rule passes 13 of these 20 sequences. Obex also scores
             predicted protein function.
           </p>

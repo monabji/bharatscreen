@@ -19,7 +19,7 @@ export function RecodingCompare() {
           A recoded pair from the reference set
         </h3>
         <span className="font-data text-[10px] text-muted">
-          {recoding.recodedId} ← {recoding.parentId}
+          recoded {recoding.recodedId} from {recoding.parentId}
         </span>
       </div>
 
@@ -37,7 +37,7 @@ export function RecodingCompare() {
             {recoding.dnaIdentityPct}%
           </span>
           <span className="mt-1.5 block text-[11.5px] leading-snug text-muted">
-            DNA identity — under the 70% rule
+            DNA identity, under the 70% rule
           </span>
         </div>
         <div className="bg-panel px-4 py-4">
@@ -45,7 +45,7 @@ export function RecodingCompare() {
             {recoding.aminoAcidsChanged}
           </span>
           <span className="mt-1.5 block text-[11.5px] leading-snug text-muted">
-            of {recoding.proteinLength} amino acids changed — identical protein
+            of {recoding.proteinLength} amino acids changed, so the protein is identical
           </span>
         </div>
       </div>
@@ -110,16 +110,14 @@ export function RecodingCompare() {
           ))}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          First {WINDOW} codons of {codons.length}. {changedInWindow} of them are written differently;
-          every one of them produces the same amino acid. The pattern continues across the whole
-          sequence.
+          First {WINDOW} codons of {codons.length}. {changedInWindow} are written differently, and
+          each one produces the same amino acid. The pattern continues across the whole sequence.
         </p>
       </div>
 
       <figcaption className="border-t border-line px-4 py-3 text-[12px] leading-relaxed text-ink-soft">
-        <strong className="text-ink">This is the whole problem in one picture.</strong> A 70%
-        DNA-identity rule looks at the top two rows and sees a different sequence. The cell reads the
-        bottom row, and the bottom row never changed.
+        A 70% DNA-identity rule reads the top two rows and sees a different sequence. The cell reads
+        the bottom row, and the bottom row never changed.
       </figcaption>
     </figure>
   );

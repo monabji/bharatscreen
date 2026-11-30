@@ -211,9 +211,8 @@ export function ToxinScatter() {
       <figcaption className="border-t border-line px-4 py-3 text-[11px] leading-relaxed text-muted">
         Dashed lines mark the two rules: a 70% identity threshold and the 0.70 function block
         threshold. {overlapAtOrigin} of the {chart.counts.harmless} harmless fragments sit at 0%
-        identity and near-zero function, so they overlap at the origin. The recoded toxins are the
-        ones that cross both lines from the blind side: a DNA screen passes them, the function score
-        does not.
+        identity and near-zero function, so they overlap at the origin. The recoded toxins cross
+        both lines. A DNA screen passes them and the function score does not.
       </figcaption>
     </figure>
   );

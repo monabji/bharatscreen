@@ -100,7 +100,7 @@ export function SampleSequences({
                     href={sample.reportHref}
                     className="inline-flex min-h-10 items-center bg-ink px-3 py-2 text-[12px] font-semibold text-white hover:bg-accent"
                   >
-                    Open saved report →
+                    Open saved report
                   </Link>
                 </div>
               </div>

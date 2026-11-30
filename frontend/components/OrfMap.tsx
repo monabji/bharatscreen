@@ -77,7 +77,7 @@ export function OrfMap({ orfs, lengthNt }: { orfs: Orf[]; lengthNt: number }) {
       viewBox={`0 0 ${W} ${height}`}
       className="h-auto w-full"
       role="img"
-      aria-label={`Map of ${orfs.length} open reading frames across ${lengthNt} nucleotides. ${plus.length} on the forward strand and ${minus.length} on the reverse strand. Segments are coloured by toxin-like function score.`}
+      aria-label={`Map of ${orfs.length} open reading frames across ${lengthNt} nucleotides. ${plus.length} on the forward strand and ${minus.length} on the reverse strand. Segments are colored by toxin-like function score.`}
     >
       <title>Open reading frames across the input sequence</title>
 

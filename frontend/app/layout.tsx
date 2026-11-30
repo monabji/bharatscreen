@@ -20,16 +20,16 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Obex — function-level biosecurity screening for DNA orders",
+    default: "Obex: function-level biosecurity screening for DNA orders",
     template: "%s | Obex",
   },
   description:
     "Paste a DNA sequence and get a one-page PASS, REVIEW or BLOCK report for your PI or campus biosafety committee. Built for Indian university labs. Advisory only.",
   metadataBase: new URL("https://obex.example"),
   openGraph: {
-    title: "Obex — function-level biosecurity screening for DNA orders",
+    title: "Obex: function-level biosecurity screening for DNA orders",
     description:
-      "Obex is a function-level biosecurity screen for Indian university labs: paste a DNA sequence, see what protein it builds, and get an advisory PASS, REVIEW or BLOCK report.",
+      "Obex is a function-level biosecurity screen for Indian university labs. Paste a DNA sequence, see what protein it builds, and get an advisory PASS, REVIEW or BLOCK report.",
     type: "website",
   },
 };

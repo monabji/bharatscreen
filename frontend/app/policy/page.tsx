@@ -11,7 +11,7 @@ const clauses = [
   },
   {
     title: "What is screened",
-    body: "The pipeline searches six reading frames for ORFs from ATG to a stop codon. It reports ORFs of at least 75 nt, up to a maximum of 20. MMseqs2 compares DNA against 286 public, non-hazardous fragments. ESM-2 35M, a calibrated toxin model, GO-term neighbor voting, and a nearest-fold proxy score predicted protein function. An unscored ORF, a truncated ORF list, or a failed pipeline branch raises the verdict to REVIEW and prevents PASS.",
+    body: "The pipeline searches six reading frames for ORFs from ATG to a stop codon. It reports ORFs of at least 75 nt, up to a maximum of 20. MMseqs2 compares DNA against 286 public, non-hazardous fragments. ESM-2 35M, a calibrated toxin model, GO-term neighbor voting, and a nearest-fold proxy all score protein function. An unscored ORF, a truncated ORF list, or a failed pipeline branch raises the verdict to REVIEW and prevents PASS.",
   },
   {
     title: "What is not screened",
