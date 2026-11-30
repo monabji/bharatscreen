@@ -601,6 +601,68 @@ a {
  * disclosures so the evidence stays on one or two screens.
  * ------------------------------------------------------------------ */
 
+/* Home is a tool: the form already opens with a rule, so the masthead
+   does not draw a second one under the deck. */
+.titleblock--tool {
+  border-bottom: 0;
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.docview {
+  margin: 0.4rem 0 2.4rem;
+}
+
+.docview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.article .docview__title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 0;
+  padding: 0;
+}
+
+.docview__frame {
+  height: min(68vh, 560px);
+  border: 1px solid var(--color-line);
+  border-top: 0;
+  background: var(--color-wash);
+}
+
+.docview__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.docview__fallback {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .docview__frame {
+    display: none;
+  }
+
+  .docview__fallback {
+    display: block;
+    border: 1px solid var(--color-line);
+    border-top: 0;
+    padding: 1rem;
+  }
+}
+
 .titleblock--compact {
   padding-bottom: 1.1rem;
   margin-bottom: 1.6rem;

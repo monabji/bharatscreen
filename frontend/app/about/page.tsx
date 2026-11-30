@@ -55,6 +55,33 @@ export default function AboutPage() {
         </dl>
       </header>
 
+      <section className="docview wide" aria-labelledby="report-title">
+        <div className="docview__head">
+          <h2 id="report-title" className="docview__title">
+            The technical report
+          </h2>
+          <p className="small">
+            Six pages, written for a reviewer:{" "}
+            <a href="/obex-detailed-report.pdf" target="_blank" rel="noreferrer">
+              open the PDF
+            </a>
+          </p>
+        </div>
+        <div className="docview__frame">
+          <iframe
+            src="/obex-detailed-report.pdf#view=FitH&toolbar=0"
+            title="Obex technical report, six pages"
+            loading="lazy"
+          />
+        </div>
+        <div className="docview__fallback">
+          <p className="small">
+            The full technical report is a six-page PDF.{" "}
+            <a href="/obex-detailed-report.pdf">Open it here</a>.
+          </p>
+        </div>
+      </section>
+
       <p className="lede">
         Any student with a lab account can order a synthetic gene. In India that order usually leaves
         the campus with no screening step at all: the sequence goes to a vendor, and the first person

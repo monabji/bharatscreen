@@ -39,7 +39,7 @@ const samples: SampleSequence[] = [
 export default function HomePage() {
   return (
     <article className="sheet sheet--pad article">
-      <header className="titleblock">
+      <header className="titleblock titleblock--tool">
         <p className="kicker">Biosecurity screening for Indian university labs</p>
         <h1>Screen a DNA order.</h1>
         <p className="deck">Paste a sequence. Get an advisory PASS, REVIEW or BLOCK.</p>

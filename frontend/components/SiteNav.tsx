@@ -7,7 +7,6 @@ const links = [
   { href: "/", label: "Screen" },
   { href: "/about", label: "How it works" },
   { href: "/benchmark", label: "Benchmark" },
-  { href: "/policy", label: "Policy" },
 ];
 
 export function SiteNav() {
