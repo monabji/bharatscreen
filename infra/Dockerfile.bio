@@ -19,15 +19,16 @@ RUN python -m pip install --upgrade pip \
  && python -m pip install -r ${LAMBDA_TASK_ROOT}/requirements-runtime.txt
 
 # MMseqs2 static binary (nucleotide search with the ungapped prefilter).
+# The Lambda base image ships curl and python but no tar, so extract with tarfile.
 RUN curl -fsSL "$MMSEQS_URL" -o /tmp/mmseqs.tar.gz \
- && tar xzf /tmp/mmseqs.tar.gz -C /opt \
+ && python -c "import tarfile; tarfile.open('/tmp/mmseqs.tar.gz').extractall('/opt', filter='data')" \
  && rm /tmp/mmseqs.tar.gz \
  && /opt/mmseqs/bin/mmseqs version
 
 COPY pipelines ${LAMBDA_TASK_ROOT}/pipelines
 COPY models ${LAMBDA_TASK_ROOT}/models
 COPY datasets/v1 ${LAMBDA_TASK_ROOT}/datasets/v1
-COPY policy ${LAMBDA_TASK_ROOT}/policy
+# policy/ is a human-facing document, not a runtime input; .dockerignore keeps it out.
 
 ENV OBEX_MODEL_DIR=${LAMBDA_TASK_ROOT}/models/v1 \
     OBEX_DATASET_DIR=${LAMBDA_TASK_ROOT}/datasets/v1 \
