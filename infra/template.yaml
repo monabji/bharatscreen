@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
   Obex — function-level biosecurity screening for academic DNA synthesis.
-  Free-tier serverless stack in ap-south-1: S3 + DynamoDB + HTTP API + one async pipeline
+  Free-tier serverless stack in ap-southeast-2: S3 + DynamoDB + HTTP API + one async pipeline
   Lambda (container) + one API Lambda (zip) + CloudWatch alarms + $5/$10 budget guardrails.
 
 Parameters:
@@ -142,7 +142,6 @@ Resources:
           JOBS_TABLE: !Ref JobsTable
           DATA_BUCKET: !Ref DataBucket
           PIPELINE_FUNCTION_NAME: !Ref PipelineFunction
-          PUBLIC_API_BASE_URL: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
           DAILY_JOB_CAP: !Ref DailyJobCap
           SCREENING_ENABLED: "true"
           ALLOWED_ORIGIN: !Ref AllowedOrigin
@@ -229,7 +228,9 @@ Resources:
         Command: ["pipelines.pipeline.run_handler"]
       MemorySize: 3008
       Timeout: 300
-      ReservedConcurrentExecutions: 10
+      # ReservedConcurrentExecutions is intentionally unset: a new project's
+      # account concurrency quota is 10, so reserving any is rejected. The 20/day
+      # cap in the API is the spend guard.
       EphemeralStorage:
         Size: 1024
       Environment:
