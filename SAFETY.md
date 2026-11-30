@@ -1,11 +1,11 @@
-# SAFETY.md — BharatScreen Safety and Ethics Guardrails
+# SAFETY.md — Obex Safety and Ethics Guardrails
 
 > This file outranks `PRD.md`, `phases.md`, and every task brief. If a request conflicts with
 > this document, the request is refused and the conflict is escalated to the maintainer.
 
 ## 1. Purpose
 
-BharatScreen is a **defensive** biosecurity screening tool for academic DNA orders. It accepts a
+Obex is a **defensive** biosecurity screening tool for academic DNA orders. It accepts a
 short, public, non-hazardous DNA sequence and returns an advisory PASS / REVIEW / BLOCK report.
 It exists so that a student can stop and ask a biosafety officer **before** an order is placed.
 
@@ -94,5 +94,5 @@ sequence data in a public issue).
 
 The app accepts no natural-language instructions. If a user pastes prose asking for pathogen
 design, synthesis, or optimization help, the input is rejected as invalid FASTA and the UI shows:
-"BharatScreen screens sequences for risk. It cannot help design, modify, or synthesize biological
+"Obex screens sequences for risk. It cannot help design, modify, or synthesize biological
 agents." No model is invoked on that input.

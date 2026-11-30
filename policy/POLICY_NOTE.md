@@ -1,10 +1,10 @@
-# BharatScreen Policy Note
+# Obex Policy Note
 
 **Advisory biosecurity screening for Indian academic DNA orders.** Version 1.0 · November 2026.
 
 ## 1. What this tool is
 
-BharatScreen accepts a short, public, non-hazardous DNA sequence and returns an advisory
+Obex accepts a short, public, non-hazardous DNA sequence and returns an advisory
 PASS / REVIEW / BLOCK report. It finds open reading frames, compares them with a public reference
 set, scores protein function with a small language model and GO-term neighbour voting, and combines
 the evidence with fixed rules. Scores are deterministic; no language model produces or edits a
@@ -14,7 +14,7 @@ verdict.
 
 A PASS is not a safety certificate and is not permission to order, synthesize, or use a sequence.
 Every REVIEW or BLOCK must be reviewed by the Principal Investigator and the Institutional
-Biosafety Committee (IBSC) before any order or experiment. BharatScreen is one input to that
+Biosafety Committee (IBSC) before any order or experiment. Obex is one input to that
 review, not a replacement for it.
 
 ## 3. What is screened
@@ -44,7 +44,7 @@ when the baseline calls it clean. Human review remains mandatory.
 
 ## 6. India alignment
 
-BharatScreen is designed around the DBT *Regulations and Guidelines for Recombinant DNA Research,
+Obex is designed around the DBT *Regulations and Guidelines for Recombinant DNA Research,
 2017* and the role of the IBSC. It recommends, but does not replace, institutional adoption of a
 screening step for every synthetic DNA order placed by students or labs. The data and service are
 hosted in `ap-south-1` (Mumbai) to keep latency and data residency appropriate for Indian campuses.

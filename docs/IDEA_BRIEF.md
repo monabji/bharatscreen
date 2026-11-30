@@ -1,4 +1,4 @@
-# Idea Brief — BharatScreen
+# Idea Brief — Obex
 
 **Campus to Cloud Hackathon, sponsored by AWS · Techfest IIT Bombay · Round 1, November 2026**
 
@@ -29,7 +29,7 @@ local, function-level screen today.
 
 ## The solution
 
-BharatScreen takes a FASTA file (up to 20 records, 10 kb each) and returns an advisory report in
+Obex takes a FASTA file (up to 20 records, 10 kb each) and returns an advisory report in
 under three minutes:
 
 1. **ORF detection** across six frames (ATG to stop, 75 nt minimum, 20 ORF cap).
@@ -44,7 +44,7 @@ under three minutes:
 
 The benchmark runs the same production code on all 286 reference records:
 
-| Metric | Homology baseline (70% rule) | BharatScreen |
+| Metric | Homology baseline (70% rule) | Obex |
 |---|---:|---:|
 | False-negative rate | 39.2% | **0.0%** |
 | Recoded sequences missed | 13 of 20 | **0 of 20** |
@@ -66,7 +66,7 @@ absent from the homology database, and the limitations are published on the benc
 
 ## Safety position
 
-BharatScreen is defensive and advisory. It hosts public BSL1/BSL2-demo fragments only, refuses
+Obex is defensive and advisory. It hosts public BSL1/BSL2-demo fragments only, refuses
 dual-use requests, uses no LLM in scoring, and tells every REVIEW/BLOCK user to obtain PI and IBSC
 sign-off. A PASS is not a safety certificate.
 

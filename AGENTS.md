@@ -1,4 +1,4 @@
-# AGENTS.md — BharatScreen (AffinityForge)
+# AGENTS.md — Obex (AffinityForge)
 
 **Hackathon brief:** [Campus to Cloud Hackathon sponsored by AWS](https://techfest.org/media/compiProbStatement/Campus_to_Cloud_Hackathon_sponsored_by_AWS.docx_2_compressed.pdf)
 **Round 1 deadline:** 30 Nov 2026, 11:59 PM IST · **Demo Day:** 17 Dec 2026, IIT Bombay
@@ -6,7 +6,7 @@
 
 ## Mission
 
-Ship BharatScreen: function-level biosecurity screening for synthesized DNA, built for Indian university labs. Upload FASTA → ORF detection → homology baseline → toxin + GO function scores → PASS / REVIEW / BLOCK report → downloadable PDF. Defensive, non-hazardous, advisory-only.
+Ship Obex: function-level biosecurity screening for synthesized DNA, built for Indian university labs. Upload FASTA → ORF detection → homology baseline → toxin + GO function scores → PASS / REVIEW / BLOCK report → downloadable PDF. Defensive, non-hazardous, advisory-only.
 
 The product truth is [`PRD.md`](PRD.md). The technical contracts are [`ARCHITECTURE.md`](ARCHITECTURE.md). The execution order is [`phases.md`](phases.md). This file defines how agents work.
 

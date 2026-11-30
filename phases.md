@@ -1,4 +1,4 @@
-# Technical Execution Phases — BharatScreen (AffinityForge)
+# Technical Execution Phases — Obex (AffinityForge)
 
 > Built from ground up, from scratch. Normal mode runs strictly P0 → P7. Round 1 deadline mode uses the crash path below.
 > Do NOT start Phase N+1 until Phase N exit criteria pass + Council review is done, except in deadline crash mode.

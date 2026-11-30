@@ -35,7 +35,7 @@ Point at: verdict, toxin score, ORF table, the advisory line ("a PASS is not cle
 Back, click **Recoded toxin fragment**.
 
 > "This is the same phospholipase protein, codon-shuffled. DNA identity to the known fragment is
-> 63.3% — below the 70% rule, so a similarity screen passes it. BharatScreen translates the ORF,
+> 63.3% — below the 70% rule, so a similarity screen passes it. Obex translates the ORF,
 > sees phospholipase A2 function at 0.99, and blocks it."
 
 Point at the **In plain English** block first, then the 63.3% DNA row, the 0.99 toxin score and the
@@ -46,7 +46,7 @@ GO term. Then click **Download one-page PDF**; show the header, verdict, accessi
 Click **Benchmark**.
 
 > "We ran all 286 public fragments through the same code. The 70% homology baseline missed 39% of
-> toxin records and 13 of 20 recoded sequences. BharatScreen missed zero. BLOCK-only precision is
+> toxin records and 13 of 20 recoded sequences. Obex missed zero. BLOCK-only precision is
 > 0.99, and the page publishes its limitations: small model, short fragments, a significant hit
 > below 70% is still visible to an analyst."
 
@@ -65,7 +65,7 @@ Show `infra/README.md` or the architecture block in `docs/BUILD_SUMMARY.md` for 
 ## 2:35–3:00 — Impact and ask
 
 > "Hundreds of Indian university bio-labs order DNA, and few have a local, protein-level check.
-> BharatScreen gives them a two-minute first pass mapped to DBT 2017 and the IBSC review. It is
+> Obex gives them a two-minute first pass mapped to DBT 2017 and the IBSC review. It is
 > defensive, advisory, and it never helps design an agent. We want one campus pilot before
 > Demo Day."
 

@@ -1,8 +1,8 @@
-# BharatScreen: function-level screening for academic DNA orders
+# Obex: function-level screening for academic DNA orders
 
 ## Abstract
 
-BharatScreen is a defensive screening prototype for Indian university laboratories that order synthetic DNA. It accepts FASTA, finds possible protein-coding regions, compares the input with a small public nucleotide reference set, estimates protein function, and returns a deterministic PASS, REVIEW, or BLOCK report. The project addresses a limitation of identity-only screening: a codon-recoded sequence can encode the same protein while sharing less nucleotide identity with the reference. In a 286-record, curated demonstration benchmark, the 70% nucleotide-identity policy missed 13 of 20 recoded examples. BharatScreen flagged all 20. These results show performance on this dataset, not general detection capability. The toxin model's family-held-out AUROC was 0.696, and the system sends many controls to REVIEW. The prototype is advisory and requires human biosafety review.
+Obex is a defensive screening prototype for Indian university laboratories that order synthetic DNA. It accepts FASTA, finds possible protein-coding regions, compares the input with a small public nucleotide reference set, estimates protein function, and returns a deterministic PASS, REVIEW, or BLOCK report. The project addresses a limitation of identity-only screening: a codon-recoded sequence can encode the same protein while sharing less nucleotide identity with the reference. In a 286-record, curated demonstration benchmark, the 70% nucleotide-identity policy missed 13 of 20 recoded examples. Obex flagged all 20. These results show performance on this dataset, not general detection capability. The toxin model's family-held-out AUROC was 0.696, and the system sends many controls to REVIEW. The prototype is advisory and requires human biosafety review.
 
 **Keywords:** DNA screening, biosecurity, open reading frame, protein function, Indian academic laboratories, fail-closed system
 
@@ -16,11 +16,11 @@ This report focuses on the problem, approach, measured results, and technical de
 
 University students and research groups order oligonucleotides and gene fragments for teaching and research. A sequence can be screened by comparing its DNA letters with known reference sequences. That comparison is useful when the submitted sequence resembles a reference, but it may miss a recoded sequence: synonymous codons can change the DNA sequence while preserving the encoded protein.
 
-The project focuses on a practical gap for Indian campus laboratories. A student may not have a local tool that combines sequence similarity with an estimate of protein function and produces an explainable record for a Principal Investigator (PI) or Institutional Biosafety Committee (IBSC). BharatScreen is intended as an early review aid for academic users, not a commercial foundry or regulator.
+The project focuses on a practical gap for Indian campus laboratories. A student may not have a local tool that combines sequence similarity with an estimate of protein function and produces an explainable record for a Principal Investigator (PI) or Institutional Biosafety Committee (IBSC). Obex is intended as an early review aid for academic users, not a commercial foundry or regulator.
 
 ### 2.1 Bharat impact
 
-BharatScreen addresses a safety workflow that can arise in Indian university and iGEM labs: checking a proposed synthetic DNA order before it is placed. Its India-specific contribution is the intended user group and policy context, plus a reference collection that includes Indian-relevant research backgrounds such as *Mycobacterium tuberculosis* housekeeping sequences, dengue NS1 fragments, and crop genes. The dataset also includes common laboratory controls.
+Obex addresses a safety workflow that can arise in Indian university and iGEM labs: checking a proposed synthetic DNA order before it is placed. Its India-specific contribution is the intended user group and policy context, plus a reference collection that includes Indian-relevant research backgrounds such as *Mycobacterium tuberculosis* housekeeping sequences, dengue NS1 fragments, and crop genes. The dataset also includes common laboratory controls.
 
 The immediate impact claim is limited: the prototype can provide an additional, low-cost screening step and a report that a lab can take to its PI or IBSC. The project has not measured adoption, prevented an unsafe order, or established a reduction in laboratory incidents. A PASS is not clearance, and every REVIEW or BLOCK requires human assessment.
 
@@ -136,11 +136,11 @@ The project safety filter reports 286 kept and 0 dropped records. The dataset is
 
 The benchmark applies the same production ORF, MMseqs2 nucleotide, ESM-2 ONNX, GO kNN, and aggregation code to all 286 records. Native toxin queries use leave-one-out homology, so a sequence cannot match itself. Recoded sequences are absent from the nucleotide reference database. Each recoded example preserves its protein sequence while nucleotide identity ranges from 62.56% to 66.21% (mean 64.21%).
 
-For false-negative calculations, toxin and recoded cohorts are positive, while background and negative cohorts are controls. A REVIEW or BLOCK is counted as flagged. The baseline and BharatScreen numbers below use this triage definition, unless labelled BLOCK-only. Therefore, zero false negatives comes with a high false-positive rate on this small control set.
+For false-negative calculations, toxin and recoded cohorts are positive, while background and negative cohorts are controls. A REVIEW or BLOCK is counted as flagged. The baseline and Obex numbers below use this triage definition, unless labelled BLOCK-only. Therefore, zero false negatives comes with a high false-positive rate on this small control set.
 
 ### 5.3 Benchmark results
 
-| Measure | Nucleotide homology policy | BharatScreen | Interpretation |
+| Measure | Nucleotide homology policy | Obex | Interpretation |
 |---|---:|---:|---|
 | Records | 286 | 286 | Same benchmark rows |
 | Triage false-negative rate | 39.19% (29/74) | 0.00% (0/74) | Positive cohorts are toxin and recoded |
@@ -172,11 +172,11 @@ The homology comparison also needs context. Several homology misses still have v
 
 ### 5.5 Suggested benchmark figures
 
-**Figure 3, verdict confusion matrices.** Plot two side-by-side 2×2 matrices for baseline and BharatScreen. Use the positive definition toxin or recoded, and count REVIEW/BLOCK as flagged. Use counts and row-normalized percentages. Label the matrix `positive / flagged` and `negative / flagged`; include the underlying counts from Table 1.
+**Figure 3, verdict confusion matrices.** Plot two side-by-side 2×2 matrices for baseline and Obex. Use the positive definition toxin or recoded, and count REVIEW/BLOCK as flagged. Use counts and row-normalized percentages. Label the matrix `positive / flagged` and `negative / flagged`; include the underlying counts from Table 1.
 
 **Figure 4, recoded identity and toxin score.** Plot each of the 20 recoded sequences as one point, with nucleotide identity on the x-axis and toxin score on the y-axis. Draw vertical lines at 70% and 95% identity and a horizontal line at toxin score 0.70. Color points by final verdict. Do not put sequence strings or actionable biological details in the figure.
 
-**Prompt for plotting tool:** “Read `benchmark.csv` and `benchmark.metrics.json`. Create a two-panel, publication-style figure. Panel A shows baseline and BharatScreen confusion matrices using toxin plus recoded as positive, and REVIEW/BLOCK as flagged. Panel B shows only the 20 recoded rows, with homology maximum percent identity on x and toxin score on y. Add policy threshold guides at 70%, 95%, and 0.70. Label all denominators and define REVIEW/BLOCK as flags. Use accessible colors plus text labels, and do not plot sequence strings. Export as SVG and PDF. Recompute counts from the CSV and confirm they match `benchmark.metrics.json` before plotting.”
+**Prompt for plotting tool:** “Read `benchmark.csv` and `benchmark.metrics.json`. Create a two-panel, publication-style figure. Panel A shows baseline and Obex confusion matrices using toxin plus recoded as positive, and REVIEW/BLOCK as flagged. Panel B shows only the 20 recoded rows, with homology maximum percent identity on x and toxin score on y. Add policy threshold guides at 70%, 95%, and 0.70. Label all denominators and define REVIEW/BLOCK as flags. Use accessible colors plus text labels, and do not plot sequence strings. Export as SVG and PDF. Recompute counts from the CSV and confirm they match `benchmark.metrics.json` before plotting.”
 
 ## 6. What the prototype accomplishes
 
@@ -192,21 +192,21 @@ The implementation also makes uncertainty visible. It uses deterministic thresho
 
 ## 8. Safety, privacy, and governance
 
-BharatScreen is defensive and advisory. It accepts FASTA rather than free-form design requests. Public dataset entries are fragment-only and pass a select-agent and length filter. User inputs are associated with random job IDs, retained for 30 days, and excluded from application logs; logs use hashes and job status. Every REVIEW or BLOCK asks for PI and IBSC sign-off. PASS is not a safety certificate.
+Obex is defensive and advisory. It accepts FASTA rather than free-form design requests. Public dataset entries are fragment-only and pass a select-agent and length filter. User inputs are associated with random job IDs, retained for 30 days, and excluded from application logs; logs use hashes and job status. Every REVIEW or BLOCK asks for PI and IBSC sign-off. PASS is not a safety certificate.
 
 The dataset and tool are for a hackathon research prototype. They are not clinical, diagnostic, regulatory, or commercial screening instruments. A new protein may be missed, and a benign but long or incomplete ORF may receive REVIEW.
 
 ## 9. Conclusion
 
-BharatScreen is a campus-focused prototype for adding protein-function evidence to academic DNA order screening. In its current benchmark, the function-aware pipeline flagged all 20 recoded examples, while the 70% nucleotide identity policy missed 13. This result supports the project's technical premise for the tested set. High control flag rates and a family-held-out AUROC of 0.696 limit any broader claim. The appropriate role is an early review aid that produces an auditable report for trained human decision-makers.
+Obex is a campus-focused prototype for adding protein-function evidence to academic DNA order screening. In its current benchmark, the function-aware pipeline flagged all 20 recoded examples, while the 70% nucleotide identity policy missed 13. This result supports the project's technical premise for the tested set. High control flag rates and a family-held-out AUROC of 0.696 limit any broader claim. The appropriate role is an early review aid that produces an auditable report for trained human decision-makers.
 
 ## References
 
 1. Techfest, "Campus to Cloud Hackathon sponsored by AWS," Techfest 2026-27 problem statement. https://techfest.org/media/compiProbStatement/Campus_to_Cloud_Hackathon_sponsored_by_AWS.docx_2_compressed.pdf
-2. BharatScreen project sources: `PRD.md`, `ARCHITECTURE.md`, `SAFETY.md`, `datasets/DATASHEET.md`, `benchmark.csv`, `benchmark.metrics.json`, and `models/v1/metrics.json`.
+2. Obex project sources: `PRD.md`, `ARCHITECTURE.md`, `SAFETY.md`, `datasets/DATASHEET.md`, `benchmark.csv`, `benchmark.metrics.json`, and `models/v1/metrics.json`.
 3. National Centre for Biotechnology Information, NCBI RefSeq. https://www.ncbi.nlm.nih.gov/refseq/
 4. UniProt Consortium, UniProt Knowledgebase. https://www.uniprot.org/help/uniprotkb
-5. Steinegger, M. and Söding, J. "MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets." *Nature Biotechnology* 35, 1026-1028 (2017). https://doi.org/10.1038/nbt.3988. BharatScreen uses MMseqs2 in nucleotide mode. The cited paper describes the general tool, not this specific benchmark configuration.
+5. Steinegger, M. and Söding, J. "MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets." *Nature Biotechnology* 35, 1026-1028 (2017). https://doi.org/10.1038/nbt.3988. Obex uses MMseqs2 in nucleotide mode. The cited paper describes the general tool, not this specific benchmark configuration.
 6. Lin, Z. et al. "Evolutionary-scale prediction of atomic-level protein structure with a language model." *Science* 379(6637), 1123-1130 (2023). https://doi.org/10.1126/science.ade2574. The project uses the ESM-2 35M embedding model. It does not use the paper's large-scale structure prediction workflow.
 7. The Gene Ontology Consortium. "The Gene Ontology knowledgebase in 2023." *Genetics* 224(1), iyad031 (2023). https://doi.org/10.1093/genetics/iyad031.
 8. Department of Biotechnology, Government of India. *Regulations and Guidelines for Recombinant DNA Research and Biocontainment, 2017*. https://dbtindia.gov.in/sites/default/files/Regulations%20%26%20Guidelines%20for%20Recombinant%20DNA%20Research%20and%20Biocontainment%202017.pdf

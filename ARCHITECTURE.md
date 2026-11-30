@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — BharatScreen
+# ARCHITECTURE.md — Obex
 
 **Status:** v2.2 concise · frozen
 **Scope:** Round 1 MVP + Demo Day
@@ -164,7 +164,7 @@ Job-level `error.code` may also be `INVOKE_FAILED`, `INVOKE_LOST`, or `STALE_TIM
 
 ### DynamoDB
 
-Table `bharatscreen-jobs`, on-demand, TTL enabled.
+Table `obex-jobs`, on-demand, TTL enabled.
 
 | Key | Value | TTL |
 |---|---|---|

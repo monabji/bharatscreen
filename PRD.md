@@ -1,4 +1,4 @@
-# PRD: BharatScreen — Function-Level Biosecurity Screening for Academic DNA Synthesis
+# PRD: Obex — Function-Level Biosecurity Screening for Academic DNA Synthesis
 
 **Hackathon:** Techfest IIT Bombay Campus to Cloud sponsored by AWS
 **Submission deadline:** Nov 30, 2026, 11:59 PM IST | **Demo Day:** Dec 17, 2026
@@ -23,7 +23,7 @@ set, a published benchmark, an India-specific safety policy, and a Free-Tier dep
 | **Bharat Impact 30%** | Positioned for 500+ Indian university bio/iGEM labs that order oligos/genes with zero screening today. Story: "IIT lab student pastes a gene, stops a risky order before it is synthesized." Aligns to DBT guidelines + Campus to Cloud theme. |
 | **Working AWS Build 25%** | Live serverless app on Free Tier, stays up till Demo Day. Amplify + API Gateway + two Lambdas (API + async pipeline) + S3 + DynamoDB + ECR. Real pipeline, not slides. |
 | **Innovation 25%** | Nucleotide homology (BLAST-class) misses recoded threats. We add structure-aware nearest-fold similarity + GO + toxin ML. Benchmark shows false-negatives homology misses, we catch. |
-| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → nucleotide homology says "clean", BharatScreen says "BLOCK — toxin-like function and structure". Plus downloadable policy-facing PDF. |
+| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → nucleotide homology says "clean", Obex says "BLOCK — toxin-like function and structure". Plus downloadable policy-facing PDF. |
 
 ## 3. Problem & user
 
@@ -38,7 +38,7 @@ Secondary: iGEM teams, campus synthesis facilities.
 User stories:
 1. As a student, I paste FASTA / upload `.fasta/.txt` (<10kb) and get PASS / REVIEW / BLOCK in <3 min so I can attach it to my order form.
 2. As a PI, I download a 1-page PDF report with ORFs, top GO terms, toxin score, homology result, and reason, so I can sign off.
-3. As a judge, I open `/benchmark` and see homology vs BharatScreen false-negative table on Indian subset, so I believe function > similarity.
+3. As a judge, I open `/benchmark` and see homology vs Obex false-negative table on Indian subset, so I believe function > similarity.
 
 ## 4. Goals / Non-goals / Success
 

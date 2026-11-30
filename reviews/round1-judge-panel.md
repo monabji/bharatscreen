@@ -1,4 +1,4 @@
-# Round 1 judge panel — BharatScreen
+# Round 1 judge panel — Obex
 
 **Panel:** three agents briefed as *Round 1 judges of the Campus to Cloud Hackathon sponsored by AWS*
 (Techfest, IIT Bombay). Each was told to be a 2nd/3rd-year engineering student with surface-level
@@ -85,7 +85,7 @@ errors on click → "cached examples, no API call needed" → "nothing says AWS"
 5. **Uploader prefilled with the GFP example,** button labelled *"Screen this example →"* until the
    user edits it. The first click must produce a PASS, never an error.
 6. **Why anyone cares, in three lines:** *Any student with a lab account can order a synthetic gene.
-   Most Indian campuses have no local check on what that DNA would produce. BharatScreen is that
+   Most Indian campuses have no local check on what that DNA would produce. Obex is that
    check: a browser tab, a two-minute report, a signature line for the biosafety committee.*
 7. **What a report looks like** — a cropped image of the BLOCK card, not a description of it.
 8. **Examples renamed:** *Harmless sample → PASS* / *Same protein, recoded DNA → BLOCK*, captioned

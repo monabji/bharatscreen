@@ -1,4 +1,4 @@
-# Architecture review — BharatScreen v1
+# Architecture review — Obex v1
 
 **Reviewers:** Muse Spark 1.3 (xhigh), GLM 5.3 Flash (max)
 **Mode:** read-only, independent
