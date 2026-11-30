@@ -19,7 +19,7 @@ frontend:
       - frontend/node_modules/**/*
   environment:
     variables:
-      NEXT_PUBLIC_API_URL: https://REPLACE_ME.execute-api.ap-south-1.amazonaws.com
+      NEXT_PUBLIC_API_URL: https://REPLACE_ME.execute-api.ap-southeast-2.amazonaws.com
 customHeaders:
   - pattern: "**/*"
     headers:
@@ -32,4 +32,4 @@ customHeaders:
       - key: "Permissions-Policy"
         value: "camera=(), microphone=(), geolocation=()"
       - key: "Content-Security-Policy"
-        value: "default-src 'self'; connect-src 'self' https://*.execute-api.ap-south-1.amazonaws.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        value: "default-src 'self'; connect-src 'self' https://*.execute-api.ap-southeast-2.amazonaws.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"

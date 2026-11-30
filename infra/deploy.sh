@@ -10,7 +10,7 @@
 #   ./deploy.sh --guided        # first deploy, prompts for parameters
 set -euo pipefail
 
-REGION="${AWS_REGION:-ap-south-1}"
+REGION="${AWS_REGION:-ap-southeast-2}"
 STACK="${STACK_NAME:-obex}"
 REPO="${ECR_REPO:-obex-bio}"
 TAG="${IMAGE_TAG:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
