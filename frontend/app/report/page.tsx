@@ -10,14 +10,21 @@ import { formatDate, formatEvalue, formatPct, shortHash } from "@/lib/format";
 import type { CachedExample, JobResponse, PipelineResult, Verdict } from "@/lib/types";
 import { OrfMap } from "@/components/OrfMap";
 import { OrfTable } from "@/components/OrfTable";
-import { ScoreBar } from "@/components/ScoreBar";
-import { StageTimeline } from "@/components/StageTimeline";
 import { VerdictBadge } from "@/components/VerdictBadge";
+import { Figure } from "@/components/figures/Figure";
+import { RunTimeline } from "@/components/figures/RunTimeline";
+import { SignalLadder } from "@/components/figures/SignalLadder";
 
 const cachedExamples = [gfpJson, recodedJson] as unknown as CachedExample[];
 const BACKOFF = [1500, 2000, 3000, 5000];
 const POLL_CAP_MS = 6 * 60 * 1000;
 const SLOW_AFTER_MS = 3 * 60 * 1000;
+
+const VERDICT_HEADLINE: Record<Verdict, string> = {
+  PASS: "No strong hazard signal found.",
+  REVIEW: "This result needs human review.",
+  BLOCK: "Do not order before sign-off.",
+};
 
 function ReportPageInner() {
   const params = useSearchParams();
@@ -138,125 +145,119 @@ function ReportPageInner() {
 
   if (!cached && !jobId) {
     return (
-      <Shell>
-        <h1 className="text-[32px] font-semibold tracking-[-0.02em]">No job selected</h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          Select a screening job, screen a sequence, or open a cached example.
-        </p>
-        <Link href="/" className="mt-5 inline-block bg-ink px-4 py-2.5 text-[13px] font-semibold text-white">
-          Back to screen
-        </Link>
-      </Shell>
+      <Notice
+        kicker="No job selected"
+        title="Nothing to report yet."
+        body="Select a screening job, screen a sequence, or open a saved example."
+        action={
+          <Link href="/" className="btn btn--solid">
+            Back to the screen
+          </Link>
+        }
+      />
     );
   }
 
   if (error) {
     return (
-      <Shell>
-        <p className="font-data text-[11px] text-block">{error.code.replaceAll("_", " ")}</p>
-        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Report unavailable</h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">{error.message}</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="border border-ink px-4 py-2 text-[13px] font-medium"
-          >
-            Reload
-          </button>
-          <Link href="/" className="bg-ink px-4 py-2 text-[13px] font-semibold text-white">
-            Screen another sequence
-          </Link>
-        </div>
-      </Shell>
+      <Notice
+        kicker={error.code.replaceAll("_", " ")}
+        title="Report unavailable."
+        body={error.message}
+        action={
+          <>
+            <button type="button" onClick={() => window.location.reload()} className="btn btn--quiet">
+              Reload
+            </button>
+            <Link href="/" className="btn btn--solid">
+              Screen another sequence
+            </Link>
+          </>
+        }
+      />
     );
   }
 
   if (!cached && job?.status === "FAILED") {
     return (
-      <Shell>
-        <p className="font-data text-[11px] text-block">{job.error?.code ?? "FAILED"}</p>
-        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Screening failed</h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          {job.error?.message ?? "The pipeline stopped before producing a verdict. Try again."}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/" className="bg-ink px-4 py-2 text-[13px] font-semibold text-white">
-            Screen another sequence
-          </Link>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="border border-ink px-4 py-2 text-[13px] font-medium"
-          >
-            Reload
-          </button>
-        </div>
-      </Shell>
+      <Notice
+        kicker={job.error?.code ?? "FAILED"}
+        title="Screening failed."
+        body={job.error?.message ?? "The pipeline stopped before producing a verdict. Try again."}
+        action={
+          <>
+            <Link href="/" className="btn btn--solid">
+              Screen another sequence
+            </Link>
+            <button type="button" onClick={() => window.location.reload()} className="btn btn--quiet">
+              Reload
+            </button>
+          </>
+        }
+      />
     );
   }
 
   if (stalled && !result) {
     return (
-      <Shell>
-        <p className="font-data text-[11px] text-muted">{jobId}</p>
-        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Still running</h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          No result arrived within six minutes. The job may still be running, or it failed.
-          Check again or start a new screen.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="bg-ink px-4 py-2 text-[13px] font-semibold text-white"
-          >
-            Check again
-          </button>
-          <Link href="/" className="border border-ink px-4 py-2 text-[13px] font-medium">
-            New screening
-          </Link>
-        </div>
-      </Shell>
+      <Notice
+        kicker={jobId ?? ""}
+        title="Still running."
+        body="No result arrived within six minutes. The job may still be running, or it failed. Check again or start a new screen."
+        action={
+          <>
+            <button type="button" onClick={() => window.location.reload()} className="btn btn--solid">
+              Check again
+            </button>
+            <Link href="/" className="btn btn--quiet">
+              New screening
+            </Link>
+          </>
+        }
+      />
     );
   }
 
   if (!cached && job?.status === "DONE" && !job.result) {
     return (
-      <Shell>
-        <p className="font-data text-[11px] text-block">RESULT_MISSING</p>
-        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Result unavailable</h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          The job finished, but the result could not be read. The verdict may still be in the PDF.
-          Try the PDF or screen the sequence again.
-        </p>
-        <Link href="/" className="mt-5 inline-block bg-ink px-4 py-2.5 text-[13px] font-semibold text-white">
-          Screen another sequence
-        </Link>
-      </Shell>
+      <Notice
+        kicker="RESULT_MISSING"
+        title="Result unavailable."
+        body="The job finished, but the result could not be read. The verdict may still be in the PDF. Try the PDF or screen the sequence again."
+        action={
+          <Link href="/" className="btn btn--solid">
+            Screen another sequence
+          </Link>
+        }
+      />
     );
   }
 
   if (!result || !verdict) {
     return (
-      <Shell>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <p className="font-data text-[11px] text-muted">{jobId}</p>
-            <h1 className="mt-1 text-[30px] font-semibold tracking-[-0.02em]">Screening in progress</h1>
-          </div>
-          <span className="font-data text-[12px] text-muted">{Math.floor(elapsed / 1000)}s</span>
+      <article className="sheet sheet--pad article">
+        <header className="titleblock">
+          <p className="kicker">Screening in progress</p>
+          <h1>Reading the sequence.</h1>
+          <p className="deck">
+            The pipeline is finding reading frames, then running homology and function scoring. It
+            usually takes less than a minute for a 2 kb order.
+          </p>
+          <p className="mt-3 font-mono text-[0.72rem] text-muted">
+            {jobId} · {Math.floor(elapsed / 1000)}s elapsed
+          </p>
+        </header>
+
+        <div className="fit">
+          <RunTimeline status={status} stage={stage} />
+          <div className="scanning mt-3 h-1 w-full bg-line" aria-hidden="true" />
+          <p className="mt-4 max-w-2xl text-[0.85rem] leading-relaxed text-muted" aria-live="polite">
+            {elapsed > SLOW_AFTER_MS
+              ? "This is taking longer than usual. The page will keep checking for up to six minutes."
+              : "Nothing is sent anywhere except the screening API, and sequence content is never written to application logs."}
+          </p>
         </div>
-        <div className="scanning mt-5 h-1.5 w-full bg-line" aria-hidden="true" />
-        <div className="mt-5 border border-line bg-panel p-4">
-          <StageTimeline status={status} stage={stage} />
-        </div>
-        <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted" aria-live="polite">
-          {elapsed > SLOW_AFTER_MS
-            ? "This is taking longer than usual. The page will keep checking for up to six minutes."
-            : "The screen is finding ORFs and running homology and function scoring. It usually takes less than a minute."}
-        </p>
-      </Shell>
+      </article>
     );
   }
 
@@ -265,7 +266,6 @@ function ReportPageInner() {
   const homology = result.homology;
   const fn = result.function;
   const structure = fn.structure;
-  const goDangerCapped = Math.min(fn.goDanger, 0.6);
   const plain = plainSummary({
     verdict,
     orfCount: result.orfs.length,
@@ -276,65 +276,43 @@ function ReportPageInner() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="font-data text-[11px] text-muted">
-            {cached ? "Saved example" : "Live screening report"} ·{" "}
-            {input?.sequenceCount ?? 1} sequence{(input?.sequenceCount ?? 1) === 1 ? "" : "s"}
-          </p>
-          <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-[-0.025em] sm:text-[36px]">
-            {verdict === "PASS"
-              ? "No strong hazard signal found."
-              : verdict === "REVIEW"
-                ? "This result needs human review."
-                : "Do not order before sign-off."}
-          </h1>
-        </div>
-        <div className="w-full text-left font-data text-[11px] leading-5 text-muted sm:w-auto sm:text-right">
-          <p>{cached ? cached.jobId : job?.jobId}</p>
-          {cached ? null : <p>{formatDate(job?.createdAt)}</p>}
-          <p>hash {shortHash(input?.inputHash ?? result.inputHash, 16)}</p>
-        </div>
-      </div>
+    <article className="sheet sheet--pad article">
+      <header className="titleblock">
+        <p className="kicker">
+          {cached ? "Saved example" : "Live screening report"} ·{" "}
+          {input?.sequenceCount ?? 1} sequence{(input?.sequenceCount ?? 1) === 1 ? "" : "s"}
+        </p>
+        <h1>{VERDICT_HEADLINE[verdict]}</h1>
+        <p className="deck">
+          {verdict === "PASS"
+            ? "The model and the reference set found no strong hazard signal. That is a first pass, not a certificate."
+            : verdict === "REVIEW"
+              ? "At least one signal landed in the middle band, or part of the run could not be scored. A person has to read this."
+              : "A strong signal was found at the function level. Stop the order until a PI and the campus biosafety committee have reviewed it."}
+        </p>
+        <dl className="byline">
+          <div>
+            <b>Record</b>
+            <span className="font-mono text-[0.72rem]">{cached ? cached.jobId : job?.jobId}</span>
+          </div>
+          <div>
+            <b>When</b>
+            {cached ? "Saved run" : formatDate(job?.createdAt)}
+          </div>
+          <div>
+            <b>Input hash</b>
+            <span className="font-mono text-[0.72rem]">
+              {shortHash(input?.inputHash ?? result.inputHash, 16)}
+            </span>
+          </div>
+        </dl>
+      </header>
 
-      <div className="trace-rule mt-5" aria-hidden="true" />
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-6 lg:col-span-8">
-          <section className="border border-line bg-panel">
-            <div className="flex flex-col items-start gap-4 border-b border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <VerdictBadge verdict={verdict} size="lg" animate />
-              <dl className="flex flex-wrap gap-x-6 gap-y-3">
-                <div>
-                  <dt className="text-[11px] text-muted">Risk score</dt>
-                  <dd className="font-data text-[22px] font-semibold leading-none">
-                    {result.riskScore.toFixed(2)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-muted">Toxin score</dt>
-                  <dd className="font-data text-[22px] font-semibold leading-none">
-                    {fn.toxinScore.toFixed(2)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-muted">Toxin DNA match</dt>
-                  <dd className="font-data text-[22px] font-semibold leading-none">
-                    {formatPct(homology.maxToxinPctId)}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <div
-              className={`px-4 py-3 text-[12.5px] leading-relaxed sm:px-5 ${
-                verdict === "PASS"
-                  ? "bg-pass-soft text-ink-soft"
-                  : verdict === "REVIEW"
-                    ? "bg-review-soft text-ink-soft"
-                    : "bg-block-soft text-ink-soft"
-              }`}
-            >
+      <section className="wide border-y border-line-strong py-5">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div>
+            <VerdictBadge verdict={verdict} size="lg" />
+            <p className="mt-3 max-w-md text-[0.85rem] leading-relaxed text-ink-soft">
               {verdict === "PASS" ? (
                 <>
                   <strong className="text-ink">Advisory only.</strong> PASS does not clear this
@@ -343,309 +321,328 @@ function ReportPageInner() {
               ) : (
                 <>
                   <strong className="text-ink">Action required.</strong> A PI and the Institutional
-                  Biosafety Committee must review this result before any synthesis order or
-                  experiment. This screen is advisory.
+                  Biosafety Committee must review this before any synthesis order or experiment.
                 </>
               )}
-            </div>
-            {result.incomplete ? (
-              <div className="border-t border-review bg-review-soft px-4 py-2 text-[12px] text-ink-soft sm:px-5">
-                <strong>Screen incomplete.</strong>{" "}
-                {verdict === "BLOCK"
-                  ? "A BLOCK signal remains despite incomplete coverage."
-                  : "At least one ORF or pipeline branch could not be scored. The verdict was raised to REVIEW."}{" "}
-                See the reasons below.
-              </div>
-            ) : null}
-            <div className="border-t border-line px-4 py-4 sm:px-5">
-              <h2 className="text-[13px] font-semibold">In plain English</h2>
-              <ul className="mt-2 space-y-1.5">
-                {plain.map((line, index) => (
-                  <li key={index} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft">
-                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 flex-none bg-line-strong" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={downloadPdf}
-                className="mt-3 w-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent sm:w-auto sm:px-6"
-              >
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3 no-print">
+              <button type="button" onClick={downloadPdf} className="btn btn--solid">
                 Download one-page PDF
               </button>
-              {pdfError ? <p className="mt-2 text-[11.5px] text-block">{pdfError}</p> : null}
-            </div>
-          </section>
-
-          <section className="print-block">
-            <h2 className="text-[15px] font-semibold">Why this verdict</h2>
-            <ul className="mt-2 space-y-1.5">
-              {result.reasons.map((reason, index) => (
-                <li key={`${reason}-${index}`} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft">
-                  <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 flex-none bg-base-c" />
-                  <span>{reason}</span>
-                </li>
-              ))}
-            </ul>
-            {result.reasonCodes?.length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {result.reasonCodes.map((code) => (
-                  <span
-                    key={code}
-                    className="border border-line bg-panel px-2 py-0.5 font-data text-[10px] text-muted"
-                  >
-                    {code}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </section>
-
-          <section className="border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">Protein segments found</h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                {result.orfs.length} open reading frame{result.orfs.length === 1 ? "" : "s"} reported
-                (maximum 20). Protein segments are what the function model scores.
-                {topOrf ? ` Longest: ${topOrf.lengthAa} aa on the ${topOrf.strand} strand.` : ""}
-              </p>
-            </div>
-            <div className="border-b border-line px-4 py-4">
-              <OrfMap orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2 w-3 bg-block" />≥ 0.70 block range
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2 w-3 bg-review" />0.30 to 0.70 review range
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2 w-3 bg-line-strong" />below 0.30
-                </span>
-                <span>Arrows point 5′ to 3′</span>
-              </div>
-            </div>
-            <div className="px-4 py-2">
-              <OrfTable orfs={result.orfs} />
-            </div>
-          </section>
-
-          <section className="border border-line bg-panel">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">DNA similarity</h2>
-              <span className="font-data text-[10.5px] text-muted">
-                {homology.engine} · best toxin match {formatPct(homology.maxToxinPctId)}
-              </span>
-            </div>
-            <div className="table-scroll px-4 py-2">
-              {homology.topHits.length ? (
-                <table className="w-full min-w-[520px] border-collapse text-left text-[12.5px]">
-                  <caption className="sr-only">Top homology hits</caption>
-                  <thead>
-                    <tr className="border-b border-line-strong text-[11px] text-muted">
-                      <th scope="col" className="py-2 pr-3 font-medium">Hit</th>
-                      <th scope="col" className="py-2 pr-3 font-medium">Accession</th>
-                      <th scope="col" className="py-2 pr-3 font-medium">Label</th>
-                      <th scope="col" className="py-2 pr-3 text-right font-medium">Identity</th>
-                      <th scope="col" className="py-2 text-right font-medium">E-value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {homology.topHits.map((hit) => (
-                      <tr key={hit.hitId} className="border-b border-line">
-                        <th scope="row" className="py-2 pr-3 font-data text-[11.5px] font-medium">
-                          {hit.hitId}
-                        </th>
-                        <td className="py-2 pr-3 font-data text-[11.5px]">{hit.accession || "n/a"}</td>
-                        <td className="py-2 pr-3 text-[11.5px]">{hit.label}</td>
-                        <td className="py-2 pr-3 text-right font-data tabular-nums">
-                          {formatPct(hit.pctId)}
-                        </td>
-                        <td className="py-2 text-right font-data tabular-nums">
-                          {formatEvalue(hit.evalue)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="py-2 text-[12.5px] text-muted">
-                  No hit exceeded the reporting threshold. A similarity-only screen may miss
-                  significant matches below 70% identity. The function score adds another signal.
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section className="border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13.5px] font-semibold">Predicted function</h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                {fn.goTerms.length} GO terms came from annotated neighbors. These are model or
-                neighbor-vote scores, not p-values.
-              </p>
-            </div>
-            <div className="px-4 py-4">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <ScoreBar label="Toxin-like function" value={fn.toxinScore} />
-                <ScoreBar
-                  label="GO danger (capped)"
-                  value={goDangerCapped}
-                  detail="GO alone can only REVIEW"
-                />
-              </div>
-              <div className="mt-5">
-                <h3 className="text-[12px] font-semibold text-ink">Top GO terms</h3>
-                {fn.goTerms.length ? (
-                  <ul className="mt-2 space-y-2">
-                    {fn.goTerms.map((term) => (
-                      <li key={term.id}>
-                        <div className="flex items-baseline justify-between gap-3 text-[12px]">
-                          <span className="text-ink-soft">
-                            <span className="font-data text-[11px] text-muted">{term.id}</span>{" "}
-                            {term.name}
-                          </span>
-                          <span className="font-data text-[11px] tabular-nums">
-                            {term.score.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 bg-paper">
-                          <div className="h-full bg-base-c" style={{ width: `${term.score * 100}%` }} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-[12px] text-muted">No GO term passed the neighbor threshold.</p>
-                )}
-              </div>
-              <div className="mt-5 border-t border-line pt-3 text-[12px] leading-relaxed text-muted">
-                <p>
-                  Structure: <strong className="text-ink-soft">{structure.mode.replaceAll("_", " ")}</strong>
-                  {structure.nearestPdbId
-                    ? `, nearest PDB ${structure.nearestPdbId} (embedding similarity ${structure.foldSimilarity?.toFixed(2)})`
-                    : ""}
-                  .
-                </p>
-                <p className="mt-1">
-                  {structure.mode === "deferred"
-                    ? "Live folding is unavailable above 150 aa. The verdict uses sequence and GO evidence."
-                    : structure.mode === "no_confident_fold"
-                      ? "No close toxin-fold neighbor was found. This weak signal does not show that the sequence is safe."
-                      : "The nearest-fold score measures calibrated embedding similarity. It is not a TM-score."}
-                </p>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <aside className="min-w-0 space-y-4 lg:col-span-4">
-          <section className="no-print border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">Share and re-run</h2>
-            </div>
-            <div className="space-y-3 px-4 py-4">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="w-full border border-line-strong px-4 py-2 text-[12.5px] font-medium hover:border-ink"
-              >
+              <button type="button" onClick={() => window.print()} className="btn btn--quiet">
                 Print this report
               </button>
-              {cached ? (
-                <button
-                  type="button"
-                  onClick={runLive}
-                  disabled={starting}
-                  className="w-full border border-ink px-4 py-2.5 text-[13px] font-medium hover:border-accent hover:text-accent disabled:opacity-60"
-                >
-                  {starting ? "Starting live screen…" : "Run this sequence live"}
-                </button>
-              ) : null}
-              <p className="text-[11px] leading-relaxed text-muted">
-                {cached
-                  ? "This is a saved run of the same pipeline, with a static PDF. Re-running it live should reproduce the same verdict."
-                  : "The PDF link expires after 15 minutes. The verdict is stored separately from the PDF."}
-              </p>
             </div>
-          </section>
+            {pdfError ? <p className="mt-2 text-[0.78rem] v-block">{pdfError}</p> : null}
+          </div>
 
-          <section className="border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">Scores at a glance</h2>
-            </div>
-            <div className="space-y-4 px-4 py-4">
-              <ScoreBar label="Risk score" value={result.riskScore} />
-              <ScoreBar label="Toxin score" value={fn.toxinScore} />
-              <div className="grid grid-cols-2 gap-3 border-t border-line pt-3 text-[11.5px]">
-                <div>
-                  <p className="text-muted">Best DNA match</p>
-                  <p className="font-data font-semibold">{formatPct(homology.maxPctId)}</p>
-                </div>
-                <div>
-                  <p className="text-muted">GO danger</p>
-                  <p className="font-data font-semibold">{goDangerCapped.toFixed(2)}</p>
-                </div>
-                <div>
-                  <p className="text-muted">ORFs</p>
-                  <p className="font-data font-semibold">{result.orfs.length}</p>
-                </div>
-                <div>
-                  <p className="text-muted">Incomplete</p>
-                  <p className="font-data font-semibold">{result.incomplete ? "yes" : "no"}</p>
-                </div>
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+            {[
+              { label: "Risk score", value: result.riskScore.toFixed(2) },
+              { label: "Toxin score", value: fn.toxinScore.toFixed(2) },
+              { label: "Toxin DNA match", value: formatPct(homology.maxToxinPctId) },
+            ].map((item) => (
+              <div key={item.label}>
+                <dt className="text-[0.72rem] text-muted">{item.label}</dt>
+                <dd className="mt-0.5 text-[1.5rem] font-semibold leading-none tabular-nums">
+                  {item.value}
+                </dd>
               </div>
-            </div>
-          </section>
+            ))}
+          </dl>
+        </div>
 
-          <section className="border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3">
-              <h2 className="text-[13px] font-semibold">What was screened</h2>
-            </div>
-            <dl className="space-y-2 px-4 py-4 text-[11.5px]">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">File</dt>
-                <dd className="truncate text-right font-data">{input?.filename ?? "input.fasta"}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Length</dt>
-                <dd className="font-data">{input?.lengthNt?.toLocaleString() ?? "n/a"} nt</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Records</dt>
-                <dd className="font-data">{input?.sequenceCount ?? 1}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Input hash</dt>
-                <dd className="font-data">{shortHash(input?.inputHash ?? result.inputHash, 16)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Pipeline</dt>
-                <dd className="font-data">{result.versions?.pipeline ?? "n/a"}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Dataset</dt>
-                <dd className="font-data">{result.versions?.dataset ?? "n/a"}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Model</dt>
-                <dd className="font-data">{result.versions?.model ?? "n/a"}</dd>
-              </div>
-            </dl>
-          </section>
+        {result.incomplete ? (
+          <p className="mt-4 border-l-2 border-review pl-3 text-[0.8rem] leading-relaxed text-ink-soft">
+            <strong className="text-ink">Screen incomplete.</strong>{" "}
+            {verdict === "BLOCK"
+              ? "A BLOCK signal remains despite incomplete coverage."
+              : "At least one ORF or pipeline branch could not be scored, so the verdict was raised to REVIEW."}{" "}
+            The reasons are listed below.
+          </p>
+        ) : null}
+      </section>
 
-          <section className="border-l-4 border-review bg-panel px-4 py-3 text-[11.5px] leading-relaxed text-ink-soft">
-            <p className="font-semibold text-ink">Limits of this report</p>
-            <p className="mt-1">
-              This report is not a safety certificate, regulatory advice, or synthesis
-              authorization. The model and reference set are small, so a new hazard could be
-              missed. A PI and the IBSC must review every REVIEW and BLOCK.
-            </p>
-          </section>
-        </aside>
+      <h2>In plain English</h2>
+
+      <ul className="no-list">
+        {plain.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+
+      <h2>What was found in the sequence</h2>
+
+      <p>
+        The screen read all six frames and reported {result.orfs.length} protein segment
+        {result.orfs.length === 1 ? "" : "s"}
+        {topOrf ? `, the longest being ${topOrf.lengthAa} amino acids` : ""}. Each segment is drawn on
+        the frame that produced it; arrows point in the direction the frame is read.
+      </p>
+
+      <Figure
+        number={1}
+        className="wide"
+        frame="rule"
+        caption={
+          <>
+            Open reading frames by frame and strand. Fill encodes the toxin-like function score:
+            below 0.30 is faint, 0.30 to 0.70 is amber, 0.70 and above is red. The dashed rule
+            separates the forward strand from the reverse strand, which is read right to left.
+          </>
+        }
+      >
+        <OrfMap orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
+      </Figure>
+
+      <div className="wide">
+        <OrfTable orfs={result.orfs} />
       </div>
-    </div>
+
+      <h2>Why this verdict</h2>
+
+      <ul>
+        {result.reasons.map((reason) => (
+          <li key={reason}>{reason}</li>
+        ))}
+      </ul>
+
+      {result.reasonCodes?.length ? (
+        <p className="flex flex-wrap gap-1.5">
+          {result.reasonCodes.map((code) => (
+            <span key={code} className="chip">
+              {code}
+            </span>
+          ))}
+        </p>
+      ) : null}
+
+      <Figure
+        number={2}
+        className="fit"
+        frame="rule"
+        caption="Every score on the axis it is judged against, with the thresholds that matter marked. A number without its scale is not evidence, which is why these never appear alone in the report."
+      >
+        <SignalLadder
+          items={[
+            {
+              label: "Risk score",
+              value: result.riskScore,
+              display: result.riskScore.toFixed(2),
+              note: "weighted combination of the signals below",
+              marks: [
+                { at: 0.3, label: "0.30" },
+                { at: 0.7, label: "0.70" },
+              ],
+            },
+            {
+              label: "Toxin-like function",
+              value: fn.toxinScore,
+              display: fn.toxinScore.toFixed(2),
+              note: "protein model, no DNA involved",
+              marks: [
+                { at: 0.3, label: "0.30" },
+                { at: 0.7, label: "0.70" },
+              ],
+            },
+            {
+              label: "GO danger",
+              value: fn.goDanger,
+              display: fn.goDanger.toFixed(2),
+              note: "capped at 0.60, so GO alone can never block",
+              marks: [{ at: 0.6, label: "cap" }],
+            },
+            {
+              label: "DNA identity to a toxin",
+              value: homology.maxToxinPctId / 100,
+              display: formatPct(homology.maxToxinPctId),
+              note: "the signal a 70% rule would use on its own",
+              marks: [
+                { at: 0.7, label: "70%" },
+                { at: 0.95, label: "95%" },
+              ],
+            },
+          ]}
+        />
+      </Figure>
+
+      <h2>DNA similarity</h2>
+
+      <p>
+        A direct match is still the strongest single piece of evidence, so the search runs and its
+        hits are printed in full. The engine is {homology.engine}, and the best toxin match is{" "}
+        {formatPct(homology.maxToxinPctId)}.
+      </p>
+
+      <div className="table-scroll wide">
+        {homology.topHits.length ? (
+          <table className="data-table min-w-[600px]">
+            <caption>Top homology hits against the public reference fragments.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Hit</th>
+                <th scope="col">Accession</th>
+                <th scope="col">Label</th>
+                <th scope="col" className="num">
+                  Identity
+                </th>
+                <th scope="col" className="num">
+                  E-value
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {homology.topHits.map((hit) => (
+                <tr key={hit.hitId}>
+                  <th scope="row" className="font-mono text-[0.72rem] font-normal">
+                    {hit.hitId}
+                  </th>
+                  <td className="font-mono text-[0.72rem]">{hit.accession || "n/a"}</td>
+                  <td>{hit.label}</td>
+                  <td className="num">{formatPct(hit.pctId)}</td>
+                  <td className="num">{formatEvalue(hit.evalue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="border-l-2 border-line py-1 pl-3 text-[0.85rem] text-muted">
+            No hit exceeded the reporting threshold. A similarity-only screen can still miss
+            significant matches below 70% identity; the function score is the second signal.
+          </p>
+        )}
+      </div>
+
+      <h2>Predicted function</h2>
+
+      <p>
+        {fn.goTerms.length} GO terms came from annotated neighbours. These are neighbour-vote scores
+        on a 0 to 1 scale, not p-values, and they describe likely activity rather than confirmed
+        activity.
+      </p>
+
+      <div className="table-scroll">
+        {fn.goTerms.length ? (
+          <table className="data-table">
+            <caption>Gene Ontology terms voted by the nearest annotated proteins.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">Name</th>
+                <th scope="col">Aspect</th>
+                <th scope="col" className="num">
+                  Score
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {fn.goTerms.map((term) => (
+                <tr key={term.id}>
+                  <th scope="row" className="font-mono text-[0.72rem] font-normal">
+                    {term.id}
+                  </th>
+                  <td>{term.name}</td>
+                  <td className="font-mono text-[0.72rem]">{term.aspect}</td>
+                  <td className="num">{term.score.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="text-[0.85rem] text-muted">No GO term passed the neighbour threshold.</p>
+        )}
+      </div>
+
+      <p className="mt-4">
+        Structure: <strong>{structure.mode.replaceAll("_", " ")}</strong>
+        {structure.nearestPdbId
+          ? `, nearest PDB ${structure.nearestPdbId} (embedding similarity ${structure.foldSimilarity?.toFixed(2)})`
+          : ""}
+        .{" "}
+        {structure.mode === "deferred"
+          ? "Live folding is unavailable above 150 aa, so the verdict uses sequence and GO evidence."
+          : structure.mode === "no_confident_fold"
+            ? "No close toxin-fold neighbour was found. A weak signal here is not evidence of safety."
+            : "The nearest-fold score is calibrated embedding similarity, not a TM-score."}
+      </p>
+
+      <h2>What was screened</h2>
+
+      <div className="table-scroll">
+        <table className="data-table">
+          <caption>Run record, kept separately from the PDF.</caption>
+          <tbody>
+            {[
+              ["File", input?.filename ?? "input.fasta"],
+              ["Length", `${input?.lengthNt?.toLocaleString() ?? "n/a"} nt`],
+              ["Records", String(input?.sequenceCount ?? 1)],
+              ["Input hash", shortHash(input?.inputHash ?? result.inputHash, 16)],
+              ["Pipeline", result.versions?.pipeline ?? "n/a"],
+              ["Dataset", result.versions?.dataset ?? "n/a"],
+              ["Model", result.versions?.model ?? "n/a"],
+            ].map(([label, value]) => (
+              <tr key={label}>
+                <th scope="row" className="w-40 font-normal text-muted">
+                  {label}
+                </th>
+                <td className="font-mono text-[0.74rem]">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-6 border-l-2 border-review pl-3 text-[0.85rem] leading-relaxed text-ink-soft">
+        <strong className="text-ink">Limits of this report.</strong> This is not a safety certificate,
+        regulatory advice, or synthesis authorization. The model and reference set are small, so a new
+        hazard could be missed. A PI and the IBSC must review every REVIEW and BLOCK.
+      </p>
+
+      <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-line pt-4 no-print">
+        {cached ? (
+          <>
+            <button
+              type="button"
+              onClick={runLive}
+              disabled={starting}
+              className="btn btn--quiet"
+            >
+              {starting ? "Starting live screen…" : "Run this sequence live"}
+            </button>
+            <span className="text-[0.76rem] text-muted">
+              Saved run with a static PDF. Re-running it live should reproduce the same verdict.
+            </span>
+          </>
+        ) : (
+          <span className="text-[0.76rem] text-muted">
+            The PDF link expires after 15 minutes. The verdict is stored separately from the PDF.
+          </span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function Notice({
+  kicker,
+  title,
+  body,
+  action,
+}: {
+  kicker: string;
+  title: string;
+  body: string;
+  action: React.ReactNode;
+}) {
+  return (
+    <article className="sheet sheet--pad article">
+      <header className="titleblock">
+        <p className="kicker">{kicker}</p>
+        <h1>{title}</h1>
+        <p className="deck">{body}</p>
+      </header>
+      <div className="flex flex-wrap items-center gap-3">{action}</div>
+    </article>
   );
 }
 
@@ -725,15 +722,10 @@ function plainSummary({
   return lines;
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">{children}</div>;
-}
-
 export default function ReportPage() {
   return (
-    <Suspense fallback={<Shell>Loading report…</Shell>}>
+    <Suspense fallback={<Notice kicker="Report" title="Loading report." body="One moment." action={null} />}>
       <ReportPageInner />
     </Suspense>
   );
 }
-
