@@ -1,20 +1,18 @@
 import Link from "next/link";
 
+/**
+ * One line of standing context above every page. It is a dateline, not a
+ * banner: it addresses the reader who is about to act on a verdict.
+ */
 export function SafetyBanner() {
   return (
-    <div role="note" aria-label="Safety notice" className="border-b border-line bg-panel">
-      <div className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-1.5 text-[11.5px] leading-snug text-ink-soft sm:px-6">
-        <span aria-hidden="true" className="mt-1.5 inline-block h-2 w-2 flex-none bg-block" />
+    <div role="note" aria-label="Safety notice" className="border-b border-line">
+      <div className="mx-auto flex max-w-[var(--sheet-w)] items-baseline gap-2 px-0 py-1.5 text-[0.72rem] leading-snug text-muted max-[820px]:px-5">
+        <span aria-hidden="true" className="mt-[0.45em] inline-block h-1.5 w-1.5 flex-none bg-block" />
         <p>
-          <span className="font-medium text-ink">Advisory only.</span> A REVIEW or BLOCK needs your PI
-          and campus biosafety committee to sign off.{" "}
-          <span className="text-muted">Obex does not design, modify or synthesize DNA.</span>{" "}
-          <Link
-            href="/policy"
-            className="whitespace-nowrap underline decoration-line-strong underline-offset-2 hover:text-accent"
-          >
-            Policy
-          </Link>
+          <span className="font-semibold text-ink">Advisory only.</span> A REVIEW or BLOCK needs your
+          PI and campus biosafety committee to sign off. Obex never designs, modifies or synthesizes
+          DNA. <Link href="/policy" className="underline decoration-line-strong underline-offset-2 hover:text-link">Policy note</Link>
         </p>
       </div>
     </div>

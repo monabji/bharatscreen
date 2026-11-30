@@ -1,22 +1,8 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SafetyBanner } from "@/components/SafetyBanner";
 import { SiteNav } from "@/components/SiteNav";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -34,58 +20,68 @@ export const metadata: Metadata = {
   },
 };
 
+function Mark() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="square">
+        <line x1="4.2" y1="0.6" x2="4.2" y2="14.4" />
+        <line x1="10.8" y1="0.6" x2="10.8" y2="14.4" />
+        <line x1="4.2" y1="4.2" x2="10.8" y2="4.2" />
+        <line x1="4.2" y1="9.8" x2="10.8" y2="9.8" />
+      </g>
+    </svg>
+  );
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${archivo.variable} ${plexMono.variable}`}>
-      <body className="min-h-screen bg-paper text-ink antialiased">
+    <html lang="en-IN">
+      <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-black focus:px-3 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>
-        <SafetyBanner />
-        <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <Link href="/" className="group flex items-center gap-2.5" aria-label="Obex home">
-              <span aria-hidden="true" className="grid grid-cols-2 gap-[3px]">
-                <span className="h-2 w-2 bg-base-a" />
-                <span className="h-2 w-2 bg-base-c" />
-                <span className="h-2 w-2 bg-base-g" />
-                <span className="h-2 w-2 bg-base-t" />
-              </span>
-              <span className="text-[17px] font-semibold tracking-tight">Obex</span>
+
+        <header className="site-header">
+          <div className="site-header__inner">
+            <Link href="/" className="wordmark" aria-label="Obex home">
+              <Mark />
+              Obex
+              <span className="tagline">Biosecurity screening for DNA orders</span>
             </Link>
             <SiteNav />
           </div>
         </header>
+
+        <SafetyBanner />
+
         <main id="main">{children}</main>
-        <footer className="mt-24 border-t border-line bg-panel">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-[13px] leading-relaxed text-muted sm:grid-cols-3 sm:px-6">
+
+        <footer className="site-footer">
+          <div className="site-footer__inner">
             <div>
-              <p className="font-medium text-ink">Obex</p>
-              <p className="mt-2 max-w-xs">
-                A first-pass safety check for DNA orders at Indian university labs. Built around
+              <b>Obex</b>
+              <p className="mt-1.5">
+                A first-pass safety check for DNA orders at Indian university labs, built around
                 DBT 2017 guidance and the campus biosafety committee review path.
               </p>
             </div>
-            <div className="font-data text-[11px] leading-6">
-              <p>AWS Free Tier · ap-south-1 (Mumbai)</p>
-              <p>Amplify · API Gateway · Lambda · S3 · DynamoDB</p>
-              <p>Public, non-hazardous reference fragments</p>
-              <p>30-day retention · no sequence content in logs</p>
+            <div>
+              <p>AWS Free Tier, ap-south-1 (Mumbai).</p>
+              <p>Amplify, API Gateway, Lambda, S3, DynamoDB.</p>
+              <p>Public, non-hazardous reference fragments only.</p>
+              <p>Inputs kept 30 days, never written to logs.</p>
             </div>
-            <div className="sm:text-right">
-              <p className="font-medium text-ink">Advisory, not clearance</p>
-              <p className="mt-2">
+            <div>
+              <b>Advisory, not clearance</b>
+              <p className="mt-1.5">
                 A PI and the Institutional Biosafety Committee must review every REVIEW or BLOCK.
               </p>
-              <Link
-                href="/policy"
-                className="mt-3 inline-block border-b border-ink pb-0.5 font-medium text-ink"
-              >
-                Read the policy note
-              </Link>
+              <p className="mt-2">
+                <Link href="/policy">Read the policy note</Link>
+              </p>
             </div>
           </div>
         </footer>

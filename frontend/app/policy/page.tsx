@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Figure } from "@/components/figures/Figure";
+import { ScopeMap } from "@/components/figures/ScopeMap";
 
 const clauses = [
   {
@@ -37,86 +39,94 @@ const clauses = [
 
 export default function PolicyPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <p className="text-[13px] font-medium text-base-c">Policy note, version 1.0</p>
-          <h1 className="mt-2 text-[34px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[42px]">
-            Human review determines what happens next.
-          </h1>
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-            Obex is a defensive research prototype for Indian university labs. This page
-            summarizes its operating policy. The repository&apos;s{" "}
-            <a
-              href="https://github.com/monabji/obex/blob/main/SAFETY.md"
-              className="border-b border-ink font-medium text-ink"
-            >
-              SAFETY.md
-            </a>{" "}
-            is authoritative when the two disagree.
-          </p>
-
-          <ol className="mt-8 space-y-6">
-            {clauses.map((clause, index) => (
-              <li key={clause.title} className="grid grid-cols-[32px_1fr] gap-3 border-t border-line pt-4">
-                <span className="font-data text-[12px] text-muted" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h2 className="text-[15px] font-semibold">{clause.title}</h2>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{clause.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <p className="mt-8 border-l-4 border-line-strong bg-panel px-3 py-2 text-[11.5px] leading-relaxed text-muted">
-            This note is a research prototype document, not legal advice. Institutions should adopt
-            it through their own biosafety process.
-          </p>
-        </div>
-
-        <aside className="lg:col-span-4">
-          <div className="sticky top-20 space-y-4">
-            <section className="border border-line bg-panel">
-              <div className="border-b border-line px-4 py-3">
-                <h2 className="text-[13px] font-semibold">At a glance</h2>
-              </div>
-              <dl className="space-y-3 px-4 py-4 text-[12px]">
-                {[
-                  ["Scope", "Defensive screening only"],
-                  ["Data", "Public BSL1 / BSL2-demo fragments"],
-                  ["Verdict", "PASS, REVIEW or BLOCK"],
-                  ["Sign-off", "PI and IBSC review REVIEW/BLOCK"],
-                  ["Retention", "30 days. Logs contain hashes"],
-                  ["Region", "ap-south-1 (Mumbai)"],
-                  ["LLM in scores", "None"],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
-                    <dt className="text-muted">{label}</dt>
-                    <dd className="text-right font-medium text-ink">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-            <section className="border-l-4 border-block bg-panel px-4 py-3 text-[11.5px] leading-relaxed text-ink-soft">
-              <p className="font-semibold text-ink">A PASS does not clear a sequence</p>
-              <p className="mt-1">
-                A PASS means the model and reference set found no strong signal. It does not prove
-                the sequence is safe.
-              </p>
-            </section>
-            <div className="flex flex-wrap gap-3 text-[12px]">
-              <Link href="/benchmark" className="border-b border-ink font-medium text-ink">
-                Benchmark and limits
-              </Link>
-              <Link href="/" className="border-b border-line-strong text-muted">
-                Screen a sequence
-              </Link>
-            </div>
+    <article className="sheet sheet--pad article">
+      <header className="titleblock">
+        <p className="kicker">Policy note, version 1.0</p>
+        <h1>Human review determines what happens next.</h1>
+        <p className="deck">
+          Obex is a defensive research prototype for Indian university labs. This page states what it
+          screens, what it refuses, and who remains responsible for the decision.
+        </p>
+        <dl className="byline">
+          <div>
+            <b>Authority</b>
+            The repository&apos;s{" "}
+            <a href="https://github.com/monabji/obex/blob/main/SAFETY.md">SAFETY.md</a> governs where
+            this summary and the code disagree.
           </div>
-        </aside>
+          <div>
+            <b>Applies to</b>
+            The hosted demonstration at ap-south-1 (Mumbai), its datasets, and any institution that
+            adopts the screen.
+          </div>
+          <div>
+            <b>Status</b>
+            Research prototype. Not legal advice, not a regulatory filing, not a certification body.
+          </div>
+        </dl>
+      </header>
+
+      <Figure
+        number={1}
+        className="wide"
+        frame="rule"
+        caption="The boundary of the reference set, drawn to scale of what it is for: a screen that states its coverage is auditable. Anything in the right-hand panel is a known limit, not a silent gap."
+      >
+        <ScopeMap />
+      </Figure>
+
+      <h2>The clauses</h2>
+
+      <ol className="clauses">
+        {clauses.map((clause, index) => (
+          <li key={clause.title}>
+            <h3 className="clause-title">
+              {index + 1}. {clause.title}
+            </h3>
+            <p className="mb-0">{clause.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <h2>At a glance</h2>
+
+      <div className="table-scroll">
+        <table className="data-table">
+          <caption>Operating parameters of the hosted demonstration.</caption>
+          <tbody>
+            {[
+              ["Scope", "Defensive screening only"],
+              ["Data", "Public BSL-1 and BSL-2 demonstration fragments"],
+              ["Verdict", "PASS, REVIEW or BLOCK, always advisory"],
+              ["Sign-off", "PI and IBSC review every REVIEW and BLOCK"],
+              ["Retention", "Inputs deleted after 30 days"],
+              ["Logs", "Job IDs, stages, lengths and hashes; never sequence content"],
+              ["Report links", "Expire after 15 minutes"],
+              ["Region", "ap-south-1 (Mumbai), AWS Free Tier"],
+              ["Language model in scores", "None"],
+            ].map(([label, value]) => (
+              <tr key={label}>
+                <th scope="row" className="w-52 font-normal text-muted">
+                  {label}
+                </th>
+                <td className="text-ink">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </div>
+
+      <p className="mt-6 border-l-2 border-block pl-3 text-[0.85rem] leading-relaxed text-ink-soft">
+        <strong className="text-ink">A PASS does not clear a sequence.</strong> A PASS means the model
+        and the reference set found no strong signal. It does not prove the sequence is safe, and it
+        is not permission to order or use it.
+      </p>
+
+      <p className="small mt-6">
+        This note is a research prototype document, not legal advice. Institutions should adopt it
+        through their own biosafety process. Continue to{" "}
+        <Link href="/benchmark">the benchmark</Link> for the evidence behind the limits above.
+      </p>
+    </article>
   );
 }

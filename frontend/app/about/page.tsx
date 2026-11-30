@@ -1,62 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import benchmarkJson from "@/public/data/benchmark.json";
+import recodingJson from "@/public/data/recoding.json";
 import type { BenchmarkData } from "@/lib/types";
-import { RecodingCompare } from "@/components/RecodingCompare";
+import { Figure } from "@/components/figures/Figure";
+import { DnaToVerdict } from "@/components/figures/DnaToVerdict";
+import { VerdictRules } from "@/components/figures/VerdictRules";
+import { CodonTable } from "@/components/figures/CodonTable";
+import { RecodingPair } from "@/components/figures/RecodingPair";
+import { SixFrames } from "@/components/figures/SixFrames";
+import { Scatter } from "@/components/figures/Scatter";
+import { FailClosed } from "@/components/figures/FailClosed";
 
 const benchmark = benchmarkJson as unknown as BenchmarkData;
+const recoding = recodingJson;
+const m = benchmark.metrics;
 
-const recodedMissed = benchmark.metrics.cohorts.baseline_recoded.missed;
-const recodedTotal = benchmark.metrics.cohorts.baseline_recoded.n;
-const oursMissed = benchmark.metrics.cohorts.recoded.missed;
-const baselineFnr = benchmark.metrics.homology_baseline.fnr;
-const oursFnr = benchmark.metrics.obex.fnr;
-
-const steps = [
-  {
-    n: "1",
-    title: "Read the sequence",
-    body: "Every reading frame is translated, so a sequence on the reverse strand is not skipped.",
-    tech: "Six frames · ATG to stop · 75 nt minimum",
-    color: "bg-base-a",
-  },
-  {
-    n: "2",
-    title: "Compare with known DNA",
-    body: "The sequence is matched against public, non-hazardous reference fragments.",
-    tech: "MMseqs2 nucleotide search · 266 references",
-    color: "bg-base-c",
-  },
-  {
-    n: "3",
-    title: "Ask what the protein does",
-    body: "A small protein model scores toxin-like function and the likely enzyme family.",
-    tech: "ESM-2 35M int8 · toxin head · GO neighbours",
-    color: "bg-base-g",
-  },
-  {
-    n: "4",
-    title: "Decide, then hand over",
-    body: "Fixed rules give PASS, REVIEW or BLOCK and a one-page PDF for sign-off.",
-    tech: "Deterministic · no language model in the verdict",
-    color: "bg-base-t",
-  },
-];
-
-const users = [
-  {
-    who: "Student",
-    line: "I ordered a gene for my project. I would rather find out now than in an inquiry.",
-  },
-  {
-    who: "PI",
-    line: "I need a record I can read in two minutes and either sign or send back.",
-  },
-  {
-    who: "Biosafety officer",
-    line: "I need a first pass over the orders that reach my desk, not another PDF to chase.",
-  },
-];
+const recodedMissed = m.cohorts.baseline_recoded.missed;
+const recodedTotal = m.cohorts.baseline_recoded.n;
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -66,209 +27,280 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="max-w-3xl">
-        <p className="text-[13px] font-medium text-base-c">Why function, not DNA identity</p>
-        <h1 className="mt-2 text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[48px]">
-          Same protein. Different DNA.
-        </h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-          Obex is a function-level biosecurity screen for academic DNA orders. Any student with a
-          lab account can order a synthetic gene. A similarity lookup asks whether the DNA looks
-          like a sequence we already hold. The question that matters is what protein the DNA
-          builds, and a recoded sequence can change the letters without changing the protein.
+    <article className="sheet sheet--pad article">
+      <header className="titleblock">
+        <p className="kicker">How it works</p>
+        <h1>Same protein. Different DNA.</h1>
+        <p className="deck">
+          A synthetic gene is a string of letters that a cell will read as instructions. Screening
+          the letters answers the wrong question. This is what the right question looks like, and
+          where the screen still falls short.
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href="/"
-            className="bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
-          >
-            Screen a sequence
-          </Link>
-          <Link
-            href="/benchmark"
-            className="border border-line-strong px-4 py-2.5 text-[13px] font-medium text-ink hover:border-ink"
-          >
-            Read the benchmark
-          </Link>
-        </div>
-      </div>
-
-      <section aria-labelledby="benchmark-snapshot" className="mt-12">
-        <h2 id="benchmark-snapshot" className="text-[24px] font-semibold tracking-[-0.02em]">
-          What a DNA-only screen misses.
-        </h2>
-        <div className="mt-5 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="text-[14px] leading-relaxed text-ink-soft">
-              The benchmark set combines toxin, recoded and harmless records from public databases.
-              The 20 recoded toxins reuse a protein family the model has seen, so the test measures
-              DNA-level evasion, not discovery of a new toxin family.
-            </p>
-            <Link
-              href="/benchmark"
-              className="mt-4 inline-block border-b border-ink pb-0.5 text-[13px] font-medium text-ink"
-            >
-              Read the benchmark and its limits
-            </Link>
+        <dl className="byline">
+          <div>
+            <b>Scope</b>
+            Defensive screening of FASTA input. No design, optimization, synthesis or culturing
+            guidance.
           </div>
-          <div className="lg:col-span-7">
-            <div className="border border-line bg-panel">
-              <table className="w-full border-collapse text-left">
-                <caption className="sr-only">
-                  Recoded toxin detection: a 70% DNA-identity rule compared with Obex
-                </caption>
-                <thead>
-                  <tr className="border-b border-line text-[11px] text-muted">
-                    <th scope="col" className="px-4 py-2.5 font-medium">
-                      In our {benchmark.metrics.n}-sequence test set
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">
-                      70% DNA rule
-                    </th>
-                    <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                      Obex
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-line">
-                    <th scope="row" className="px-4 py-3.5 text-[13px] font-medium">
-                      Recoded toxins missed
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted">
-                        Same protein, different DNA
-                      </span>
-                    </th>
-                    <td className="px-3 py-3.5 text-right font-data text-[24px] font-semibold leading-none text-block">
-                      {recodedMissed} / {recodedTotal}
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-data text-[24px] font-semibold leading-none text-pass">
-                      {oursMissed} / {recodedTotal}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-4 py-3.5 text-[13px] font-medium">
-                      Toxin records missed
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted">
-                        False-negative rate, all cohorts
-                      </span>
-                    </th>
-                    <td className="px-3 py-3.5 text-right font-data text-[24px] font-semibold leading-none text-block">
-                      {(baselineFnr * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-data text-[24px] font-semibold leading-none text-pass">
-                      {(oursFnr * 100).toFixed(1)}%
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-              Public, non-hazardous fragments only. In exchange, Obex sends many harmless
-              sequences to REVIEW rather than risk a false PASS. REVIEW is a request for triage, not
-              a hazard call.
-            </p>
+          <div>
+            <b>Evidence</b>
+            Public, non-hazardous fragments. Thresholds are fixed and published; every score in a
+            report is reproducible.
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="recoding-heading" className="mt-14">
-        <div className="max-w-2xl">
-          <h2 id="recoding-heading" className="text-[24px] font-semibold tracking-[-0.02em]">
-            A recoded pair, base by base.
-          </h2>
-          <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-            Codon recoding rewrites a gene using different DNA letters for the same amino acids.
-            The sequence becomes unfamiliar to a lookup. The protein does not change. This
-            is the first record of the recoded cohort against the fragment it was derived from.
-          </p>
-        </div>
-        <div className="mt-6">
-          <RecodingCompare />
-        </div>
-      </section>
-
-      <section aria-labelledby="screen-run-heading" className="mt-14 border-y border-line bg-panel">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <h2 id="screen-run-heading" className="text-[13px] font-semibold text-ink">
-            How a screen runs
-          </h2>
-          <ol className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step) => (
-              <li key={step.n} className="border-t border-line pt-3">
-                <span className={`block h-1.5 w-8 ${step.color}`} aria-hidden="true" />
-                <p className="mt-3 font-data text-[11px] font-medium text-muted">Step {step.n}</p>
-                <h3 className="mt-1 text-[15px] font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{step.body}</p>
-                <p className="mt-2 font-data text-[10px] leading-relaxed text-muted">{step.tech}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="users-heading" className="mt-14">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 id="users-heading" className="text-[24px] font-semibold tracking-[-0.02em]">
-              Built for the people who order DNA.
-            </h2>
-            <ul className="mt-5 space-y-4">
-              {users.map((user) => (
-                <li key={user.who} className="border-l-2 border-base-c pl-3">
-                  <p className="font-data text-[10.5px] uppercase tracking-[0.08em] text-muted">
-                    {user.who}
-                  </p>
-                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-soft">
-                    &quot;{user.line}&quot;
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-[12.5px] leading-relaxed text-muted">
-              Obex is a screening aid. It does not certify a sequence as safe or provide
-              instructions to design, modify or synthesize a biological agent. A PI and the
-              Institutional Biosafety Committee must review every REVIEW or BLOCK.
-            </p>
+          <div>
+            <b>Sign-off</b>
+            A PI and the Institutional Biosafety Committee review every REVIEW and BLOCK.
           </div>
-          <div className="lg:col-span-7">
-            <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
-              {[
-                [
-                  "Defensive scope",
-                  "Screens for risk. No design, optimization or synthesis guidance.",
-                ],
-                [
-                  "Explainable scores",
-                  "Deterministic models and rules. No language model in the verdict.",
-                ],
-                [
-                  "Stated limits",
-                  "Proteins over 400 aa cannot be scored. Family-held-out AUROC is 0.70, so a novel toxin family can be missed.",
-                ],
-                [
-                  "India aligned",
-                  "DBT 2017 recombinant DNA guidance and the campus IBSC review path.",
-                ],
-              ].map(([title, body]) => (
-                <li key={title} className="bg-panel px-4 py-4">
-                  <p className="text-[13px] font-semibold">{title}</p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted">{body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+        </dl>
+      </header>
 
-      <div className="mt-14 border-t border-line pt-6">
-        <Link
-          href="/"
-          className="inline-block bg-ink px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
-        >
+      <p className="lede">
+        Any student with a lab account can order a synthetic gene. In India that order usually leaves
+        the campus with no screening step at all: the sequence goes to a vendor, and the first person
+        to look at it closely is whoever handles the package. The screen described here is meant to
+        sit in that gap, before the order is placed.
+      </p>
+
+      <p>
+        The obvious way to screen is to compare the new sequence against sequences we already know
+        are dangerous. That works when a gene is copied from a reference. It fails when the gene is
+        rewritten: the same protein can be encoded by DNA that shares very little with the original,
+        and a lookup sees a stranger.
+      </p>
+
+      <h2>A gene is an instruction for a protein</h2>
+
+      <p>
+        Cells do not read DNA as words. They read it in triplets, and each triplet names one amino
+        acid, the building block of a protein. A gene is therefore a sentence whose words are three
+        letters long. Stop codons end the sentence and mark where the protein finishes.
+      </p>
+
+      <p>
+        The stretch between a start codon and a stop codon is called an{" "}
+        <span className="note">
+          <b>Open reading frame (ORF)</b>
+          The span a cell could translate into protein without stopping: a start codon, then whole
+          triplets, then a stop. Finding ORFs is how a screen guesses which parts of a long sequence
+          are worth looking at.
+        </span>
+        open reading frame. That is the unit this tool scores. A 3,000-letter sequence is not one
+        protein; it is potentially several overlapping ones, and any of them could be the reason the
+        sequence was written.
+      </p>
+
+      <Figure
+        number={1}
+        className="wide"
+        frame="rule"
+        caption="The pipeline in four steps. Each step is a well-defined operation on the sequence, which is what makes the final verdict reproducible and auditable."
+      >
+        <DnaToVerdict />
+      </Figure>
+
+      <h2>Six ways to read the same string</h2>
+
+      <p>
+        There is a second complication before any protein exists. DNA is double-stranded, and either
+        strand can carry a gene, read in opposite directions. On top of that, the reading frame can
+        start at the first, second or third letter. Three offsets times two strands gives six
+        possible readings, and a screen that checks only the obvious one misses five.
+      </p>
+
+      <Figure
+        number={2}
+        className="wide"
+        frame="rule"
+        caption={
+          <>
+            Green fluorescent protein, 900 nucleotides, all six frames. Each bar is an ORF the screen
+            found; the longest is 238 amino acids on frame +2. The reverse-strand frames are read
+            right to left. This record is harmless, and every segment scores under 0.10, which is the
+            shape of a clean PASS.
+          </>
+        }
+      >
+        <SixFrames />
+      </Figure>
+
+      <p>
+        Notice how much of the sequence produces candidate proteins. Most are short and meaningless,
+        but the screen cannot know that in advance, so it scores what it can find and records what it
+        could not. That record is what later stops a partial run from being reported as a PASS.
+      </p>
+
+      <h2>The code is redundant, so the letters can be rearranged</h2>
+
+      <p>
+        Here is the fact that breaks sequence matching. Sixty-four triplets encode twenty amino acids
+        and three stop signals, so most amino acids have several spellings. Glycine has four. Leucine
+        and serine have six. The code is redundant by design, and that redundancy is a free channel
+        for anyone who wants DNA that does not look like the DNA everyone is watching.
+      </p>
+
+      <Figure
+        number={3}
+        className="wide"
+        frame="rule"
+        caption="The standard genetic code, grouped by the chemical class of each amino acid. Redundancy is not a corner case: it is the normal condition of the table. Any amino acid with more than one codon can be re-spelled without changing the protein."
+      >
+        <CodonTable />
+      </Figure>
+
+      <p>
+        Rewriting a gene to use different codons is called{" "}
+        <span className="note">
+          <b>Recoding</b>
+          Replacing codons with synonymous ones, so the protein is identical and the DNA is not.
+          Legitimate uses include codon optimization for a host organism. The same operation removes
+          the signal a similarity search depends on.
+        </span>
+        recoding. It is an ordinary, well-documented technique with legitimate uses, which is exactly
+        why a screen cannot treat unfamiliar DNA as reassuring.
+      </p>
+
+      <Figure
+        number={4}
+        className="wide"
+        frame="rule"
+        caption={
+          <>
+            One real recoded pair. {recoding.basesChanged} bases differ out of {recoding.lengthNt.toLocaleString()}, leaving{" "}
+            <b>63.3% DNA identity</b>, comfortably below a 70% rule. The protein is{" "}
+            <b>100% identical</b>: not a single amino acid changed. A DNA lookup sees a different
+            molecule; the cell does not.
+          </>
+        }
+      >
+        <RecodingPair />
+      </Figure>
+
+      <p>
+        The benchmark set contains twenty pairs like this. A 70% DNA-identity rule missed{" "}
+        {recodedMissed} of the {recodedTotal}. The function score, which never looks at the letters,
+        missed none.
+      </p>
+
+      <h2>What the screen computes instead</h2>
+
+      <p>
+        Obex translates every ORF and asks a small protein language model whether the resulting
+        chain looks like a toxin. Separately, a nearest-neighbour vote over annotated proteins
+        suggests Gene Ontology terms, the standard vocabulary for what a protein does. A DNA
+        similarity search still runs, because a direct match is the strongest evidence available; it
+        is one input among three rather than the whole test.
+      </p>
+
+      <p>
+        The signals are then combined by fixed rules. No language model writes the verdict, and no
+        language model writes the report text. Given the same input and the same versions, the same
+        verdict comes out, which is what makes the report something a committee can rely on rather
+        than argue with.
+      </p>
+
+      <Figure
+        number={5}
+        className="fit"
+        frame="rule"
+        caption="The decision step. Note the asymmetry: evidence can push a result towards caution, but a gap in coverage can never pull it towards PASS. That is the difference between a screening aid and a rubber stamp."
+      >
+        <VerdictRules />
+      </Figure>
+
+      <h2>What it costs, and where it fails</h2>
+
+      <p>
+        Reading function instead of letters catches recoded toxins, and it also produces more false
+        alarms. Both effects are visible in the same plot, so the trade is stated rather than hidden.
+      </p>
+
+      <Figure
+        number={6}
+        className="wide"
+        frame="rule"
+        caption={
+          <>
+            Every benchmark record, placed by DNA identity and predicted function. A DNA-only rule
+            can only read along the horizontal axis; the hatched corner is invisible to it. The{" "}
+            13 recoded toxins sit inside that corner, which is precisely why they are the hard case.
+          </>
+        }
+      >
+        <Scatter />
+      </Figure>
+
+      <p>
+        The cost lands on harmless records. Over half of them are flagged, which sounds damning until
+        the flags are split by cause.
+      </p>
+
+      <Figure
+        number={7}
+        className="wide"
+        frame="rule"
+        caption="Harmless records split by whether the pipeline could score them at all. Records it could read end to end have a 3.9% false-positive rate. The rest are not model errors; they are fragments too short or too truncated to analyse, which the rules refuse to pass."
+      >
+        <FailClosed />
+      </Figure>
+
+      <p>
+        The honest weakness is a toxin family the model has never seen. Under family hold-out the
+        score&apos;s AUROC is 0.70, which is a useful ranking signal and not a reliable one. A novel
+        protein with toxin-like activity and no close relative in the reference set can still reach
+        PASS. The benchmark page states the number next to a chart of all three evaluation splits
+        rather than quoting only the flattering one.
+      </p>
+
+      <dl className="statgrid wide">
+        <div>
+          <dt className="stat-label">Recoded toxins a 70% DNA rule missed</dt>
+          <dd>
+            <span className="stat-value v-block">
+              {recodedMissed}/{recodedTotal}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt className="stat-label">Recoded toxins Obex missed</dt>
+          <dd>
+            <span className="stat-value v-pass">0/{recodedTotal}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="stat-label">False-positive rate on records it could score</dt>
+          <dd>
+            <span className="stat-value">3.9%</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="stat-label">AUROC on a toxin family it never saw</dt>
+          <dd>
+            <span className="stat-value v-review">0.70</span>
+          </dd>
+        </div>
+      </dl>
+
+      <h2>Who this is for</h2>
+
+      <p>
+        A student who would rather find out now than during an inquiry. A PI who needs a record they
+        can read in two minutes and either sign or send back. A biosafety officer who needs a first
+        pass over the orders already on their desk, not another PDF to chase. The screen is built
+        around that review, not around clearing sequences.
+      </p>
+
+      <p className="small">
+        Obex does not certify a sequence as safe, does not provide synthesis or design guidance, and
+        is not a substitute for the Institutional Biosafety Committee. Read the{" "}
+        <Link href="/policy">policy note</Link> for scope, retention and the sign-off path, or{" "}
+        <Link href="/benchmark">the benchmark</Link> for the numbers above in full.
+      </p>
+
+      <p className="mt-6">
+        <Link href="/" className="btn btn--solid">
           Screen a DNA sequence
         </Link>
-      </div>
-    </div>
+      </p>
+    </article>
   );
 }
