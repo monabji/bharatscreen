@@ -12,21 +12,25 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "frontend" / "public" / "data" / "examples"
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3001").rstrip("/")
+# A stable per-run client id with a fresh idempotency key per request, like the web
+# client: identical content from the same client dedupes, so a rerun after a failure
+# must not reuse the old key.
+CLIENT_ID = f"smoke-{uuid.uuid4().hex[:12]}"
 
 
 def request(method: str, path: str, body: dict | None = None) -> tuple[int, dict | bytes]:
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(
-        BASE + path,
-        data=data,
-        method=method,
-        headers={"content-type": "application/json"} if data else {},
-    )
+    headers = {"content-type": "application/json"} if data else {}
+    if method == "POST":
+        headers["idempotency-key"] = uuid.uuid4().hex
+    url = path if path.startswith(("http://", "https://")) else BASE + path
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
             payload = response.read()
@@ -40,7 +44,11 @@ def request(method: str, path: str, body: dict | None = None) -> tuple[int, dict
 def run_example(slug: str, expected: str) -> dict:
     payload = json.loads((EXAMPLES / f"{slug}.json").read_text(encoding="utf-8"))
     started = time.perf_counter()
-    status, body = request("POST", "/jobs", {"filename": f"{slug}.fasta", "fasta": payload["fasta"]})
+    status, body = request(
+        "POST",
+        "/jobs",
+        {"filename": f"{slug}.fasta", "fasta": payload["fasta"], "clientId": CLIENT_ID},
+    )
     if status != 202:
         raise SystemExit(f"{slug}: POST returned {status}: {body}")
     job_id = body["jobId"]
@@ -68,7 +76,7 @@ def run_example(slug: str, expected: str) -> dict:
     status, report = request("GET", f"/jobs/{job_id}/report")
     if status != 200:
         raise SystemExit(f"{slug}: report returned {status}: {report}")
-    status, pdf = request("GET", report["url"].replace(BASE, "", 1))
+    status, pdf = request("GET", report["url"])
     if status != 200 or not bytes(pdf).startswith(b"%PDF"):
         raise SystemExit(f"{slug}: not a valid PDF")
     print(f"{slug}: PDF {len(pdf):,} bytes")

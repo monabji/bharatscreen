@@ -11,6 +11,7 @@ import os
 import threading
 import time
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from pipelines.common.config import (
@@ -34,6 +35,22 @@ from pipelines.common.config import (
 
 class DailyCapError(RuntimeError):
     pass
+
+
+def _dynamo_safe(value: object) -> object:
+    """Convert floats to Decimal for DynamoDB.
+
+    boto3 refuses Python floats ("Float types are not supported"). Scores,
+    percentages and timings are floats everywhere else in the pipeline, so the
+    conversion happens at the store boundary instead of in every caller.
+    """
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {key: _dynamo_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_dynamo_safe(item) for item in value]
+    return value
 
 
 class StoreError(RuntimeError):
@@ -303,7 +320,7 @@ class DynamoStore:
             {
                 "Put": {
                     "TableName": self.table_name,
-                    "Item": job,
+                    "Item": _dynamo_safe(job),
                     "ConditionExpression": "attribute_not_exists(pk)",
                 }
             },
@@ -406,11 +423,11 @@ class DynamoStore:
                 for sub_key, sub_value in value.items():
                     names[f"#{key}{sub_key}"] = sub_key
                     names[f"#{key}"] = key
-                    values[f":{key}{sub_key}"] = sub_value
+                    values[f":{key}{sub_key}"] = _dynamo_safe(sub_value)
                     sets.append(f"#{key}.#{key}{sub_key} = :{key}{sub_key}")
                 continue
             names[f"#{key}"] = key
-            values[f":{key}"] = value
+            values[f":{key}"] = _dynamo_safe(value)
             sets.append(f"#{key} = :{key}")
         names["#updatedAt"] = "updatedAt"
         values[":updatedAt"] = now_iso()

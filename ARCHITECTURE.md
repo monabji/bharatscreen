@@ -18,7 +18,7 @@
 | Reliability | Live through 17 Dec; 10/10 demo uploads |
 | Safety | Deterministic, fail-closed, advisory-only |
 | Build | One-day MVP; two Lambdas, one image, one bucket, one table |
-| Region | `ap-south-1` |
+| Region | `ap-southeast-2` |
 
 **Non-goals:** live ab-initio folding, foundry integration, accounts, billing, streaming.
 
@@ -325,7 +325,7 @@ Gates: image <1.5 GB / cold start <15 s; ESM2 AUROC ≥0.88; recoded <70% nt ide
 
 ## 12. Deploy
 
-`sam build && sam deploy --guided` in `ap-south-1`; `make seed`; `make smoke`. Amplify builds `frontend/` from `main`.
+`sam build && sam deploy --guided` in `ap-southeast-2`; `make seed`; `make smoke`. Amplify builds `frontend/` from `main`.
 
 Key env: `JOBS_TABLE`, `DATA_BUCKET`, `MODEL_VERSION`, `DATASET_VERSION`, `PIPELINE_VERSION`, `GIT_SHA`, `PIPELINE_FUNCTION_NAME`, `PUBLIC_API_BASE_URL`, `DAILY_JOB_CAP=20`, `SCREENING_ENABLED`, `MAX_ORFS=20`, `MAX_SEQ_NT=10000`, `MAX_TOTAL_NT=50000`, `ALLOWED_ORIGIN`.
 Local pipeline overrides: `OBEX_VAR_DIR`, `OBEX_MODEL_DIR`, `OBEX_DATASET_DIR`, `OBEX_ESM_MODEL` — see `.env.example`.

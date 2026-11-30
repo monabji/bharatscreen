@@ -2,7 +2,7 @@
 
 > Built from ground up, from scratch. Normal mode runs strictly P0 → P7. Round 1 deadline mode uses the crash path below.
 > Do NOT start Phase N+1 until Phase N exit criteria pass + Council review is done, except in deadline crash mode.
-> Stack: Python 3.12 + Next.js + AWS Serverless (Amplify, API GW, API Lambda + async pipeline Lambda, S3, DynamoDB, ECR) in ap-south-1, Free Tier only. Step Functions is an optional Demo Day stretch.
+> Stack: Python 3.12 + Next.js + AWS Serverless (Amplify, API GW, API Lambda + async pipeline Lambda, S3, DynamoDB, ECR) in ap-southeast-2, Free Tier only. Step Functions is an optional Demo Day stretch.
 > Technical source of truth: `ARCHITECTURE.md`. Product source of truth: `PRD.md`. Safety constraint: public non-hazardous subset only, defensive screening, no dual-use assistance.
 
 ## Global Council Review Protocol
@@ -76,7 +76,7 @@ Never cut: safety filter, benchmark honesty, live URL, no-LLM scoring.
    PRD.md, ARCHITECTURE.md, SAFETY.md, README.md
    ```
 2. Add `SAFETY.md`, `.gitignore` (no fasta with >10kb in git), `Makefile`, `pytest` + `eslint` baseline.
-3. SAM skeleton: 1 S3 bucket, 1 DynamoDB `jobs` table, 1 placeholder `health` route, P0 stub `models/v1/manifest.json`, API role with `s3:GetObject models/v1/manifest.json`, deployable to ap-south-1 Free Tier.
+3. SAM skeleton: 1 S3 bucket, 1 DynamoDB `jobs` table, 1 placeholder `health` route, P0 stub `models/v1/manifest.json`, API role with `s3:GetObject models/v1/manifest.json`, deployable to ap-southeast-2 Free Tier.
 4. Freeze the contract constants from `ARCHITECTURE.md` §6: `MAX_SEQ_NT=10000`, `MAX_TOTAL_NT=50000`, `MAX_ORFS=20`, `MIN_ORF=75`, `DAILY_JOB_CAP=20`, status/stage/error/reason enums.
 5. CI: GitHub Actions lint+test + static-export guard (`[jobId]` route must not exist).
 

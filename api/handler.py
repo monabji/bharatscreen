@@ -67,7 +67,27 @@ def _response(status: int, payload: dict) -> dict[str, Any]:
     }
 
 
+def _request_base_url(event: dict[str, Any]) -> str | None:
+    """Build the public base URL from the API Gateway event.
+
+    The API cannot reference its own HTTP API in the template (that is a
+    CloudFormation cycle), so the base URL is taken from the request context.
+    """
+    request_context = event.get("requestContext") or {}
+    domain = request_context.get("domainName")
+    if not domain:
+        return None
+    stage = request_context.get("stage")
+    base = f"https://{domain}"
+    if stage and stage not in ("$default", ""):
+        base = f"{base}/{stage}"
+    return base
+
+
 def route(event: dict[str, Any]) -> dict[str, Any]:
+    base_url = _request_base_url(event)
+    if base_url:
+        service.PUBLIC_API_BASE_URL = base_url
     http = event.get("requestContext", {}).get("http", {})
     method = (http.get("method") or event.get("httpMethod") or "GET").upper()
     path = event.get("rawPath") or event.get("path") or "/"

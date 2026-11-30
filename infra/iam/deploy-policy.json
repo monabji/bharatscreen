@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DeployStackResources",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:*",
+        "lambda:*",
+        "apigateway:*",
+        "dynamodb:*",
+        "s3:*",
+        "ecr:*",
+        "logs:*",
+        "cloudwatch:*",
+        "sns:*",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CreateStackExecutionRoles",
+      "Effect": "Allow",
+      "Action": ["iam:*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "BudgetGuardrails",
+      "Effect": "Allow",
+      "Action": ["budgets:*", "ce:Get*", "ce:List*"],
+      "Resource": "*"
+    }
+  ]
+}

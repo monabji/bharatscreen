@@ -1,6 +1,6 @@
 # Infrastructure runbook — Obex on AWS Free Tier
 
-One SAM stack in **ap-south-1**, one container image, two Lambdas. No Step Functions, no VPC, no
+One SAM stack in **ap-southeast-2**, one container image, two Lambdas. No Step Functions, no VPC, no
 NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
 
 ## What the stack creates
@@ -24,22 +24,44 @@ notifications.
 
 ## One-time human prerequisites
 
-1. AWS account on the Free Plan, region `ap-south-1` (HT-001).
-2. `aws configure` with a deploy user allowed to create the resources above (HT-003).
-3. `awscli` v2 + `aws-sam-cli`:
-   ```bash
-   sudo pacman -S aws-cli-v2
-   pipx install aws-sam-cli
+1. AWS account on the Free Plan, region `ap-southeast-2` (HT-001).
+2. A deploy IAM user with the policy in [`iam/deploy-policy.json`](iam/deploy-policy.json), then
+   `aws configure` with that user's access key (HT-003). Console steps:
+
+   ```text
+   IAM → Policies → Create policy → JSON → paste iam/deploy-policy.json → name obex-deploy
+   IAM → Users → Create user → obex-deployer → attach policy obex-deploy directly
+   IAM → Users → obex-deployer → Security credentials → Create access key → CLI
+   → download the .csv, then run `aws configure` with it
    ```
-4. Docker running locally (for the pipeline image).
+
+   The policy grants IAM write access because CloudFormation must create the two Lambda execution
+   roles. Treat the key as privileged: keep it out of git, and delete the user after Demo Day.
+3. `awscli` + `aws-sam-cli` on `PATH`:
+   ```bash
+   uv tool install --python 3.12 awscli
+   uv tool install aws-sam-cli
+   # or, on a system with pacman/pipx: sudo pacman -S aws-cli-v2 && pipx install aws-sam-cli
+   ```
+4. Docker running and usable by your user (for the pipeline image):
+   ```bash
+   sudo usermod -aG docker "$USER"   # then log out and back in
+   docker info
+   ```
 5. `python3.12` on `PATH` for `sam build` (the system Python may be newer). If needed:
    `export PATH="$PWD/.venv/bin:$PATH"` after `make setup`.
+
+Preflight the toolchain in one line:
+
+```bash
+aws sts get-caller-identity && sam --version && docker info >/dev/null && echo toolchain-ok
+```
 
 ## Build and deploy
 
 ```bash
 make models                     # dataset -> DB -> embeddings -> head -> ONNX int8 (once)
-export AWS_REGION=ap-south-1
+export AWS_REGION=ap-southeast-2
 export ALERT_EMAIL=you@example.com
 export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
 cd infra && ./deploy.sh --guided
@@ -69,11 +91,11 @@ treats a changed table or bucket name as a replacement, not an update.
 **Recommended: new stack, then retire the old one.**
 
 ```bash
-export STACK_NAME=obex AWS_REGION=ap-south-1 ALERT_EMAIL=you@example.com
+export STACK_NAME=obex AWS_REGION=ap-southeast-2 ALERT_EMAIL=you@example.com
 export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
 cd infra && ./deploy.sh --guided
 # point Amplify's NEXT_PUBLIC_API_URL at the new ApiUrl, redeploy, smoke-test
-aws s3 rm "s3://bharatscreen-data-<account>-ap-south-1" --recursive
+aws s3 rm "s3://bharatscreen-data-<account>-ap-southeast-2" --recursive
 aws cloudformation delete-stack --stack-name bharatscreen
 ```
 
@@ -93,7 +115,7 @@ before closing the old one.
 make test
 make api          # http://localhost:3001/docs
 make smoke        # health -> GFP -> recoded -> PDF
-sam validate --template infra/template.yaml --region ap-south-1
+sam validate --template infra/template.yaml --region ap-southeast-2
 docker build -t obex-bio:local -f infra/Dockerfile.bio .
 docker images obex-bio:local --format '{{.Size}}'
 ```
@@ -109,14 +131,14 @@ docker images obex-bio:local --format '{{.Size}}'
 ## Rollback
 
 ```bash
-aws cloudformation rollback-stack --stack-name obex --region ap-south-1
+aws cloudformation rollback-stack --stack-name obex --region ap-southeast-2
 docker pull "$IMAGE_URI"   # or redeploy a previous tag: IMAGE_TAG=<sha> ./deploy.sh
 ```
 
 ## Teardown (after Demo Day)
 
 ```bash
-aws cloudformation delete-stack --stack-name obex --region ap-south-1
-aws ecr delete-repository --repository-name obex-bio --force --region ap-south-1
-aws s3 rm s3://obex-data-<account>-ap-south-1 --recursive
+aws cloudformation delete-stack --stack-name obex --region ap-southeast-2
+aws ecr delete-repository --repository-name obex-bio --force --region ap-southeast-2
+aws s3 rm s3://obex-data-<account>-ap-southeast-2 --recursive
 ```

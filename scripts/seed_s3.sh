@@ -4,7 +4,7 @@
 set -euo pipefail
 
 BUCKET="${1:?bucket name required}"
-REGION="${2:-${AWS_REGION:-ap-south-1}}"
+REGION="${2:-${AWS_REGION:-ap-southeast-2}}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "Seeding s3://$BUCKET (region $REGION)"

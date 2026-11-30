@@ -25,7 +25,7 @@ const clauses = [
   },
   {
     title: "India alignment",
-    body: "Obex follows the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and recognizes the role of the IBSC. It recommends that institutions screen synthetic DNA orders from students and labs. Each institution must decide how to adopt that step. The service runs in ap-south-1 (Mumbai).",
+    body: "Obex follows the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and recognizes the role of the IBSC. It recommends that institutions screen synthetic DNA orders from students and labs. Each institution must decide how to adopt that step. The service runs in ap-southeast-2 (Sydney).",
   },
   {
     title: "Privacy and retention",
@@ -56,7 +56,7 @@ export default function PolicyPage() {
           </div>
           <div>
             <b>Applies to</b>
-            The hosted demonstration at ap-south-1 (Mumbai), its datasets, and any institution that
+            The hosted demonstration at ap-southeast-2 (Sydney), its datasets, and any institution that
             adopts the screen.
           </div>
           <div>
@@ -102,7 +102,7 @@ export default function PolicyPage() {
               ["Retention", "Inputs deleted after 30 days"],
               ["Logs", "Job IDs, stages, lengths and hashes; never sequence content"],
               ["Report links", "Expire after 15 minutes"],
-              ["Region", "ap-south-1 (Mumbai), AWS Free Tier"],
+              ["Region", "ap-southeast-2 (Sydney), AWS Free Tier"],
               ["Language model in scores", "None"],
             ].map(([label, value]) => (
               <tr key={label}>

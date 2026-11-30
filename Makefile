@@ -83,13 +83,13 @@ docs:
 	$(PY) scripts/make_docs_pdf.py
 
 sam-validate:
-	sam validate --template infra/template.yaml --region ap-south-1
+	sam validate --template infra/template.yaml --region ap-southeast-2
 
 deploy:
 	cd infra && ./deploy.sh
 
 seed:
-	./scripts/seed_s3.sh "$${BUCKET:?set BUCKET}" "$${AWS_REGION:-ap-south-1}"
+	./scripts/seed_s3.sh "$${BUCKET:?set BUCKET}" "$${AWS_REGION:-ap-southeast-2}"
 
 clean:
 	rm -rf var tmp .pytest_cache .ruff_cache frontend/.next frontend/out docs/out
