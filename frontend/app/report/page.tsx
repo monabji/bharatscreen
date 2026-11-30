@@ -13,11 +13,13 @@ import { OrfTable } from "@/components/OrfTable";
 import { VerdictBadge } from "@/components/VerdictBadge";
 import { Figure } from "@/components/figures/Figure";
 import { RunTimeline } from "@/components/figures/RunTimeline";
-import { SignalLadder } from "@/components/figures/SignalLadder";
 import { OrfProfile } from "@/components/figures/OrfProfile";
+import { FrameMatrix } from "@/components/figures/FrameMatrix";
+import { ResidueStrip } from "@/components/figures/ResidueStrip";
 import { HomologyHits } from "@/components/figures/HomologyHits";
 import { GoTerms } from "@/components/figures/GoTerms";
 import { RunRecord } from "@/components/figures/RunRecord";
+import { ScoreStack } from "@/components/ScoreStack";
 
 const cachedExamples = [gfpJson, recodedJson] as unknown as CachedExample[];
 const BACKOFF = [1500, 2000, 3000, 5000];
@@ -283,7 +285,7 @@ function ReportPageInner() {
 
   return (
     <article className="sheet sheet--pad article">
-      <header className="titleblock">
+      <header className="titleblock titleblock--compact">
         <p className="kicker">
           {cached ? "Saved example" : "Live screening report"} ·{" "}
           {input?.sequenceCount ?? 1} sequence{(input?.sequenceCount ?? 1) === 1 ? "" : "s"}
@@ -291,10 +293,10 @@ function ReportPageInner() {
         <h1>{VERDICT_HEADLINE[verdict]}</h1>
         <p className="deck">
           {verdict === "PASS"
-            ? "The model and the reference set found no strong hazard signal. That is a first pass, not a certificate."
+            ? "No strong hazard signal. A first pass, not a certificate."
             : verdict === "REVIEW"
-              ? "At least one signal landed in the middle band, or part of the run could not be scored. A person has to read this."
-              : "A strong signal was found at the function level. Stop the order until a PI and the campus biosafety committee have reviewed it."}
+              ? "A signal landed in the middle band, or part of the run could not be scored."
+              : "A strong function-level signal. Stop the order until a PI and the committee review it."}
         </p>
         <dl className="byline">
           <div>
@@ -314,11 +316,11 @@ function ReportPageInner() {
         </dl>
       </header>
 
-      <section className="wide border-y border-line-strong py-5">
+      <section className="wide border-y border-line-strong py-4">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <VerdictBadge verdict={verdict} size="lg" />
-            <p className="mt-3 max-w-md text-[0.85rem] leading-relaxed text-ink-soft">
+            <p className="mt-2 max-w-md text-[0.85rem] leading-relaxed text-ink-soft">
               {verdict === "PASS" ? (
                 <>
                   <strong className="text-ink">Advisory only.</strong> PASS does not clear this
@@ -331,7 +333,7 @@ function ReportPageInner() {
                 </>
               )}
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3 no-print">
+            <div className="mt-3 flex flex-wrap items-center gap-3 no-print">
               <button type="button" onClick={downloadPdf} className="btn btn--solid">
                 Download one-page PDF
               </button>
@@ -342,20 +344,44 @@ function ReportPageInner() {
             {pdfError ? <p className="mt-2 text-[0.78rem] v-block">{pdfError}</p> : null}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
-            {[
-              { label: "Risk score", value: result.riskScore.toFixed(2) },
-              { label: "Toxin score", value: fn.toxinScore.toFixed(2) },
-              { label: "Toxin DNA match", value: formatPct(homology.maxToxinPctId) },
-            ].map((item) => (
-              <div key={item.label}>
-                <dt className="text-[0.72rem] text-muted">{item.label}</dt>
-                <dd className="mt-0.5 text-[1.5rem] font-semibold leading-none tabular-nums">
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="w-full sm:w-auto">
+            <ScoreStack
+              items={[
+                {
+                  label: "Risk score",
+                  value: result.riskScore,
+                  display: result.riskScore.toFixed(2),
+                  tone: toneFor(result.riskScore),
+                  marks: [0.3, 0.7],
+                },
+                {
+                  label: "Toxin function",
+                  value: fn.toxinScore,
+                  display: fn.toxinScore.toFixed(2),
+                  tone: toneFor(fn.toxinScore),
+                  marks: [0.3, 0.7],
+                },
+                {
+                  label: "GO danger",
+                  value: fn.goDanger,
+                  display: fn.goDanger.toFixed(2),
+                  tone: fn.goDanger >= 0.6 ? "review" : "ink",
+                  marks: [0.6],
+                },
+                {
+                  label: "DNA identity",
+                  value: homology.maxToxinPctId / 100,
+                  display: formatPct(homology.maxToxinPctId),
+                  tone: "ink",
+                  marks: [0.7, 0.95],
+                },
+              ]}
+            />
+            <p className="mt-2 text-[0.68rem] leading-snug text-muted">
+              Raw values on their own scales. Ticks: 0.30 review, 0.70 block; identity 70% and 95%.
+              GO is capped at 0.60 for the verdict.
+            </p>
+          </div>
         </div>
 
         {result.incomplete ? (
@@ -363,19 +389,38 @@ function ReportPageInner() {
             <strong className="text-ink">Screen incomplete.</strong>{" "}
             {verdict === "BLOCK"
               ? "A BLOCK signal remains despite incomplete coverage."
-              : "At least one ORF or pipeline branch could not be scored, so the verdict was raised to REVIEW."}{" "}
-            The reasons are listed below.
+              : "At least one ORF or pipeline branch could not be scored, so the verdict was raised to REVIEW."}
           </p>
         ) : null}
       </section>
 
-      <h2>In plain English</h2>
-
-      <ul className="no-list">
-        {plain.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
+      <div className="report-pair wide mt-6">
+        <section>
+          <h3 className="pair-title">In plain English</h3>
+          <ul className="tight-list">
+            {plain.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h3 className="pair-title">Why this verdict</h3>
+          <ul className="tight-list">
+            {result.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+          {result.reasonCodes?.length ? (
+            <p className="mt-2 flex flex-wrap gap-1.5">
+              {result.reasonCodes.map((code) => (
+                <span key={code} className="chip">
+                  {code}
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </section>
+      </div>
 
       <h2>What was found in the sequence</h2>
 
@@ -390,182 +435,73 @@ function ReportPageInner() {
         number={1}
         className="wide"
         frame="rule"
-        caption={
-          <>
-            Open reading frames by frame and strand. Fill encodes the toxin-like function score:
-            below 0.30 is faint, 0.30 to 0.70 is amber, 0.70 and above is red. The dashed rule
-            separates the forward strand from the reverse strand, which is read right to left.
-          </>
-        }
+        caption="Open reading frames by frame and strand. Fill encodes the toxin-like function score: below 0.30 is faint, 0.30 to 0.70 is amber, 0.70 and above is red. The dashed rule separates the forward strand from the reverse strand, which is read right to left."
       >
         <OrfMap orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
       </Figure>
 
-      <Figure
-        number={2}
-        className="fit"
-        frame="rule"
-        caption="Which segment carries the signal. The horizontal position is length, which is not a judgement; the vertical position is the function score, which is. A segment above 400 amino acids is left unscored rather than guessed at."
-      >
-        <OrfProfile orfs={result.orfs} />
-      </Figure>
-
-      <div className="wide">
+      <details className="disclosure wide">
+        <summary>
+          All {result.orfs.length} reported segment{result.orfs.length === 1 ? "" : "s"}, with
+          position, frame and score
+        </summary>
         <OrfTable orfs={result.orfs} />
+      </details>
+
+      <div className="report-pair wide">
+        <Figure
+          number={2}
+          frame="rule"
+          caption="Which segment carries the signal. Horizontal position is length, which is not a judgement; the vertical position is the function score, which is. The letters name rows in the table above."
+        >
+          <OrfProfile orfs={result.orfs} />
+        </Figure>
+
+        <Figure
+          number={3}
+          frame="rule"
+          caption="The same sequence as a frame-by-position grid. A shaded cell sits inside an ORF; darker means a higher function score. Empty cells are positions where no ORF was called on that frame."
+        >
+          <FrameMatrix orfs={result.orfs} lengthNt={input?.lengthNt ?? 0} />
+        </Figure>
       </div>
 
-      <h2>Why this verdict</h2>
-
-      <ul>
-        {result.reasons.map((reason) => (
-          <li key={reason}>{reason}</li>
-        ))}
-      </ul>
-
-      {result.reasonCodes?.length ? (
-        <p className="flex flex-wrap gap-1.5">
-          {result.reasonCodes.map((code) => (
-            <span key={code} className="chip">
-              {code}
-            </span>
-          ))}
-        </p>
-      ) : null}
-
-      <Figure
-        number={3}
-        className="fit"
-        frame="rule"
-        caption="Every score on the axis it is judged against, with the thresholds that matter marked. A number without its scale is not evidence, which is why these never appear alone in the report."
-      >
-        <SignalLadder
-          items={[
-            {
-              label: "Risk score",
-              value: result.riskScore,
-              display: result.riskScore.toFixed(2),
-              note: "weighted combination of the signals below",
-              marks: [
-                { at: 0.3, label: "0.30" },
-                { at: 0.7, label: "0.70" },
-              ],
-            },
-            {
-              label: "Toxin-like function",
-              value: fn.toxinScore,
-              display: fn.toxinScore.toFixed(2),
-              note: "protein model, no DNA involved",
-              marks: [
-                { at: 0.3, label: "0.30" },
-                { at: 0.7, label: "0.70" },
-              ],
-            },
-            {
-              label: "GO danger",
-              value: fn.goDanger,
-              display: fn.goDanger.toFixed(2),
-              note: "capped at 0.60, so GO alone can never block",
-              marks: [{ at: 0.6, label: "cap" }],
-            },
-            {
-              label: "DNA identity to a toxin",
-              value: homology.maxToxinPctId / 100,
-              display: formatPct(homology.maxToxinPctId),
-              note: "the signal a 70% rule would use on its own",
-              marks: [
-                { at: 0.7, label: "70%" },
-                { at: 0.95, label: "95%" },
-              ],
-            },
-          ]}
-        />
-      </Figure>
-
-      <h2>DNA similarity</h2>
+      <h2>The protein, and what it does</h2>
 
       <p>
-        A direct match is still the strongest single piece of evidence, so the search runs and its
-        hits are printed in full. The engine is {homology.engine}, and the best toxin match is{" "}
-        {formatPct(homology.maxToxinPctId)}.
+        The report stores the start of each protein, its length and its scores. It does not store the
+        whole translated sequence, and at BLOCK tier it does not store residues at all.
       </p>
 
-      <Figure
-        number={4}
-        className="fit"
-        frame="rule"
-        caption="Every reported hit against the two policy thresholds. A hit below 70% is still a real alignment; the line is where the policy changes its answer, not where the search stops finding matches."
-      >
-        <HomologyHits hits={homology.topHits} />
-      </Figure>
+      <div className="report-pair wide">
+        <Figure
+          number={4}
+          frame="rule"
+          caption="The strongest segment, residue by residue. Colour is chemical class, not a score; the model scores the whole segment, not these positions individually."
+        >
+          {topOrf ? <ResidueStrip orf={topOrf} blocked={verdict === "BLOCK"} /> : null}
+        </Figure>
 
-      <div className="table-scroll wide">
-        {homology.topHits.length ? (
-          <table className="data-table min-w-[600px]">
-            <caption>Top homology hits against the public reference fragments.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Hit</th>
-                <th scope="col">Accession</th>
-                <th scope="col">Label</th>
-                <th scope="col" className="num">
-                  Identity
-                </th>
-                <th scope="col" className="num">
-                  E-value
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {homology.topHits.map((hit) => (
-                <tr key={hit.hitId}>
-                  <th scope="row" className="font-mono text-[0.72rem] font-normal">
-                    {hit.hitId}
-                  </th>
-                  <td className="font-mono text-[0.72rem]">{hit.accession || "n/a"}</td>
-                  <td>{hit.label}</td>
-                  <td className="num">{formatPct(hit.pctId)}</td>
-                  <td className="num">{formatEvalue(hit.evalue)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="border-l-2 border-line py-1 pl-3 text-[0.85rem] text-muted">
-            No hit exceeded the reporting threshold. A similarity-only screen can still miss
-            significant matches below 70% identity; the function score is the second signal.
-          </p>
-        )}
-      </div>
-
-      <h2>Predicted function</h2>
-
-      <p>
-        {fn.goTerms.length} GO terms came from annotated neighbours. These are neighbour-vote scores
-        on a 0 to 1 scale, not p-values, and they describe likely activity rather than confirmed
-        activity.
-      </p>
-
-      {fn.goTerms.length ? (
         <Figure
           number={5}
-          className="fit"
           frame="rule"
           caption={
             <>
-              {fn.goTerms.length} predicted terms, by neighbour vote. These are scores on a 0 to 1
-              scale from the nearest annotated proteins, not p-values, and they describe likely
-              activity rather than confirmed activity. The danger cap of 0.60 means GO terms alone
-              can raise a REVIEW but never produce a BLOCK.
+              {fn.goTerms.length} predicted terms from the nearest annotated proteins. These are
+              neighbour votes on a 0 to 1 scale, not p-values. Red is at or above the 0.60 danger
+              cap, which can raise a REVIEW but never produce a BLOCK on its own.
             </>
           }
         >
-          <GoTerms terms={fn.goTerms} />
+          {fn.goTerms.length ? (
+            <GoTerms terms={fn.goTerms} />
+          ) : (
+            <p className="border-l-2 border-line py-1 pl-3 text-[0.85rem] text-muted">
+              No GO term passed the neighbour threshold.
+            </p>
+          )}
         </Figure>
-      ) : (
-        <p className="border-l-2 border-line py-1 pl-3 text-[0.85rem] text-muted">
-          No GO term passed the neighbour threshold.
-        </p>
-      )}
+      </div>
 
       <p className="mt-4">
         Structure: <strong>{structure.mode.replaceAll("_", " ")}</strong>
@@ -580,58 +516,78 @@ function ReportPageInner() {
             : "The nearest-fold score is calibrated embedding similarity, not a TM-score."}
       </p>
 
-      <h2>What was screened</h2>
+      <h2>What it matched, and what the run cost</h2>
 
-      <div className="table-scroll">
-        <table className="data-table">
-          <caption>Run record, kept separately from the PDF.</caption>
-          <tbody>
-            {[
-              ["File", input?.filename ?? "input.fasta"],
-              ["Length", `${input?.lengthNt?.toLocaleString() ?? "n/a"} nt`],
-              ["Records", String(input?.sequenceCount ?? 1)],
-              ["Input hash", shortHash(input?.inputHash ?? result.inputHash, 16)],
-              ["Pipeline", result.versions?.pipeline ?? "n/a"],
-              ["Dataset", result.versions?.dataset ?? "n/a"],
-              ["Model", result.versions?.model ?? "n/a"],
-            ].map(([label, value]) => (
-              <tr key={label}>
-                <th scope="row" className="w-40 font-normal text-muted">
-                  {label}
-                </th>
-                <td className="font-mono text-[0.74rem]">{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <p>
+        A direct match is the strongest single piece of evidence, so the search runs and its hits are
+        drawn in full. The engine is {homology.engine}; the best toxin match is{" "}
+        {formatPct(homology.maxToxinPctId)}
+        {homology.topHits[0]
+          ? `, from ${homology.topHits[0].hitId} (${homology.topHits[0].accession}), over ${
+              homology.topHits[0].alnLen ?? 0
+            } nt at an e-value of ${formatEvalue(homology.topHits[0].evalue)}`
+          : ""}
+        .
+      </p>
 
-      {homologyMs || functionMs ? (
+      <div className="report-pair wide">
         <Figure
           number={6}
-          className="wide"
+          className={homologyMs || functionMs ? "" : "span-all"}
           frame="rule"
-          caption="Branch timings recorded with this run. Homology and function scoring are independent and run in parallel, so the slower branch sets the floor on wall time. These are measurements, not estimates."
+          caption="Every reported hit against the two policy thresholds. A hit below 70% is still a real alignment; the line is where the policy changes its answer, not where the search stops finding matches."
         >
-          <RunRecord homologyMs={homologyMs} functionMs={functionMs} />
+          <HomologyHits hits={homology.topHits} />
         </Figure>
-      ) : null}
 
-      <p className="mt-6 border-l-2 border-review pl-3 text-[0.85rem] leading-relaxed text-ink-soft">
+        {homologyMs || functionMs ? (
+          <Figure
+            number={7}
+            frame="rule"
+            caption="Branch timings recorded with this run. Homology and function scoring are independent and run in parallel, so the slower branch sets the floor on wall time. These are measurements, not estimates."
+          >
+            <RunRecord homologyMs={homologyMs} functionMs={functionMs} />
+          </Figure>
+        ) : null}
+      </div>
+
+      <details className="disclosure wide mt-2">
+        <summary>Run record and versions</summary>
+        <div className="table-scroll">
+          <table className="data-table data-table--compact">
+            <caption>Kept separately from the PDF.</caption>
+            <tbody>
+              {[
+                ["File", input?.filename ?? "input.fasta"],
+                ["Length", `${input?.lengthNt?.toLocaleString() ?? "n/a"} nt`],
+                ["Records", String(input?.sequenceCount ?? 1)],
+                ["Input hash", shortHash(input?.inputHash ?? result.inputHash, 16)],
+                ["Pipeline", result.versions?.pipeline ?? "n/a"],
+                ["Dataset", result.versions?.dataset ?? "n/a"],
+                ["Model", result.versions?.model ?? "n/a"],
+              ].map(([label, value]) => (
+                <tr key={label}>
+                  <th scope="row" className="w-40 font-normal text-muted">
+                    {label}
+                  </th>
+                  <td className="font-mono text-[0.74rem]">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p className="mt-4 border-l-2 border-review pl-3 text-[0.85rem] leading-relaxed text-ink-soft">
         <strong className="text-ink">Limits of this report.</strong> This is not a safety certificate,
         regulatory advice, or synthesis authorization. The model and reference set are small, so a new
         hazard could be missed. A PI and the IBSC must review every REVIEW and BLOCK.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-line pt-4 no-print">
+      <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-line pt-4 no-print">
         {cached ? (
           <>
-            <button
-              type="button"
-              onClick={runLive}
-              disabled={starting}
-              className="btn btn--quiet"
-            >
+            <button type="button" onClick={runLive} disabled={starting} className="btn btn--quiet">
               {starting ? "Starting live screen…" : "Run this sequence live"}
             </button>
             <span className="text-[0.76rem] text-muted">
@@ -646,6 +602,13 @@ function ReportPageInner() {
       </div>
     </article>
   );
+
+}
+
+function toneFor(value: number): "block" | "review" | "ink" {
+  if (value >= 0.7) return "block";
+  if (value >= 0.3) return "review";
+  return "ink";
 }
 
 function Notice({

@@ -11,9 +11,9 @@ export function OrfProfile({ orfs }: { orfs: Orf[] }) {
   if (!scored.length) return null;
 
   const maxLen = Math.max(120, ...scored.map((orf) => orf.lengthAa)) * 1.12;
-  const W = 760;
-  const H = 330;
-  const M = { l: 74, r: 30, t: 26, b: 78 };
+  const W = 520;
+  const H = 258;
+  const M = { l: 56, r: 18, t: 22, b: 62 };
   const PW = W - M.l - M.r;
   const PH = H - M.t - M.b;
 
@@ -47,10 +47,10 @@ export function OrfProfile({ orfs }: { orfs: Orf[] }) {
         opacity="0.06"
       />
 
-      <text className="fig-serif" x={M.l + PW - 6} y={yOf(0.85) + 4} fontSize="11.5" textAnchor="end" fill={P.block}>
+      <text className="fig-serif" x={M.l + PW - 6} y={yOf(0.85) + 4} fontSize="10" textAnchor="end" fill={P.block}>
         block range
       </text>
-      <text className="fig-serif" x={M.l + PW - 6} y={yOf(0.5) + 4} fontSize="11.5" textAnchor="end" fill={P.review}>
+      <text className="fig-serif" x={M.l + PW - 6} y={yOf(0.5) + 4} fontSize="10" textAnchor="end" fill={P.review}>
         review range
       </text>
 
@@ -101,20 +101,19 @@ export function OrfProfile({ orfs }: { orfs: Orf[] }) {
             />
             <text
               className="fig-mono"
-              x={xOf(orf.lengthAa) + 9}
-              y={yOf(score) + 4}
-              fontSize="9.5"
+              x={xOf(orf.lengthAa) + 8}
+              y={yOf(score) + 3.5}
+              fontSize="8.5"
               fill={P.inkSoft}
             >
-              {orf.id} · {orf.lengthAa} aa
+              {orf.id}
             </text>
           </g>
         );
       })}
 
-      <text className="fig-sans" x={M.l} y={M.t + PH + 56} fontSize="10" fill={P.muted}>
-        One mark per reported ORF. The position on the horizontal axis is not a judgement; only the
-        vertical axis decides.
+      <text className="fig-sans" x={M.l} y={M.t + PH + 50} fontSize="9.5" fill={P.muted}>
+        One mark per ORF. Length is not a judgement; the vertical axis decides.
       </text>
     </svg>
   );
