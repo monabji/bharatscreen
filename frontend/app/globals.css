@@ -202,8 +202,9 @@ a {
   font-weight: 300;
   line-height: 1.5;
   color: var(--color-ink-soft);
-  max-width: 36rem;
-  text-wrap: pretty;
+  max-width: 42rem;
+  /* Keep a wrapped deck to even lines instead of a long line plus a stub. */
+  text-wrap: balance;
 }
 
 .byline {
@@ -590,6 +591,182 @@ a {
   font-size: 0.76rem;
   line-height: 1.4;
   color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------ *
+ * Report dossier: a compact header, paired blocks, and closed
+ * disclosures so the evidence stays on one or two screens.
+ * ------------------------------------------------------------------ */
+
+.titleblock--compact {
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.6rem;
+}
+
+.titleblock--compact h1 {
+  font-size: 2rem;
+}
+
+@media (min-width: 768px) {
+  .titleblock--compact h1 {
+    font-size: 2.6rem;
+  }
+}
+
+.titleblock--compact .deck {
+  font-size: 1.06rem;
+  line-height: 1.45;
+  max-width: 44rem;
+}
+
+.titleblock--compact .byline {
+  margin-top: 1rem;
+  padding-top: 0.7rem;
+}
+
+.report-pair {
+  display: grid;
+  gap: 1.6rem 2rem;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .report-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.report-pair .fig {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.article .pair-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 0;
+  padding: 0;
+}
+
+.article .tight-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.article .tight-list li {
+  margin-bottom: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.article .tight-list li:last-child {
+  margin-bottom: 0;
+}
+
+.disclosure {
+  border-top: 1px solid var(--color-line-strong);
+  padding-top: 0.65rem;
+  margin: 0.2rem 0 1.8rem;
+}
+
+.disclosure summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--color-ink);
+  list-style-position: outside;
+}
+
+.disclosure summary:hover {
+  color: var(--color-link);
+}
+
+.disclosure[open] summary {
+  margin-bottom: 0.9rem;
+}
+
+/* Inline meters: a score, its bar and the thresholds that judged it, in
+   one row, so four scores fit beside the verdict instead of below it. */
+.scorestack {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-width: 15rem;
+}
+
+.score-row {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(6rem, 1fr) 3.1rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.score-row dt {
+  font-size: 0.72rem;
+  color: var(--color-ink);
+}
+
+.score-row dd {
+  margin: 0;
+}
+
+.report-pair > * {
+  min-width: 0;
+}
+
+.report-pair > .span-all {
+  grid-column: 1 / -1;
+}
+
+.score-track {
+  position: relative;
+  height: 8px;
+  background: var(--color-wash);
+  border: 1px solid var(--color-line);
+}
+
+.score-fill {
+  display: block;
+  height: 100%;
+}
+
+.score-fill--ink {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.score-fill--block {
+  background: var(--color-block);
+}
+
+.score-fill--review {
+  background: var(--color-review);
+}
+
+.score-fill--pass {
+  background: var(--color-pass);
+}
+
+.score-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 1px dashed var(--color-line-strong);
+}
+
+.score-row dd.score-value {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table--compact th,
+.data-table--compact td {
+  padding-top: 0.28rem;
+  padding-bottom: 0.28rem;
 }
 
 /* ------------------------------------------------------------------ *
