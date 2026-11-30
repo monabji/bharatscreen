@@ -1,23 +1,9 @@
 import { P, HatchDefs } from "./plot";
+import { CHEM_COLOR, CHEM_OF, type Chem } from "./residues";
 
-type Chem = "nonpolar" | "polar" | "acidic" | "basic" | "stop";
+const CLASS = CHEM_OF;
 
-const CLASS: Record<string, Chem> = {
-  G: "nonpolar", A: "nonpolar", V: "nonpolar", L: "nonpolar", I: "nonpolar",
-  M: "nonpolar", P: "nonpolar", F: "nonpolar", W: "nonpolar",
-  S: "polar", T: "polar", C: "polar", Y: "polar", N: "polar", Q: "polar",
-  D: "acidic", E: "acidic",
-  K: "basic", R: "basic", H: "basic",
-  "*": "stop",
-};
-
-const FILL: Record<Chem, string> = {
-  nonpolar: "#dbe6dc",
-  polar: "#dde4ee",
-  acidic: "#f0e2d6",
-  basic: "#e7dcea",
-  stop: "url(#codon-stop)",
-};
+const FILL: Record<Chem, string> = { ...CHEM_COLOR, stop: "url(#codon-stop)" };
 
 const CODE: Record<string, string> = {
   TTT: "F", TTC: "F", TTA: "L", TTG: "L",
