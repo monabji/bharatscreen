@@ -25,15 +25,37 @@ notifications.
 ## One-time human prerequisites
 
 1. AWS account on the Free Plan, region `ap-south-1` (HT-001).
-2. `aws configure` with a deploy user allowed to create the resources above (HT-003).
-3. `awscli` v2 + `aws-sam-cli`:
-   ```bash
-   sudo pacman -S aws-cli-v2
-   pipx install aws-sam-cli
+2. A deploy IAM user with the policy in [`iam/deploy-policy.json`](iam/deploy-policy.json), then
+   `aws configure` with that user's access key (HT-003). Console steps:
+
+   ```text
+   IAM → Policies → Create policy → JSON → paste iam/deploy-policy.json → name obex-deploy
+   IAM → Users → Create user → obex-deployer → attach policy obex-deploy directly
+   IAM → Users → obex-deployer → Security credentials → Create access key → CLI
+   → download the .csv, then run `aws configure` with it
    ```
-4. Docker running locally (for the pipeline image).
+
+   The policy grants IAM write access because CloudFormation must create the two Lambda execution
+   roles. Treat the key as privileged: keep it out of git, and delete the user after Demo Day.
+3. `awscli` + `aws-sam-cli` on `PATH`:
+   ```bash
+   uv tool install --python 3.12 awscli
+   uv tool install aws-sam-cli
+   # or, on a system with pacman/pipx: sudo pacman -S aws-cli-v2 && pipx install aws-sam-cli
+   ```
+4. Docker running and usable by your user (for the pipeline image):
+   ```bash
+   sudo usermod -aG docker "$USER"   # then log out and back in
+   docker info
+   ```
 5. `python3.12` on `PATH` for `sam build` (the system Python may be newer). If needed:
    `export PATH="$PWD/.venv/bin:$PATH"` after `make setup`.
+
+Preflight the toolchain in one line:
+
+```bash
+aws sts get-caller-identity && sam --version && docker info >/dev/null && echo toolchain-ok
+```
 
 ## Build and deploy
 
