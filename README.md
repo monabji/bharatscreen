@@ -110,11 +110,11 @@ Amplify (Next.js static export)
 One pipeline Lambda, one cold start, no Step Functions in the MVP, no VPC/NAT/EFS/GPU.
 Full contracts: [`ARCHITECTURE.md`](ARCHITECTURE.md). Deploy runbook: [`infra/README.md`](infra/README.md).
 
-## Deploy (Free Tier, ap-south-1)
+## Deploy (Free Tier, ap-southeast-2)
 
 ```bash
 make models
-export AWS_REGION=ap-south-1 ALERT_EMAIL=you@example.com
+export AWS_REGION=ap-southeast-2 ALERT_EMAIL=you@example.com
 cd infra && ./deploy.sh --guided
 ```
 

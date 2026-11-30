@@ -42,7 +42,7 @@ make web    # :3000
 
 ```bash
 make models
-export AWS_REGION=ap-south-1
+export AWS_REGION=ap-southeast-2
 export ALERT_EMAIL=you@example.com
 cd infra && ./deploy.sh --guided
 ```

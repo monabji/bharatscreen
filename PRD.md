@@ -105,7 +105,7 @@ Safety gate: build script `scripts/filter_select_agents.py` drops any HHS/USDA s
 **F7 Benchmark page (`/benchmark`):** static table + confusion matrix nucleotide homology vs ours, false-negative list, methodology note, download CSV.
 **F8 Policy note (`/policy`):** 400-word note: what we screen, what we don't, human-in-loop required, DBT compliance, contact biosafety officer.
 
-Non-functional: Free Tier only, ap-south-1, Amplify hosting, pipeline Lambda 3GB/300s, API Lambda 256MB/10s, no VPC, CloudWatch basic, budget alarm $5, daily job cap 20, async retries 0.
+Non-functional: Free Tier only, ap-southeast-2, Amplify hosting, pipeline Lambda 3GB/300s, API Lambda 256MB/10s, no VPC, CloudWatch basic, budget alarm $5, daily job cap 20, async retries 0.
 
 ## 8. AWS architecture (Free Tier)
 

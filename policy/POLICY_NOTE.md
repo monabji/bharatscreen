@@ -46,8 +46,13 @@ when the baseline calls it clean. Human review remains mandatory.
 
 Obex is designed around the DBT *Regulations and Guidelines for Recombinant DNA Research,
 2017* and the role of the IBSC. It recommends, but does not replace, institutional adoption of a
-screening step for every synthetic DNA order placed by students or labs. The data and service are
-hosted in `ap-south-1` (Mumbai) to keep latency and data residency appropriate for Indian campuses.
+screening step for every synthetic DNA order placed by students or labs. The hosted demonstration
+runs in `ap-southeast-2` (Sydney): that is the Region assigned to this AWS project, and the
+new AWS experience does not permit creating resources in any other Region. Latency from Indian
+campuses to Sydney is roughly 90–120 ms, which is acceptable for an asynchronous job API. An
+institutional deployment handling real student orders should be placed in an India Region
+(`ap-south-1` or `ap-south-2`) so sequence data does not leave the country; the pipeline needs no
+change to move, because the Region is a deploy parameter rather than a code path.
 
 ## 7. Privacy and retention
 

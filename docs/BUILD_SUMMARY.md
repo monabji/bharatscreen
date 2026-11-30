@@ -2,7 +2,7 @@
 
 **Live app:** see `submission/Live-URL.txt` (filled after deploy)
 **Repository:** https://github.com/monabji/obex
-**Region:** `ap-south-1` (Mumbai) · **Mode:** AWS Free Tier, no NAT/VPC/GPU
+**Region:** `ap-southeast-2` (Sydney) · **Mode:** AWS Free Tier, no NAT/VPC/GPU
 
 ## What was built
 

@@ -1,6 +1,6 @@
 # Infrastructure runbook — Obex on AWS Free Tier
 
-One SAM stack in **ap-south-1**, one container image, two Lambdas. No Step Functions, no VPC, no
+One SAM stack in **ap-southeast-2**, one container image, two Lambdas. No Step Functions, no VPC, no
 NAT Gateway, no EFS, no always-on compute. Idle cost is **$0**.
 
 ## What the stack creates
@@ -24,7 +24,7 @@ notifications.
 
 ## One-time human prerequisites
 
-1. AWS account on the Free Plan, region `ap-south-1` (HT-001).
+1. AWS account on the Free Plan, region `ap-southeast-2` (HT-001).
 2. A deploy IAM user with the policy in [`iam/deploy-policy.json`](iam/deploy-policy.json), then
    `aws configure` with that user's access key (HT-003). Console steps:
 
@@ -61,7 +61,7 @@ aws sts get-caller-identity && sam --version && docker info >/dev/null && echo t
 
 ```bash
 make models                     # dataset -> DB -> embeddings -> head -> ONNX int8 (once)
-export AWS_REGION=ap-south-1
+export AWS_REGION=ap-southeast-2
 export ALERT_EMAIL=you@example.com
 export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
 cd infra && ./deploy.sh --guided
@@ -91,11 +91,11 @@ treats a changed table or bucket name as a replacement, not an update.
 **Recommended: new stack, then retire the old one.**
 
 ```bash
-export STACK_NAME=obex AWS_REGION=ap-south-1 ALERT_EMAIL=you@example.com
+export STACK_NAME=obex AWS_REGION=ap-southeast-2 ALERT_EMAIL=you@example.com
 export ALLOWED_ORIGIN=https://main.<app-id>.amplifyapp.com
 cd infra && ./deploy.sh --guided
 # point Amplify's NEXT_PUBLIC_API_URL at the new ApiUrl, redeploy, smoke-test
-aws s3 rm "s3://bharatscreen-data-<account>-ap-south-1" --recursive
+aws s3 rm "s3://bharatscreen-data-<account>-ap-southeast-2" --recursive
 aws cloudformation delete-stack --stack-name bharatscreen
 ```
 
@@ -115,7 +115,7 @@ before closing the old one.
 make test
 make api          # http://localhost:3001/docs
 make smoke        # health -> GFP -> recoded -> PDF
-sam validate --template infra/template.yaml --region ap-south-1
+sam validate --template infra/template.yaml --region ap-southeast-2
 docker build -t obex-bio:local -f infra/Dockerfile.bio .
 docker images obex-bio:local --format '{{.Size}}'
 ```
@@ -131,14 +131,14 @@ docker images obex-bio:local --format '{{.Size}}'
 ## Rollback
 
 ```bash
-aws cloudformation rollback-stack --stack-name obex --region ap-south-1
+aws cloudformation rollback-stack --stack-name obex --region ap-southeast-2
 docker pull "$IMAGE_URI"   # or redeploy a previous tag: IMAGE_TAG=<sha> ./deploy.sh
 ```
 
 ## Teardown (after Demo Day)
 
 ```bash
-aws cloudformation delete-stack --stack-name obex --region ap-south-1
-aws ecr delete-repository --repository-name obex-bio --force --region ap-south-1
-aws s3 rm s3://obex-data-<account>-ap-south-1 --recursive
+aws cloudformation delete-stack --stack-name obex --region ap-southeast-2
+aws ecr delete-repository --repository-name obex-bio --force --region ap-southeast-2
+aws s3 rm s3://obex-data-<account>-ap-southeast-2 --recursive
 ```

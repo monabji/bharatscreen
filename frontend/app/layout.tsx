@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
             </div>
             <div>
-              <p>AWS Free Tier, ap-south-1 (Mumbai).</p>
+              <p>AWS Free Tier, ap-southeast-2 (Sydney).</p>
               <p>Amplify, API Gateway, Lambda, S3, DynamoDB.</p>
               <p>Public, non-hazardous reference fragments only.</p>
               <p>Inputs kept 30 days, never written to logs.</p>
