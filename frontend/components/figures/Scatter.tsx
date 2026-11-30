@@ -42,6 +42,14 @@ export function Scatter() {
         strokeWidth="1"
         strokeDasharray="5 4"
       />
+      <rect
+        x={xOf(0) + 6}
+        y={yOf(1) + 6}
+        width={252}
+        height={66}
+        fill={P.white}
+        opacity="0.9"
+      />
       <text
         className="fig-sans"
         x={xOf(0) + 14}
@@ -68,7 +76,10 @@ export function Scatter() {
           at: xOf(v),
           label: v === 70 ? "70" : String(v),
         }))}
-        yTicks={[0, 0.3, 0.7, 1].map((v) => ({ at: yOf(v), label: v.toFixed(2).replace("0.", ".") }))}
+        yTicks={[0, 0.3, 0.7, 1].map((v) => ({
+          at: yOf(v),
+          label: v === 0 ? "0" : v === 1 ? "1.0" : v.toFixed(1),
+        }))}
         xTitle="DNA identity to the nearest toxin reference (%)"
         yTitle="toxin-like function score"
         gridY
@@ -101,27 +112,14 @@ export function Scatter() {
         0.70 function rule
       </text>
 
-      {/* One leader line to the cluster that carries the argument. */}
-      <line
-        x1={xOf(44)}
-        y1={yOf(0.99)}
-        x2={xOf(60)}
-        y2={yOf(0.93)}
-        stroke={P.review}
-        strokeWidth="1"
-      />
-      <text className="fig-sans" x={xOf(20)} y={yOf(0.99) + 4} fontSize="11.5" fontWeight="600" fill={P.review}>
-        recoded toxins
-      </text>
-
       {restHarmless.map(([x, y], i) => (
         <circle key={`h-${i}`} cx={xOf(x)} cy={yOf(y)} r="2.6" fill={P.muted} opacity="0.35" />
       ))}
 
       <g>
         <circle
-          cx={xOf(2)}
-          cy={yOf(0.04)}
+          cx={M.l + bubbleR + 8}
+          cy={M.t + PH - bubbleR - 8}
           r={bubbleR}
           fill={P.muted}
           fillOpacity="0.16"
@@ -130,8 +128,8 @@ export function Scatter() {
         />
         <text
           className="fig-serif"
-          x={xOf(2)}
-          y={yOf(0.04) + 4.5}
+          x={M.l + bubbleR + 8}
+          y={M.t + PH - bubbleR - 3.5}
           fontSize="12"
           textAnchor="middle"
           fill={P.ink}

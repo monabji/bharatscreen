@@ -88,6 +88,8 @@ export function OrfProfile({ orfs }: { orfs: Orf[] }) {
       {scored.map((orf) => {
         const score = orf.toxinScore ?? 0;
         const tone = score >= 0.7 ? P.block : score >= 0.3 ? P.review : P.inkSoft;
+        const py = yOf(score);
+        const labelY = py < M.t + 16 ? py + 14 : py - 7;
         return (
           <g key={orf.id}>
             <circle
@@ -102,7 +104,7 @@ export function OrfProfile({ orfs }: { orfs: Orf[] }) {
             <text
               className="fig-mono"
               x={xOf(orf.lengthAa) + 8}
-              y={yOf(score) + 3.5}
+              y={labelY}
               fontSize="8.5"
               fill={P.inkSoft}
             >
