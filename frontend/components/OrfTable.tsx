@@ -31,18 +31,18 @@ export function OrfTable({ orfs }: { orfs: Orf[] }) {
                 {orf.id}
               </th>
               <td className="py-2 pr-3 font-data text-[12px] text-ink-soft">
-                {orf.start.toLocaleString()}–{orf.end.toLocaleString()}
+                {orf.start.toLocaleString()} to {orf.end.toLocaleString()}
               </td>
               <td className="py-2 pr-3 font-data text-[12px]">{orf.frame}</td>
               <td className="py-2 pr-3 font-data text-[12px]">{orf.strand}</td>
               <td className="py-2 pr-3 font-data text-[11px] text-ink-soft">
-                {orf.proteinSnippet ?? "—"}
+                {orf.proteinSnippet ?? "n/a"}
               </td>
               <td className="py-2 pr-3 text-right font-data text-[12px] tabular-nums">
                 {orf.lengthAa} aa
               </td>
               <td className="py-2 pr-3 text-right font-data text-[12px] tabular-nums">
-                {typeof orf.toxinScore === "number" ? orf.toxinScore.toFixed(2) : "—"}
+                {typeof orf.toxinScore === "number" ? orf.toxinScore.toFixed(2) : "n/a"}
               </td>
               <td className="py-2 text-right">
                 {orf.scored ? (

@@ -202,7 +202,7 @@ function ReportPageInner() {
         <p className="font-data text-[11px] text-muted">{jobId}</p>
         <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.02em]">Still running</h1>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          No result arrived within six minutes. The job may still be running, or it may have failed.
+          No result arrived within six minutes. The job may still be running, or it failed.
           Check again or start a new screen.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -418,12 +418,12 @@ function ReportPageInner() {
                   <span aria-hidden="true" className="h-2 w-3 bg-block" />≥ 0.70 block range
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="h-2 w-3 bg-review" />0.30–0.70 review range
+                  <span aria-hidden="true" className="h-2 w-3 bg-review" />0.30 to 0.70 review range
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span aria-hidden="true" className="h-2 w-3 bg-line-strong" />below 0.30
                 </span>
-                <span>Arrows point 5′ → 3′</span>
+                <span>Arrows point 5′ to 3′</span>
               </div>
             </div>
             <div className="px-4 py-2">
@@ -457,7 +457,7 @@ function ReportPageInner() {
                         <th scope="row" className="py-2 pr-3 font-data text-[11.5px] font-medium">
                           {hit.hitId}
                         </th>
-                        <td className="py-2 pr-3 font-data text-[11.5px]">{hit.accession || "—"}</td>
+                        <td className="py-2 pr-3 font-data text-[11.5px]">{hit.accession || "n/a"}</td>
                         <td className="py-2 pr-3 text-[11.5px]">{hit.label}</td>
                         <td className="py-2 pr-3 text-right font-data tabular-nums">
                           {formatPct(hit.pctId)}
@@ -482,8 +482,8 @@ function ReportPageInner() {
             <div className="border-b border-line px-4 py-3">
               <h2 className="text-[13.5px] font-semibold">Predicted function</h2>
               <p className="mt-0.5 text-[11px] text-muted">
-                {fn.goTerms.length} GO terms came from annotated neighbours. These are model or
-                neighbour-vote scores, not p-values.
+                {fn.goTerms.length} GO terms came from annotated neighbors. These are model or
+                neighbor-vote scores, not p-values.
               </p>
             </div>
             <div className="px-4 py-4">
@@ -610,7 +610,7 @@ function ReportPageInner() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Length</dt>
-                <dd className="font-data">{input?.lengthNt?.toLocaleString() ?? "—"} nt</dd>
+                <dd className="font-data">{input?.lengthNt?.toLocaleString() ?? "n/a"} nt</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Records</dt>
@@ -622,15 +622,15 @@ function ReportPageInner() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Pipeline</dt>
-                <dd className="font-data">{result.versions?.pipeline ?? "—"}</dd>
+                <dd className="font-data">{result.versions?.pipeline ?? "n/a"}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Dataset</dt>
-                <dd className="font-data">{result.versions?.dataset ?? "—"}</dd>
+                <dd className="font-data">{result.versions?.dataset ?? "n/a"}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Model</dt>
-                <dd className="font-data">{result.versions?.model ?? "—"}</dd>
+                <dd className="font-data">{result.versions?.model ?? "n/a"}</dd>
               </div>
             </dl>
           </section>
@@ -700,14 +700,14 @@ function plainSummary({
     lines.push("No toxin reference in our set matched this sequence at all.");
   } else if (toxinPct < 70) {
     lines.push(
-      `Its closest toxin reference is ${toxinPct.toFixed(1)}% identical. That is below the 70% rule most screens use, so a similarity-only check would pass this sequence.`,
+      `Its closest toxin reference is ${toxinPct.toFixed(1)}% identical. That is below the 70% identity threshold, so a similarity-only check would pass this sequence.`,
     );
   } else if (toxinPct < 95) {
     lines.push(
       `Its closest toxin reference is ${toxinPct.toFixed(1)}% identical, above the 70% review threshold.`,
     );
   } else {
-    lines.push(`It is ${toxinPct.toFixed(1)}% identical to a toxin reference — a direct match.`);
+    lines.push(`It is ${toxinPct.toFixed(1)}% identical to a toxin reference, a direct match.`);
   }
 
   if (verdict === "PASS") {

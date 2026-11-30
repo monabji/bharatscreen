@@ -16,7 +16,7 @@ const steps = [
   {
     n: "1",
     title: "Read the sequence",
-    body: "Every reading frame is translated, so nothing hiding on the reverse strand is skipped.",
+    body: "Every reading frame is translated, so a sequence on the reverse strand is not skipped.",
     tech: "Six frames · ATG to stop · 75 nt minimum",
     color: "bg-base-a",
   },
@@ -68,24 +68,22 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="max-w-3xl">
-        <p className="text-[13px] font-medium text-base-c">Why function, not just identity</p>
+        <p className="text-[13px] font-medium text-base-c">Why function, not DNA identity</p>
         <h1 className="mt-2 text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[48px]">
           Same protein. Different DNA.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-          Obex is a function-level biosecurity screen for academic DNA orders. A DNA order is a
-          purchase order. Any student with a lab account can order a synthetic
-          gene. What arrives is a string of DNA; the question that matters is what protein it
-          builds. A similarity lookup answers a different question —{" "}
-          <em>does this DNA look like something we already hold?</em> — and a recoded sequence can
-          change the letters without changing the protein.
+          Obex is a function-level biosecurity screen for academic DNA orders. Any student with a
+          lab account can order a synthetic gene. A similarity lookup asks whether the DNA looks
+          like a sequence we already hold. The question that matters is what protein the DNA
+          builds, and a recoded sequence can change the letters without changing the protein.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/"
             className="bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
           >
-            Screen a sequence →
+            Screen a sequence
           </Link>
           <Link
             href="/benchmark"
@@ -98,7 +96,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="benchmark-snapshot" className="mt-12">
         <h2 id="benchmark-snapshot" className="text-[24px] font-semibold tracking-[-0.02em]">
-          What that difference costs a DNA-only screen.
+          What a DNA-only screen misses.
         </h2>
         <div className="mt-5 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -181,7 +179,7 @@ export default function AboutPage() {
           </h2>
           <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
             Codon recoding rewrites a gene using different DNA letters for the same amino acids.
-            The sequence becomes unfamiliar to a lookup; the protein does not change at all. This
+            The sequence becomes unfamiliar to a lookup. The protein does not change. This
             is the first record of the recoded cohort against the fragment it was derived from.
           </p>
         </div>
@@ -222,7 +220,7 @@ export default function AboutPage() {
                     {user.who}
                   </p>
                   <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-soft">
-                    &ldquo;{user.line}&rdquo;
+                    &quot;{user.line}&quot;
                   </p>
                 </li>
               ))}
@@ -246,7 +244,7 @@ export default function AboutPage() {
                 ],
                 [
                   "Stated limits",
-                  "Proteins over 400 aa cannot be scored. Family-held-out AUROC is 0.70, so a genuinely novel toxin family can be missed.",
+                  "Proteins over 400 aa cannot be scored. Family-held-out AUROC is 0.70, so a novel toxin family can be missed.",
                 ],
                 [
                   "India aligned",
@@ -268,7 +266,7 @@ export default function AboutPage() {
           href="/"
           className="inline-block bg-ink px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-accent"
         >
-          Screen a DNA sequence →
+          Screen a DNA sequence
         </Link>
       </div>
     </div>

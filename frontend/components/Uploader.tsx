@@ -95,7 +95,7 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
         <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[15px] font-semibold text-ink">Screen a DNA sequence</h2>
           <span className="font-data text-[10px] text-muted">
-            FASTA · 1–20 records · 10,000 nt each
+            FASTA · 1 to 20 records · 10,000 nt each
           </span>
         </div>
 
@@ -184,7 +184,7 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
               disabled={busy}
               className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent disabled:cursor-wait disabled:bg-muted"
             >
-              {busy ? "Starting screen…" : activeSample ? "Screen this sample →" : "Screen sequence →"}
+              {busy ? "Starting screen…" : activeSample ? "Screen this sample" : "Screen sequence"}
             </button>
           </div>
         </div>
@@ -203,7 +203,7 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
             </>
           ) : null}
           <a href="#samples" className="border-b border-line-strong text-muted hover:text-ink">
-            Browse sample sequences ↓
+            Browse sample sequences
           </a>
         </div>
 
