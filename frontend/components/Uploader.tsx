@@ -91,10 +91,10 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
 
   return (
     <div>
-      <form onSubmit={submit}>
-        <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-ink">Screen a DNA sequence</h2>
-          <span className="font-data text-[10px] text-muted">
+      <form onSubmit={submit} className="border-y border-line-strong py-4">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[0.95rem] font-semibold text-ink">Paste a DNA order</h2>
+          <span className="font-mono text-[0.68rem] text-muted">
             FASTA · 1 to 20 records · 10,000 nt each
           </span>
         </div>
@@ -111,24 +111,39 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
             const file = event.dataTransfer.files?.[0];
             if (file) void loadFile(file);
           }}
-          className={`border-2 border-dashed bg-panel p-3 transition-colors ${
-            dragging ? "border-accent bg-accent-soft" : "border-line-strong"
-          }`}
+          className={dragging ? "bg-accent-soft" : ""}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
-            <label htmlFor="fasta" className="text-[13px] font-medium text-ink">
-              {activeSample ? `${activeSample.title} loaded` : "Paste FASTA"}
-            </label>
-            <div className="flex items-center gap-2">
-              <span className="font-data text-[10px] text-muted">
-                {fasta.trim()
-                  ? `${records} record${records === 1 ? "" : "s"} · ${lengthNt.toLocaleString()} nt`
-                  : "No sequence loaded"}
-              </span>
+          <label htmlFor="fasta" className="sr-only">
+            FASTA sequence
+          </label>
+          <textarea
+            id="fasta"
+            ref={textarea}
+            value={fasta}
+            onChange={(event) => {
+              setFasta(event.target.value);
+              setActiveSlug(null);
+            }}
+            rows={7}
+            spellCheck={false}
+            aria-describedby="fasta-help"
+            placeholder={">my_gene\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGG…"}
+            className="field resize-y font-mono text-[0.74rem] leading-5"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p id="fasta-help" aria-live="polite" className="text-[0.74rem] text-muted">
+                {activeSample
+                  ? `${activeSample.title} loaded. Screen it, or replace it with your own order.`
+                  : fasta.trim()
+                    ? `${records} record${records === 1 ? "" : "s"} · ${lengthNt.toLocaleString()} nt`
+                    : "Paste FASTA, drop a file, or load a sample below."}
+              </p>
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="border border-line-strong bg-paper px-3 py-1.5 text-[11px] font-medium text-ink hover:border-ink"
+                className="textlink"
               >
                 Choose file
               </button>
@@ -144,87 +159,52 @@ export function Uploader({ samples }: { samples: SampleSequence[] }) {
                   event.target.value = "";
                 }}
               />
-            </div>
-          </div>
-
-          <textarea
-            id="fasta"
-            ref={textarea}
-            value={fasta}
-            onChange={(event) => {
-              setFasta(event.target.value);
-              setActiveSlug(null);
-            }}
-            rows={8}
-            spellCheck={false}
-            aria-describedby="fasta-help"
-            placeholder={">my_gene\nATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGG…"}
-            className="w-full resize-y border border-line bg-paper px-3 py-2 font-data text-[12px] leading-5 text-ink outline-none focus:border-accent"
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <p id="fasta-help" aria-live="polite" className="text-[11px] text-muted">
-                {activeSample
-                  ? "Sample loaded. Screen it, or replace it with your own order."
-                  : ".fasta .fa .txt / 20 sequences / 10,000 nt each / 50,000 nt total"}
-              </p>
               {fasta ? (
-                <button
-                  type="button"
-                  onClick={clearSequence}
-                  className="border-b border-line-strong text-[11px] text-muted hover:text-ink"
-                >
+                <button type="button" onClick={clearSequence} className="textlink text-muted">
                   Clear
                 </button>
               ) : null}
             </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center gap-2 bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent disabled:cursor-wait disabled:bg-muted"
-            >
+
+            <button type="submit" disabled={busy} className="btn btn--solid">
               {busy ? "Starting screen…" : activeSample ? "Screen this sample" : "Screen sequence"}
             </button>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11.5px]">
-          {example ? (
-            <>
-              <span className="text-muted">No sequence handy?</span>
-              <button
-                type="button"
-                onClick={() => loadSample(example)}
-                className="border border-line-strong bg-paper px-2.5 py-1 text-[11px] font-medium text-ink hover:border-ink"
-              >
-                Load GFP example
-              </button>
-            </>
-          ) : null}
-          <a href="#samples" className="border-b border-line-strong text-muted hover:text-ink">
-            Browse sample sequences
-          </a>
-        </div>
-
         {error ? (
-          <div role="alert" className="mt-3 border-l-4 border-block bg-block-soft px-3 py-2 text-[12.5px]">
-            <p className="font-semibold text-block">{error.code.replaceAll("_", " ")}</p>
-            <p className="mt-0.5 text-ink-soft">{error.message}</p>
+          <div role="alert" className="mt-3 border-l-2 border-block bg-block-soft px-3 py-2">
+            <p className="font-mono text-[0.72rem] font-semibold text-block">
+              {error.code.replaceAll("_", " ")}
+            </p>
+            <p className="mt-0.5 text-[0.8rem] text-ink-soft">{error.message}</p>
             {ERROR_HINTS[error.code] ? (
-              <p className="mt-1 text-[11.5px] text-muted">{ERROR_HINTS[error.code]}</p>
+              <p className="mt-1 text-[0.74rem] text-muted">{ERROR_HINTS[error.code]}</p>
             ) : null}
           </div>
         ) : null}
-
-        <p className="mt-2.5 max-w-2xl text-[11px] leading-relaxed text-muted">
-          Stored under a random job ID for 30 days. Never written to application logs. Screening does
-          not certify safety and never provides design or synthesis guidance.
-        </p>
-        <input type="hidden" name="filename" value={filename} readOnly />
       </form>
 
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.74rem]">
+        {example ? (
+          <>
+            <span className="text-muted">No sequence handy?</span>
+            <button type="button" onClick={() => loadSample(example)} className="textlink">
+              Load the GFP example
+            </button>
+          </>
+        ) : null}
+        <a href="#samples" className="textlink text-muted">
+          Browse samples
+        </a>
+        <span className="text-muted">
+          Stored under a random job ID for 30 days, never written to application logs.
+        </span>
+      </div>
+
       <SampleSequences samples={samples} activeSlug={activeSlug} onLoad={loadSample} />
+
+      <input type="hidden" name="filename" value={filename} readOnly />
     </div>
   );
 }

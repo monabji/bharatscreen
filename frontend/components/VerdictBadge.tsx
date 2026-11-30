@@ -2,90 +2,57 @@ import type { Verdict } from "@/lib/types";
 
 const config = {
   PASS: {
-    title: "PASS",
     detail: "No strong hazard signal found",
-    box: "border-pass bg-pass-soft text-pass",
-    solid: "bg-pass text-white",
+    tone: "v-pass",
+    square: "bg-v-pass",
   },
   REVIEW: {
-    title: "REVIEW",
     detail: "Human review required",
-    box: "border-review bg-review-soft text-review",
-    solid: "bg-review text-white",
+    tone: "v-review",
+    square: "bg-v-review",
   },
   BLOCK: {
-    title: "BLOCK",
     detail: "PI and IBSC sign-off required",
-    box: "border-block bg-block-soft text-block",
-    solid: "bg-block text-white",
+    tone: "v-block",
+    square: "bg-v-block",
   },
 } as const;
 
-function Icon({ verdict }: { verdict: Verdict }) {
-  if (verdict === "PASS") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.2">
-        <path d="M4 12.5 9.2 18 20 6.5" strokeLinecap="square" />
-      </svg>
-    );
-  }
-  if (verdict === "REVIEW") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="2">
-        <path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" />
-        <circle cx="12" cy="12" r="2.8" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.1">
-      <path d="M7.6 3h8.8L21 7.6v8.8L16.4 21H7.6L3 16.4V7.6Z" />
-      <path d="M7 12h10" strokeLinecap="square" />
-    </svg>
-  );
-}
-
+/**
+ * The verdict is set as type, not as a badge: a filled square, the word in a
+ * mono face, and a short line saying who has to act. Colour is never the only
+ * signal.
+ */
 export function VerdictBadge({
   verdict,
   size = "md",
-  animate = false,
   showDetail = true,
 }: {
   verdict: Verdict;
   size?: "sm" | "md" | "lg";
-  animate?: boolean;
   showDetail?: boolean;
+  animate?: boolean;
 }) {
   const item = config[verdict];
-  const padding = size === "lg" ? "px-5 py-3.5" : size === "sm" ? "px-2 py-1" : "px-3 py-2";
-  const text = size === "lg" ? "text-2xl" : size === "sm" ? "text-[11px]" : "text-sm";
+  const word =
+    size === "lg" ? "text-[1.65rem]" : size === "sm" ? "text-[0.72rem]" : "text-[0.95rem]";
   return (
-    <div
-      className={`inline-flex items-center gap-3 border-2 ${item.box} ${padding} ${
-        animate ? "verdict-stamp" : ""
-      }`}
-      style={animate ? { transform: "rotate(-1.2deg)" } : undefined}
-      role="status"
-      aria-label={`Verdict ${item.title}. ${item.detail}.`}
-    >
-      <Icon verdict={verdict} />
-      <span className="flex flex-col leading-tight">
-        <span className={`font-data font-semibold tracking-[0.08em] ${text}`}>{item.title}</span>
-        {showDetail ? (
-          <span className="text-[11px] font-medium opacity-80">{item.detail}</span>
-        ) : null}
-      </span>
+    <div role="status" aria-label={`Verdict ${verdict}. ${item.detail}.`}>
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none ${item.square}`} />
+        <span className={`font-mono font-semibold tracking-[0.1em] ${word} ${item.tone}`}>
+          {verdict}
+        </span>
+      </div>
+      {showDetail ? (
+        <p className="mt-1 pl-[1.15rem] text-[0.78rem] leading-snug text-muted">{item.detail}</p>
+      ) : null}
     </div>
   );
 }
 
-export function VerdictDot({ verdict }: { verdict: Verdict }) {
-  const color =
-    verdict === "PASS" ? "bg-pass" : verdict === "REVIEW" ? "bg-review" : "bg-block";
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden="true" className={`h-2 w-2 ${color}`} />
-      <span className="font-data text-[11px] font-medium">{verdict}</span>
-    </span>
-  );
+export function VerdictWord({ verdict }: { verdict: Verdict }) {
+  const tone =
+    verdict === "PASS" ? "v-pass" : verdict === "REVIEW" ? "v-review" : "v-block";
+  return <span className={`font-mono text-[0.8rem] font-semibold ${tone}`}>{verdict}</span>;
 }
