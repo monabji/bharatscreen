@@ -24,7 +24,7 @@
       "fpr": 0.0189,
       "n": 286
     },
-    "bharatscreen": {
+    "obex": {
       "tp": 74,
       "fp": 114,
       "tn": 98,
@@ -45,7 +45,7 @@
         "recall": 0.0811,
         "fnr": 0.9189
       },
-      "bharatscreen": {
+      "obex": {
         "tp": 74,
         "fp": 1,
         "fn": 0,
@@ -60,7 +60,7 @@
         "REVIEW": 43,
         "BLOCK": 6
       },
-      "bharatscreen": {
+      "obex": {
         "PASS": 98,
         "REVIEW": 113,
         "BLOCK": 75
@@ -4311,15 +4311,15 @@
       "note": "homology 66.3% toxin; function 0.97; GO danger 0.00; homology missed, function caught"
     }
   ],
-  "methodology": "All 286 dataset records were run through the production ORF, MMseqs2 (ungapped prefilter, nucleotide mode), ESM-2 ONNX toxin head, GO kNN and aggregation modules. The homology baseline uses the 70%/95% identity policy commonly applied by synthesis screens: REVIEW at 70%, BLOCK at 95%. Native toxin queries are scored leave-one-out so a sequence cannot match itself; recoded queries are absent from the reference database.",
+  "methodology": "We ran all 286 dataset records through the production ORF, MMseqs2, ESM-2 ONNX toxin, GO kNN, and verdict aggregation modules. MMseqs2 uses an ungapped nucleotide prefilter. The homology baseline marks matches at 70% identity for REVIEW and 95% for BLOCK. Native toxin records use leave-one-out scoring so each record cannot match itself. Recoded records are not in the reference database.",
   "limitations": [
-    "REVIEW is a triage flag, not a hazard call. Long harmless ORFs (>400 aa) cannot be scored by the small model and fail closed to REVIEW, which is why the triage-level false-positive rate is high while BLOCK precision stays high.",
-    "The reference fragments are capped at 1500 nt; many end before a stop codon. Those ORFs are unscored and fail closed to REVIEW, so the triage-level false-positive rate is 53.8% while BLOCK precision stays 0.99.",
-    "The reference set is 286 short public fragments, not all known toxins.",
-    "Native toxin rows were part of model training; the identity-cluster AUROC (0.973) and family-held-out AUROC (0.696) are reported separately. The recoded set tests DNA-level evasion, not novel-family discovery \u2014 an entirely new toxin family can be missed.",
-    "Recoded sequences share a protein with a training toxin; this tests DNA-level homology evasion, not novel-fold discovery.",
-    "A significant homology hit below 70% identity is still visible to a careful analyst; the 70% rule is the policy baseline, not a claim that BLAST finds nothing.",
+    "REVIEW is a triage flag, not a hazard finding. The model cannot score ORFs longer than 400 aa, so it raises those results to REVIEW.",
+    "Reference fragments are at most 1,500 nt, and many end before a stop codon. Unscored ORFs raise the result to REVIEW. This produces a 53.8% false-positive rate at the triage level; BLOCK precision is 0.99.",
+    "The reference set contains 286 short public fragments. It does not cover all known toxins.",
+    "Native toxin records were included in model training. We report identity-cluster AUROC (0.973) separately from family-held-out AUROC (0.696). The recoded set tests whether the model catches DNA-level homology evasion. It does not test discovery of new toxin families.",
+    "Recoded records encode proteins found in the training set. They test DNA-level homology evasion, not discovery of new protein folds.",
+    "Analysts can see significant homology matches below 70% identity. The 70% threshold is the baseline policy, not a claim that BLAST finds no match.",
     "Short fragments and multi-domain proteins can produce noisy ORFs.",
-    "Small model, CPU inference, advisory output only; human review is mandatory."
+    "The model is small and runs on CPU. Results are advisory, and human review is required."
   ]
 }

@@ -112,10 +112,16 @@ def aggregate(
     elif max_toxin_pct >= TOXIN_HIT_REVIEW_PCT:
         reasons.append(f"Homology identity to a toxin reference is {max_toxin_pct:.1f}% (review band).")
     elif max_toxin_pct >= 40.0:
-        reasons.append(
-            f"Homology identity to a toxin reference is {max_toxin_pct:.1f}% — below the 70% rule, "
-            "so a similarity-only screen would miss it; the composite score enters the review band."
-        )
+        if risk >= BLOCK_THRESHOLD:
+            reasons.append(
+                f"Homology identity to a toxin reference is {max_toxin_pct:.1f}% — below the 70% rule, "
+                "so a similarity-only screen would miss it. The function evidence is what blocks it."
+            )
+        else:
+            reasons.append(
+                f"Homology identity to a toxin reference is {max_toxin_pct:.1f}% — below the 70% rule, "
+                "so a similarity-only screen would miss it; the composite score enters the review band."
+            )
     elif max_pct >= TOXIN_HIT_REVIEW_PCT:
         reasons.append(
             f"Homology top hit is {max_pct:.1f}% identity but not to a toxin reference."
@@ -123,7 +129,7 @@ def aggregate(
     else:
         reasons.append(
             f"Homology max toxin identity is {max_toxin_pct:.1f}% — "
-            "a similarity-only screen would miss this sequence."
+            "no toxin reference matched, so the function score carries this decision."
         )
 
     if risk >= BLOCK_THRESHOLD:

@@ -12,17 +12,18 @@ Pre-flight: `make preflight` and open these tabs:
 5. `http://localhost:3000/policy`
 6. `benchmark.csv` and the latest PDF open in a viewer
 
-## 0:00–0:25 — The campus lab problem
+## 0:00–0:25 — The problem, with a student in it
 
-> "In an Indian university lab, a student can order any gene online. The usual check is a BLAST hit
-> against a US select-agent list. If the DNA is recoded, the protein is the same but the identity
-> drops below 70%, and the order looks clean."
+> "A second-year biotech student can order a synthetic gene from a website the way you order a book.
+> Her college has no software that checks what that DNA would build. What exists is a database
+> lookup: does this DNA look like something dangerous we already know? Rewrite the DNA without
+> changing the protein, and the lookup says clean."
 
-Show the landing page. Point at the two worked examples, not the upload box.
+Show the landing page. Point at **Same protein, recoded DNA → BLOCK**, not the upload box.
 
 ## 0:25–0:50 — Safe sequence: PASS
 
-Click **Safe fluorescent protein**. The cached report opens instantly.
+Click **Harmless fluorescent protein**. The cached report opens instantly.
 
 > "GFP. ORF found, 238 amino acids. No toxin homology, function score 0.05. PASS — and the PDF is
 > one page for the PI."
@@ -31,23 +32,22 @@ Point at: verdict, toxin score, ORF table, the advisory line ("a PASS is not cle
 
 ## 0:50–1:25 — Recoded toxin: BLOCK
 
-Back, click **Recoded toxin fragment**.
+Back, click **Same protein, recoded DNA**.
 
 > "This is the same phospholipase protein, codon-shuffled. DNA identity to the known fragment is
-> 63.3% — below the 70% rule, so a similarity screen passes it. BharatScreen translates the ORF,
+> 63.3% — below the 70% rule, so a similarity screen passes it. Obex translates the ORF,
 > sees phospholipase A2 function at 0.99, and blocks it."
 
-Point at the 63.3% homology row, the 0.99 toxin score, the GO term, and the reason line
-"a similarity-only screen would miss this sequence." Click **Download one-page PDF**; show the
-header, verdict, accession, disclaimer.
+Point at the **In plain English** block first, then the 63.3% DNA row, the 0.99 toxin score and the
+GO term. Then click **Download one-page PDF**; show the header, verdict, accession, disclaimer.
 
 ## 1:25–2:00 — Benchmark: the proof
 
 Click **Benchmark**.
 
 > "We ran all 286 public fragments through the same code. The 70% homology baseline missed 39% of
-> toxin records and 13 of 20 recoded sequences. BharatScreen missed zero. BLOCK-only precision is
-> 0.97, and the page publishes its limitations: small model, short fragments, a significant hit
+> toxin records and 13 of 20 recoded sequences. Obex missed zero. BLOCK-only precision is
+> 0.99, and the page publishes its limitations: small model, short fragments, a significant hit
 > below 70% is still visible to an analyst."
 
 Scroll to one case-study card and the confusion matrices. Do not skip the limitations box.
@@ -57,18 +57,19 @@ Scroll to one case-study card and the confusion matrices. Do not skip the limita
 > "Amplify serves a static Next.js app. API Gateway calls an API Lambda that validates the FASTA,
 > writes an idempotent job to DynamoDB, and invokes one pipeline Lambda asynchronously. That
 > container runs MMseqs2 and an int8 ONNX ESM-2 model, commits the verdict before writing the PDF,
-> and stores results in S3. Two Lambda sizes, one image, no NAT, no GPU. The daily cap is 50 jobs
+> and stores results in S3. Two Lambda sizes, one image, no NAT, no GPU. The daily cap is 20 jobs
 > and the budget alarms are $5 and $10."
 
 Show `infra/README.md` or the architecture block in `docs/BUILD_SUMMARY.md` for five seconds.
 
 ## 2:35–3:00 — Impact and ask
 
-> "Five hundred-plus Indian bio-labs order DNA with no local screen. BharatScreen gives them a
-> two-minute, explainable first pass mapped to DBT 2017 and IBSC review. It is defensive, advisory,
-> and it never helps design an agent. We want one campus pilot before Demo Day."
+> "Hundreds of Indian university bio-labs order DNA, and few have a local, protein-level check.
+> Obex gives them a first pass in under three minutes, mapped to DBT 2017 and the IBSC review. It is
+> defensive, advisory, and it never helps design an agent. We want one campus pilot before
+> Demo Day."
 
-If time remains, click **Run live through the pipeline** on the recoded report and let it run while
+If time remains, click **Run this sequence live** on the recoded report and let it run while
 thanking the judges. Never wait on it live.
 
 ## Contingency

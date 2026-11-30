@@ -1,7 +1,7 @@
-# Build Summary — BharatScreen
+# Build Summary — Obex
 
 **Live app:** see `submission/Live-URL.txt` (filled after deploy)
-**Repository:** https://github.com/monabji/bharatscreen
+**Repository:** https://github.com/monabji/obex
 **Region:** `ap-south-1` (Mumbai) · **Mode:** AWS Free Tier, no NAT/VPC/GPU
 
 ## What was built
@@ -19,7 +19,7 @@ API Gateway HTTP API  ($default stage, 10 rps / 20 burst)
    ▼
 API Lambda (zip, 256 MB / 10 s)
    │  validate FASTA · content hash · idempotency transaction · daily cap
-   ├──▶ DynamoDB  bharatscreen-jobs   (jobs, IDEM#, HASH#, DAILY#, TTL 30d)
+   ├──▶ DynamoDB  obex-jobs   (jobs, IDEM#, HASH#, DAILY#, TTL 30d)
    ├──▶ S3        uploads/{jobId}.fasta
    └──▶ async invoke
           ▼
@@ -77,7 +77,7 @@ runtime benchmark compute (latency/cost), an LLM in scoring or wording (non-dete
 | Toxin head AUROC (stratified, near-duplicate leakage) | 0.986 |
 | Toxin head precision / recall (identity-cluster CV) | 0.898 / 0.815 |
 | Recoded false-negative rate (model) | **0.0** (0/20) |
-| Benchmark (286 records) | homology FNR **39.2%** · BharatScreen FNR **0.0%** |
+| Benchmark (286 records) | homology FNR **39.2%** · Obex FNR **0.0%** |
 | Recoded missed by homology | **13/20** |
 | Case studies (homology clean, function ≥0.70) | **13** |
 | BLOCK-only precision / recall | **0.99 / 1.00** |

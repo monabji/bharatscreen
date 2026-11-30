@@ -69,7 +69,7 @@ export function BenchmarkTable({ rows }: { rows: BenchmarkRow[] }) {
               <th scope="col" className="px-3 py-2 font-medium">Sequence</th>
               <th scope="col" className="px-2 py-2 font-medium">Cohort</th>
               <th scope="col" className="px-2 py-2 font-medium">Homology</th>
-              <th scope="col" className="px-2 py-2 font-medium">BharatScreen</th>
+              <th scope="col" className="px-2 py-2 font-medium">Obex</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">Homology %</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">Toxin</th>
               <th scope="col" className="px-3 py-2 font-medium">Note</th>

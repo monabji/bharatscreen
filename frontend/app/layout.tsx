@@ -20,16 +20,16 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BharatScreen — function-level biosecurity screening",
-    template: "%s — BharatScreen",
+    default: "Obex — function-level biosecurity screening for DNA orders",
+    template: "%s | Obex",
   },
   description:
-    "Paste a DNA order and get a PASS, REVIEW or BLOCK biosecurity report in minutes. Function-level screening for Indian university labs. Advisory only.",
-  metadataBase: new URL("https://bharatscreen.example"),
+    "Paste a DNA sequence and get a one-page PASS, REVIEW or BLOCK report for your PI or campus biosafety committee. Built for Indian university labs. Advisory only.",
+  metadataBase: new URL("https://obex.example"),
   openGraph: {
-    title: "BharatScreen — function-level biosecurity screening",
+    title: "Obex — function-level biosecurity screening for DNA orders",
     description:
-      "Homology misses recoded sequences. BharatScreen adds a function layer for Indian university labs.",
+      "Obex is a function-level biosecurity screen for Indian university labs: paste a DNA sequence, see what protein it builds, and get an advisory PASS, REVIEW or BLOCK report.",
     type: "website",
   },
 };
@@ -47,14 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SafetyBanner />
         <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <Link href="/" className="group flex items-center gap-2.5" aria-label="BharatScreen home">
+            <Link href="/" className="group flex items-center gap-2.5" aria-label="Obex home">
               <span aria-hidden="true" className="grid grid-cols-2 gap-[3px]">
                 <span className="h-2 w-2 bg-base-a" />
                 <span className="h-2 w-2 bg-base-c" />
                 <span className="h-2 w-2 bg-base-g" />
                 <span className="h-2 w-2 bg-base-t" />
               </span>
-              <span className="text-[17px] font-semibold tracking-tight">BharatScreen</span>
+              <span className="text-[17px] font-semibold tracking-tight">Obex</span>
             </Link>
             <SiteNav />
           </div>
@@ -63,22 +63,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-24 border-t border-line bg-panel">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-[13px] leading-relaxed text-muted sm:grid-cols-3 sm:px-6">
             <div>
-              <p className="font-medium text-ink">BharatScreen</p>
+              <p className="font-medium text-ink">Obex</p>
               <p className="mt-2 max-w-xs">
-                Function-level biosecurity screening for academic DNA orders. Built for Indian
-                university labs, aligned to DBT 2017 and IBSC review.
+                A first-pass safety check for DNA orders at Indian university labs. Built around
+                DBT 2017 guidance and the campus biosafety committee review path.
               </p>
             </div>
             <div className="font-data text-[11px] leading-6">
-              <p>Public non-hazardous fragments only</p>
-              <p>BSL1 and BSL2-demo data</p>
-              <p>30-day job retention</p>
-              <p>No sequence content in logs</p>
+              <p>AWS Free Tier · ap-south-1 (Mumbai)</p>
+              <p>Amplify · API Gateway · Lambda · S3 · DynamoDB</p>
+              <p>Public, non-hazardous reference fragments</p>
+              <p>30-day retention · no sequence content in logs</p>
             </div>
             <div className="sm:text-right">
               <p className="font-medium text-ink">Advisory, not clearance</p>
               <p className="mt-2">
-                Every REVIEW or BLOCK needs a PI and Institutional Biosafety Committee sign-off.
+                A PI and the Institutional Biosafety Committee must review every REVIEW or BLOCK.
               </p>
               <Link
                 href="/policy"

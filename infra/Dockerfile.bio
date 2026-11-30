@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# BharatScreen pipeline runtime — ONNX Runtime, NumPy, MMseqs2, fpdf2. No PyTorch.
+# Obex pipeline runtime — ONNX Runtime, NumPy, MMseqs2, fpdf2. No PyTorch.
 # One image, one handler: pipelines.pipeline.run_handler.
 FROM public.ecr.aws/lambda/python:3.12
 
@@ -29,8 +29,8 @@ COPY models ${LAMBDA_TASK_ROOT}/models
 COPY datasets/v1 ${LAMBDA_TASK_ROOT}/datasets/v1
 COPY policy ${LAMBDA_TASK_ROOT}/policy
 
-ENV BHARATSCREEN_MODEL_DIR=${LAMBDA_TASK_ROOT}/models/v1 \
-    BHARATSCREEN_DATASET_DIR=${LAMBDA_TASK_ROOT}/datasets/v1 \
+ENV OBEX_MODEL_DIR=${LAMBDA_TASK_ROOT}/models/v1 \
+    OBEX_DATASET_DIR=${LAMBDA_TASK_ROOT}/datasets/v1 \
     MMSEQS_BIN=/opt/mmseqs/bin/mmseqs \
     PIPELINE_VERSION=1.0.0
 

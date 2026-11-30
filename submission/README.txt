@@ -1,4 +1,4 @@
-BharatScreen - function-level biosecurity screening for Indian university labs
+Obex - function-level biosecurity screening for Indian university labs
 
 Read me first:
   - Idea-Brief.pdf      problem, users, solution, evidence, impact

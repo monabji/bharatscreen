@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — BharatScreen
+# ARCHITECTURE.md — Obex
 
 **Status:** v2.2 concise · frozen
 **Scope:** Round 1 MVP + Demo Day
@@ -164,7 +164,7 @@ Job-level `error.code` may also be `INVOKE_FAILED`, `INVOKE_LOST`, or `STALE_TIM
 
 ### DynamoDB
 
-Table `bharatscreen-jobs`, on-demand, TTL enabled.
+Table `obex-jobs`, on-demand, TTL enabled.
 
 | Key | Value | TTL |
 |---|---|---|
@@ -328,3 +328,4 @@ Gates: image <1.5 GB / cold start <15 s; ESM2 AUROC ≥0.88; recoded <70% nt ide
 `sam build && sam deploy --guided` in `ap-south-1`; `make seed`; `make smoke`. Amplify builds `frontend/` from `main`.
 
 Key env: `JOBS_TABLE`, `DATA_BUCKET`, `MODEL_VERSION`, `DATASET_VERSION`, `PIPELINE_VERSION`, `GIT_SHA`, `PIPELINE_FUNCTION_NAME`, `PUBLIC_API_BASE_URL`, `DAILY_JOB_CAP=20`, `SCREENING_ENABLED`, `MAX_ORFS=20`, `MAX_SEQ_NT=10000`, `MAX_TOTAL_NT=50000`, `ALLOWED_ORIGIN`.
+Local pipeline overrides: `OBEX_VAR_DIR`, `OBEX_MODEL_DIR`, `OBEX_DATASET_DIR`, `OBEX_ESM_MODEL` — see `.env.example`.

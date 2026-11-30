@@ -1,4 +1,4 @@
-# PRD: BharatScreen — Function-Level Biosecurity Screening for Academic DNA Synthesis
+# PRD: Obex — Function-Level Biosecurity Screening for Academic DNA Synthesis
 
 **Hackathon:** Techfest IIT Bombay Campus to Cloud sponsored by AWS
 **Submission deadline:** Nov 30, 2026, 11:59 PM IST | **Demo Day:** Dec 17, 2026
@@ -7,11 +7,14 @@
 
 ## 1. One-line pitch
 
-> Upload a DNA order, get a function-level biosecurity report in 2 minutes — built for Indian university labs.
+> Upload a DNA order, get a function-level biosecurity report in under three minutes — built for Indian university labs.
 
 Function, not just sequence similarity. If a sequence *looks* new but *behaves* like a toxin, we flag it.
 
-Mirrors: SafeFold (UK AI Agent Hackathon 2026, 1st place). Same pipeline — ORF → structure-aware similarity → GO + toxin classifier → report. New: Indian pathogen/toxin set, public benchmark, India-specific safety policy.
+Related work: SafeFold (UK AI Agent Hackathon 2026, 1st place) established the shape of a
+function-level biosecurity screen — ORF → similarity → GO + toxin classifier → report. This project
+is our own implementation of that shape for the Indian context: an Indian pathogen/toxin reference
+set, a published benchmark, an India-specific safety policy, and a Free-Tier deployment.
 
 ## 2. Why this wins this hack
 
@@ -20,7 +23,7 @@ Mirrors: SafeFold (UK AI Agent Hackathon 2026, 1st place). Same pipeline — ORF
 | **Bharat Impact 30%** | Positioned for 500+ Indian university bio/iGEM labs that order oligos/genes with zero screening today. Story: "IIT lab student pastes a gene, stops a risky order before it is synthesized." Aligns to DBT guidelines + Campus to Cloud theme. |
 | **Working AWS Build 25%** | Live serverless app on Free Tier, stays up till Demo Day. Amplify + API Gateway + two Lambdas (API + async pipeline) + S3 + DynamoDB + ECR. Real pipeline, not slides. |
 | **Innovation 25%** | Nucleotide homology (BLAST-class) misses recoded threats. We add structure-aware nearest-fold similarity + GO + toxin ML. Benchmark shows false-negatives homology misses, we catch. |
-| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → nucleotide homology says "clean", BharatScreen says "BLOCK — toxin-like function and structure". Plus downloadable policy-facing PDF. |
+| **Demo & Storytelling 20%** | 3-min flow: safe sequence → PASS, recoded toxin fragment → nucleotide homology says "clean", Obex says "BLOCK — toxin-like function and structure". Plus downloadable policy-facing PDF. |
 
 ## 3. Problem & user
 
@@ -35,7 +38,7 @@ Secondary: iGEM teams, campus synthesis facilities.
 User stories:
 1. As a student, I paste FASTA / upload `.fasta/.txt` (<10kb) and get PASS / REVIEW / BLOCK in <3 min so I can attach it to my order form.
 2. As a PI, I download a 1-page PDF report with ORFs, top GO terms, toxin score, homology result, and reason, so I can sign off.
-3. As a judge, I open `/benchmark` and see homology vs BharatScreen false-negative table on Indian subset, so I believe function > similarity.
+3. As a judge, I open `/benchmark` and see homology vs Obex false-negative table on Indian subset, so I believe function > similarity.
 
 ## 4. Goals / Non-goals / Success
 
@@ -149,7 +152,7 @@ Add `SAFETY.md` + in-UI banner.
 
 ## 11. UX pages (3 primary + policy)
 
-1. `/` — hero: "Paste DNA, know its function." Upload box + cached example buttons [Safe GFP] [Recoded toxin demo] + verdict card.
+1. `/` — hero: "Screen a DNA order.", eyebrow "Biosecurity screening for Indian university labs"; upload box + two labelled samples + verdict cards. The argument, benchmark snapshot and recoding explainer live at `/about`.
 2. `/report?job=<id>` — ORFs, scores, verdict, download PDF. Query param because the app is a static export.
 3. `/benchmark` + `/policy` — tables, false-negative analysis, note.
 

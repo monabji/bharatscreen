@@ -1,4 +1,4 @@
-"""Curated accession groups for the BharatScreen v1 dataset.
+"""Curated accession groups for the Obex v1 dataset.
 
 Everything here is an allow-list: a fixed set of UniProt families, organisms, genes and explicit
 accessions. There is no free-text pathogen search, and the build freezes the resolved accessions

@@ -1,19 +1,21 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# BharatScreen
+# Obex
 
 **Function-level biosecurity screening for academic DNA synthesis.**
 Paste a DNA order, get a PASS / REVIEW / BLOCK report in under three minutes — built for Indian
 university labs.
 
-> **Advisory only.** BharatScreen is a defensive screening tool. It cannot design, optimize, or
+*Obex* is Latin for the bolt that holds a door shut — the check between a sequence and a synthesis order.
+
+> **Advisory only.** Obex is a defensive screening tool. It cannot design, optimize, or
 > synthesize biological agents, and it never clears a sequence for use. Every REVIEW or BLOCK
 > requires PI and Institutional Biosafety Committee sign-off. Read [`SAFETY.md`](SAFETY.md) first.
 
 ## Why
 
 Any student can order synthetic DNA. The usual check is a BLAST hit against a US select-agent
-list, which misses codon-recoded sequences, novel variants, and India-relevant hazards. BharatScreen
+list, which misses codon-recoded sequences, novel variants, and India-relevant hazards. Obex
 adds a **function** layer: ORFs are translated, embedded with a small protein language model,
 scored for toxin-like function and GO terms, and combined with a DNA homology baseline into one
 explainable verdict.
@@ -35,7 +37,7 @@ explainable verdict.
 
 ### Benchmark (286 records, same production modules)
 
-| | Homology baseline (70 %) | BharatScreen |
+| | Homology baseline (70 %) | Obex |
 |---|---:|---:|
 | False-negative rate | 39.2 % | **0.0 %** |
 | Recoded missed | 13 / 20 | **0 / 20** |
@@ -59,7 +61,8 @@ make web            # http://localhost:3000
 
 Demo pages:
 
-- `/` — upload or paste, two cached worked examples
+- `/` — screening tool plus two sample sequences that load into it
+- `/about` — why function screening matters, benchmark snapshot and pipeline
 - `/report?example=gfp` — cached PASS report + PDF
 - `/report?example=recoded-toxin` — cached BLOCK report + PDF
 - `/benchmark`, `/policy`
@@ -122,7 +125,7 @@ deploy is queued in [`HUMAN_TASKS.md`](HUMAN_TASKS.md); the local demo is alread
 ## Repository layout
 
 ```text
-frontend/            Next.js static export (4 pages, cached examples)
+frontend/            Next.js static export (5 pages, cached samples)
 api/                 Shared API service + local FastAPI server + Lambda handler
 pipelines/
   common/            limits, FASTA validation, hashing

@@ -20,7 +20,7 @@ from pipelines.common.config import ROOT
 CACHE = ROOT / "datasets" / "cache"
 UNIPROT = "https://rest.uniprot.org/uniprotkb"
 NCBI = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-EMAIL = os.environ.get("NCBI_EMAIL", "bharatscreen@example.org")
+EMAIL = os.environ.get("NCBI_EMAIL", "obex@example.org")
 API_KEY = os.environ.get("NCBI_API_KEY", "").strip()
 
 UNIPROT_FIELDS = ",".join(
@@ -125,7 +125,7 @@ _ncbi_throttle.last = 0.0
 
 
 def _ncbi_params() -> dict[str, str]:
-    params = {"tool": "bharatscreen", "email": EMAIL}
+    params = {"tool": "obex", "email": EMAIL}
     if API_KEY:
         params["api_key"] = API_KEY
     return params

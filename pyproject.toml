@@ -1,5 +1,5 @@
 [project]
-name = "bharatscreen"
+name = "obex"
 version = "0.1.0"
 description = "Function-level biosecurity screening for academic DNA synthesis"
 requires-python = ">=3.12"

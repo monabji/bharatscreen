@@ -64,7 +64,7 @@ def render_report(
     pdf.set_fill_color(20, 22, 15)
     pdf.set_text_color(244, 241, 232)
     pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 9, "BHARATSCREEN", fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 9, "OBEX", fill=True, new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 22, 15)
     pdf.set_font("Helvetica", "", 8)
     pdf.cell(
@@ -232,8 +232,8 @@ def render_report(
         context = (
             f"Benchmark context: {summary.get('n', '?')} public records; the 70% homology rule "
             f"missed {summary.get('recoded_missed_by_homology', '?')} of "
-            f"{summary.get('recoded_total', '?')} recoded sequences; BharatScreen missed "
-            f"{summary.get('recoded_missed_by_bharatscreen', '?')}."
+            f"{summary.get('recoded_total', '?')} recoded sequences; Obex missed "
+            f"{summary.get('recoded_missed_by_obex', '?')}."
         )
         pdf.set_font("Helvetica", "B", 7.5)
         pdf.multi_cell(0, 3.6, _ascii(context), new_x="LMARGIN", new_y="NEXT")

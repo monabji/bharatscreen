@@ -1,0 +1,1 @@
+{"source":"benchmark.csv","sourceSha256":"6136ec838629e09b4a118e445b05ab24d7e2b113b9ddf37a7c01c41c17bb0ae1","harmless":212,"flagged":114,"triageFpr":0.538,"scorable":{"n":102,"flagged":4,"fpr":0.039},"unscorable":{"n":110,"flagged":110,"fpr":1.0}}

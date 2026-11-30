@@ -30,7 +30,7 @@ async function parseError(response: Response): Promise<ApiClientError> {
 
 function getClientId(): string {
   if (typeof window === "undefined") return "server";
-  const key = "bharatscreen.client_id";
+  const key = "obex.client_id";
   let value = window.localStorage.getItem(key);
   if (!value) {
     value = crypto.randomUUID();
@@ -41,7 +41,7 @@ function getClientId(): string {
 
 function rotateClientId(): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem("bharatscreen.client_id", crypto.randomUUID());
+  window.localStorage.setItem("obex.client_id", crypto.randomUUID());
 }
 
 export async function createJob(
@@ -68,7 +68,7 @@ export async function createJob(
     throw new ApiClientError(
       "NETWORK",
       0,
-      "Could not reach the screening service. Check that the API is running.",
+      "The live screening service is unreachable right now.",
     );
   }
   if (!response.ok) {

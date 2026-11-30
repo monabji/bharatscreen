@@ -4,7 +4,7 @@ PY := .venv/bin/python
 PIP := uv pip install --python $(PY)
 
 help:
-	@echo "BharatScreen targets"
+	@echo "Obex targets"
 	@echo "  make setup        create .venv, install Python + frontend deps, fetch MMseqs2"
 	@echo "  make test         run pytest"
 	@echo "  make lint         ruff + eslint"
@@ -62,6 +62,7 @@ bench:
 	$(PY) -m pipelines.benchmark.run
 	$(PY) -m pipelines.benchmark.examples
 	cp benchmark.csv frontend/public/data/benchmark.csv
+	$(PY) scripts/build_chart_data.py
 
 api:
 	$(PY) -m uvicorn api.local_server:app --reload --port 3001

@@ -14,13 +14,13 @@ ls docs/out
 ## Assemble the folder
 
 ```text
-BharatScreen-Round1/
+Obex-Round1/
   Idea-Brief.pdf
   Build-Summary.pdf
   Policy-Note.pdf
   Benchmark.csv                 # cp benchmark.csv
   Live-URL.txt                  # after deploy: the Amplify URL + API health URL
-  Repo-link.txt                 # https://github.com/monabji/bharatscreen
+  Repo-link.txt                 # https://github.com/monabji/obex
   Demo-Video.mp4                # <3 min, human voice
   README.txt                    # 5-line orientation and local run command
 ```
@@ -49,7 +49,7 @@ cd infra && ./deploy.sh --guided
 
 Then:
 
-1. Amplify Console → connect `monabji/bharatscreen` → branch `main` → build with
+1. Amplify Console → connect `monabji/obex` → branch `main` → build with
    [`amplify.yml`](../amplify.yml).
 2. Set `NEXT_PUBLIC_API_URL` to the `ApiUrl` stack output.
 3. Set `AllowedOrigin` to the Amplify domain and redeploy the stack.
@@ -58,7 +58,7 @@ Then:
 
 ## Drive upload (human)
 
-1. Create `BharatScreen-Round1` in Google Drive.
+1. Create `Obex-Round1` in Google Drive.
 2. Upload the eight files above.
 3. Share → "Anyone with the link" → Viewer.
 4. Paste the link into the Techfest portal (HT-006).

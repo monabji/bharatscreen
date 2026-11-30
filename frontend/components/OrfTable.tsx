@@ -4,7 +4,7 @@ export function OrfTable({ orfs }: { orfs: Orf[] }) {
   if (!orfs.length) {
     return (
       <p className="border border-line bg-panel px-4 py-3 text-sm text-muted">
-        No ORF of at least 75 nt was found. Screening is inconclusive and the verdict is REVIEW.
+        No ORF of at least 75 nt was found. The screen is inconclusive, so the verdict is REVIEW.
       </p>
     );
   }

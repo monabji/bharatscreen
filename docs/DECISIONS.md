@@ -1,4 +1,4 @@
-# Architecture decisions — BharatScreen
+# Architecture decisions — Obex
 
 One line per decision. Newest last. Product scope lives in `PRD.md`; technical contracts in
 `ARCHITECTURE.md`; safety rules in `SAFETY.md` (authoritative).
@@ -35,3 +35,5 @@ One line per decision. Newest last. Product scope lives in `PRD.md`; technical c
 | 2026-11-29 | The cached recoded example publishes its FASTA | It is checked-in, public, non-hazardous demo data; SAFETY's "never published" rule applies to user uploads, not the published demo set |
 | 2026-11-29 | MMseqs2 is pinned to release 20-ae60e | Reproducible image and DB format; no moving `latest` |
 | 2026-11-29 | Truncated ORFs (no stop at the input boundary) are unscored and force REVIEW | A missing stop means the C-terminal domain may be absent; scoring it could under-call a toxin. The dataset's 1500-nt fragments make this fail-closed path common (triage FPR is published) |
+| 2026-11-30 | Home is the screening tool plus two cached samples; the argument, benchmark snapshot and recoding explainer live at `/about` | Keeps upload and verdict interaction above the fold; the narrative keeps a stable, linkable URL |
+| 2026-11-30 | Product and repository renamed `BharatScreen` → `Obex` | Latin *obex* is the bolt that holds a door shut, and the obex is the anatomical pinch-point where one channel becomes another — the gate before synthesis. Drops the generic "Screen" and the sarkari "Bharat" prefix. Every AWS resource moves to `obex-*`, so the next deploy is a **new stack**; see `infra/README.md` for the migration order |

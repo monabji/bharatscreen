@@ -3,35 +3,35 @@ import Link from "next/link";
 const clauses = [
   {
     title: "What this tool is",
-    body: "BharatScreen accepts a short, public, non-hazardous DNA sequence and returns an advisory PASS, REVIEW or BLOCK report. It finds open reading frames, compares them with a public reference set, scores protein function with a small language model and GO-term neighbour voting, and combines the evidence with fixed rules. Scores are deterministic; no language model produces or edits a verdict.",
+    body: "Obex screens DNA submitted in FASTA format and returns an advisory PASS, REVIEW, or BLOCK report. It finds open reading frames, compares the sequence with public references, and scores predicted protein function. Fixed rules combine these signals. Scores and verdicts are deterministic. A language model does not write or change them.",
   },
   {
     title: "Advisory, not clearance",
-    body: "A PASS is not a safety certificate and is not permission to order, synthesize or use a sequence. Every REVIEW or BLOCK must be reviewed by the Principal Investigator and the Institutional Biosafety Committee before any order or experiment. BharatScreen is one input to that review, not a replacement for it.",
+    body: "A PASS is not a safety certificate or permission to order, synthesize, or use a sequence. The Principal Investigator and Institutional Biosafety Committee must review every REVIEW or BLOCK before an order or experiment. Obex supports that review but does not replace it.",
   },
   {
     title: "What is screened",
-    body: "Six-frame ORF detection (ATG to stop, 75 nt minimum, at most 20 ORFs reported); DNA homology against 286 public non-hazardous fragments with MMseqs2; protein-function scoring with ESM-2 35M, a calibrated toxin head, GO-term kNN and a nearest-fold proxy. Any unscored ORF, truncated ORF list, or failed branch forces REVIEW and can never produce PASS.",
+    body: "The pipeline searches six reading frames for ORFs from ATG to a stop codon. It reports ORFs of at least 75 nt, up to a maximum of 20. MMseqs2 compares DNA against 286 public, non-hazardous fragments. ESM-2 35M, a calibrated toxin model, GO-term neighbor voting, and a nearest-fold proxy score predicted protein function. An unscored ORF, a truncated ORF list, or a failed pipeline branch raises the verdict to REVIEW and prevents PASS.",
   },
   {
     title: "What is not screened",
-    body: "No full select-agent genome, no full holotoxin, no BSL-3/4 organism and no live high-risk data is hosted. The dataset is BSL1/BSL2-demo fragments only. There is no design, optimization, recoding, synthesis, cloning, expression or culturing guidance. The app accepts FASTA, not prose instructions, and refuses dual-use requests. No clinical, diagnostic or regulatory opinion is offered, and no sequence is certified harmless.",
+    body: "The hosted dataset contains only BSL1/BSL2-demo fragments. It does not include full select-agent genomes, full holotoxins, BSL-3/4 organisms, or live high-risk data. Obex gives no design, optimization, recoding, synthesis, cloning, expression, or culturing instructions. It accepts FASTA input and refuses requests for dual-use guidance. It gives no clinical, diagnostic, or regulatory advice, and does not certify sequences as harmless.",
   },
   {
     title: "Limits",
-    body: "The model is small and the reference set is deliberately small. A genuinely novel protein with toxin-like function and no homolog can still pass. A significant homology hit below the 70% identity rule is visible to an analyst even when the baseline calls it clean. Live folding is deferred above 150 aa. Human review remains mandatory.",
+    body: "The model and reference set are small. A new protein with toxin-like function and no close match could still receive PASS. Analysts can see significant homology hits below the baseline's 70% identity threshold. Live folding is unavailable above 150 aa. Human review remains necessary.",
   },
   {
     title: "India alignment",
-    body: "BharatScreen is designed around the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and the role of the IBSC. It recommends, but does not replace, institutional adoption of a screening step for every synthetic DNA order placed by students or labs. Data and service are hosted in ap-south-1 (Mumbai) for latency and data residency appropriate to Indian campuses.",
+    body: "Obex follows the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and recognizes the role of the IBSC. It recommends that institutions screen synthetic DNA orders from students and labs. Each institution must decide how to adopt that step. The service runs in ap-south-1 (Mumbai).",
   },
   {
     title: "Privacy and retention",
-    body: "Inputs are stored under a random job id for 30 days and then deleted. Application logs contain job ids, stages, lengths and hashes, never sequence content. Reports are served through 15-minute presigned links. No accounts, cookies or analytics are used.",
+    body: "Obex stores inputs under a random job ID for 30 days, then deletes them. Logs contain job IDs, pipeline stages, sequence lengths, and hashes. They do not contain sequence content. Report links expire after 15 minutes. The site uses no accounts, cookies, or analytics.",
   },
   {
     title: "Contact and corrections",
-    body: "Report a safety concern through the repository's private security advisory flow; do not post sequence data in a public issue. If a hosted record is later judged hazardous, it is removed and the manifest hash is rotated. See SAFETY.md section 7 for the incident path.",
+    body: "Report safety concerns through the repository's private security advisory process. Do not include sequence data in a public issue. If a hosted record is found to pose a hazard, the maintainers remove it and update the manifest hash. See section 7 of SAFETY.md for incident steps.",
   },
 ];
 
@@ -42,13 +42,13 @@ export default function PolicyPage() {
         <div className="lg:col-span-8">
           <p className="text-[13px] font-medium text-base-c">Policy note, version 1.0</p>
           <h1 className="mt-2 text-[34px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[42px]">
-            Screening is advice. Sign-off is human.
+            Human review determines what happens next.
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-            BharatScreen is a defensive research prototype for Indian university labs. This note is
-            the short version of the operating policy; the repository&apos;s{" "}
+            Obex is a defensive research prototype for Indian university labs. This page
+            summarizes its operating policy. The repository&apos;s{" "}
             <a
-              href="https://github.com/monabji/bharatscreen/blob/main/SAFETY.md"
+              href="https://github.com/monabji/obex/blob/main/SAFETY.md"
               className="border-b border-ink font-medium text-ink"
             >
               SAFETY.md
@@ -85,10 +85,10 @@ export default function PolicyPage() {
               <dl className="space-y-3 px-4 py-4 text-[12px]">
                 {[
                   ["Scope", "Defensive screening only"],
-                  ["Data", "BSL1 / BSL2-demo public fragments"],
+                  ["Data", "Public BSL1 / BSL2-demo fragments"],
                   ["Verdict", "PASS, REVIEW or BLOCK"],
-                  ["Sign-off", "PI + IBSC for REVIEW/BLOCK"],
-                  ["Retention", "30 days, hashes in logs"],
+                  ["Sign-off", "PI and IBSC review REVIEW/BLOCK"],
+                  ["Retention", "30 days. Logs contain hashes"],
                   ["Region", "ap-south-1 (Mumbai)"],
                   ["LLM in scores", "None"],
                 ].map(([label, value]) => (
@@ -100,10 +100,10 @@ export default function PolicyPage() {
               </dl>
             </section>
             <section className="border-l-4 border-block bg-panel px-4 py-3 text-[11.5px] leading-relaxed text-ink-soft">
-              <p className="font-semibold text-ink">Do not use this as a clearance</p>
+              <p className="font-semibold text-ink">A PASS does not clear a sequence</p>
               <p className="mt-1">
-                A PASS means the small model and the reference set found no strong signal. It does
-                not mean the sequence is safe.
+                A PASS means the model and reference set found no strong signal. It does not prove
+                the sequence is safe.
               </p>
             </section>
             <div className="flex flex-wrap gap-3 text-[12px]">
