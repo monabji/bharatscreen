@@ -77,10 +77,12 @@ aws s3 rm "s3://bharatscreen-data-<account>-ap-south-1" --recursive
 aws cloudformation delete-stack --stack-name bharatscreen
 ```
 
-**Alternative: replace in place** with `STACK_NAME=bharatscreen ./deploy.sh`. The jobs table is
-recreated empty (jobs already have a 30-day TTL, so only demo rows are lost), and the old data
-bucket must be emptied first — CloudFormation cannot delete a non-empty bucket and the update will
-roll back. The HTTP API keeps its URL, so Amplify does not need re-pointing.
+**Alternative: replace in place** with `STACK_NAME=bharatscreen ./deploy.sh`. The stack keeps its old
+name, so every `--stack-name obex` command later in this runbook has to be run against
+`bharatscreen` instead. The jobs table is recreated empty (jobs already have a 30-day TTL, so only
+demo rows are lost), and the old data bucket must be emptied first — CloudFormation cannot delete a
+non-empty bucket and the update will roll back. The HTTP API keeps its URL, so Amplify does not need
+re-pointing.
 
 Either way, the budget and alarm names change, so confirm the $5/$10 guards exist on the new stack
 before closing the old one.
