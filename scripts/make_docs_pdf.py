@@ -53,7 +53,7 @@ class Doc(FPDF):
         self.cell(
             0,
             4,
-            plain(f"BharatScreen - {self.doc_title} - page {self.page_no()}/{{nb}}"),
+            plain(f"Obex - {self.doc_title} - page {self.page_no()}/{{nb}}"),
             align="C",
         )
 
@@ -66,7 +66,7 @@ def render(source: Path, target: Path, title: str) -> None:
     # Title block
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(43, 91, 215)
-    pdf.cell(0, 5, "BHARATSCREEN", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 5, "OBEX", new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 22, 15)
 
     in_code = False
@@ -133,7 +133,7 @@ def render(source: Path, target: Path, title: str) -> None:
             continue
         if line.startswith("# "):
             text = plain(line[2:])
-            if text.lower().startswith("bharatscreen"):
+            if text.lower().startswith("obex"):
                 pdf.ln(1)
             pdf.set_font("Helvetica", "B", 19)
             pdf.multi_cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")

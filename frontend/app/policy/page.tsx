@@ -3,11 +3,11 @@ import Link from "next/link";
 const clauses = [
   {
     title: "What this tool is",
-    body: "BharatScreen screens DNA submitted in FASTA format and returns an advisory PASS, REVIEW, or BLOCK report. It finds open reading frames, compares the sequence with public references, and scores predicted protein function. Fixed rules combine these signals. Scores and verdicts are deterministic. A language model does not write or change them.",
+    body: "Obex screens DNA submitted in FASTA format and returns an advisory PASS, REVIEW, or BLOCK report. It finds open reading frames, compares the sequence with public references, and scores predicted protein function. Fixed rules combine these signals. Scores and verdicts are deterministic. A language model does not write or change them.",
   },
   {
     title: "Advisory, not clearance",
-    body: "A PASS is not a safety certificate or permission to order, synthesize, or use a sequence. The Principal Investigator and Institutional Biosafety Committee must review every REVIEW or BLOCK before an order or experiment. BharatScreen supports that review but does not replace it.",
+    body: "A PASS is not a safety certificate or permission to order, synthesize, or use a sequence. The Principal Investigator and Institutional Biosafety Committee must review every REVIEW or BLOCK before an order or experiment. Obex supports that review but does not replace it.",
   },
   {
     title: "What is screened",
@@ -15,7 +15,7 @@ const clauses = [
   },
   {
     title: "What is not screened",
-    body: "The hosted dataset contains only BSL1/BSL2-demo fragments. It does not include full select-agent genomes, full holotoxins, BSL-3/4 organisms, or live high-risk data. BharatScreen gives no design, optimization, recoding, synthesis, cloning, expression, or culturing instructions. It accepts FASTA input and refuses requests for dual-use guidance. It gives no clinical, diagnostic, or regulatory advice, and does not certify sequences as harmless.",
+    body: "The hosted dataset contains only BSL1/BSL2-demo fragments. It does not include full select-agent genomes, full holotoxins, BSL-3/4 organisms, or live high-risk data. Obex gives no design, optimization, recoding, synthesis, cloning, expression, or culturing instructions. It accepts FASTA input and refuses requests for dual-use guidance. It gives no clinical, diagnostic, or regulatory advice, and does not certify sequences as harmless.",
   },
   {
     title: "Limits",
@@ -23,11 +23,11 @@ const clauses = [
   },
   {
     title: "India alignment",
-    body: "BharatScreen follows the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and recognizes the role of the IBSC. It recommends that institutions screen synthetic DNA orders from students and labs. Each institution must decide how to adopt that step. The service runs in ap-south-1 (Mumbai).",
+    body: "Obex follows the DBT Regulations and Guidelines for Recombinant DNA Research, 2017, and recognizes the role of the IBSC. It recommends that institutions screen synthetic DNA orders from students and labs. Each institution must decide how to adopt that step. The service runs in ap-south-1 (Mumbai).",
   },
   {
     title: "Privacy and retention",
-    body: "BharatScreen stores inputs under a random job ID for 30 days, then deletes them. Logs contain job IDs, pipeline stages, sequence lengths, and hashes. They do not contain sequence content. Report links expire after 15 minutes. The site uses no accounts, cookies, or analytics.",
+    body: "Obex stores inputs under a random job ID for 30 days, then deletes them. Logs contain job IDs, pipeline stages, sequence lengths, and hashes. They do not contain sequence content. Report links expire after 15 minutes. The site uses no accounts, cookies, or analytics.",
   },
   {
     title: "Contact and corrections",
@@ -45,10 +45,10 @@ export default function PolicyPage() {
             Human review determines what happens next.
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-            BharatScreen is a defensive research prototype for Indian university labs. This page
+            Obex is a defensive research prototype for Indian university labs. This page
             summarizes its operating policy. The repository&apos;s{" "}
             <a
-              href="https://github.com/monabji/bharatscreen/blob/main/SAFETY.md"
+              href="https://github.com/monabji/obex/blob/main/SAFETY.md"
               className="border-b border-ink font-medium text-ink"
             >
               SAFETY.md

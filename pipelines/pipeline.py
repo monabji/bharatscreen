@@ -32,7 +32,7 @@ from pipelines.store import get_store
 from pipelines.toxin_go.aggregate import aggregate
 from pipelines.toxin_go.runtime import FunctionScorer
 
-log = logging.getLogger("bharatscreen.pipeline")
+log = logging.getLogger("obex.pipeline")
 log.setLevel(logging.INFO)
 if not log.handlers:
     handler = logging.StreamHandler()

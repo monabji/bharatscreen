@@ -10,7 +10,7 @@ const recodedMissed = benchmark.metrics.cohorts.baseline_recoded.missed;
 const recodedTotal = benchmark.metrics.cohorts.baseline_recoded.n;
 const oursMissed = benchmark.metrics.cohorts.recoded.missed;
 const baselineFnr = benchmark.metrics.homology_baseline.fnr;
-const oursFnr = benchmark.metrics.bharatscreen.fnr;
+const oursFnr = benchmark.metrics.obex.fnr;
 
 const steps = [
   {
@@ -61,7 +61,7 @@ const users = [
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "Why BharatScreen scores protein function instead of only DNA identity, how a screen runs, and what the benchmark does and does not show.",
+    "Why Obex scores protein function instead of only DNA identity, how a screen runs, and what the benchmark does and does not show.",
 };
 
 export default function AboutPage() {
@@ -117,7 +117,7 @@ export default function AboutPage() {
             <div className="border border-line bg-panel">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">
-                  Recoded toxin detection: a 70% DNA-identity rule compared with BharatScreen
+                  Recoded toxin detection: a 70% DNA-identity rule compared with Obex
                 </caption>
                 <thead>
                   <tr className="border-b border-line text-[11px] text-muted">
@@ -128,7 +128,7 @@ export default function AboutPage() {
                       70% DNA rule
                     </th>
                     <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                      BharatScreen
+                      Obex
                     </th>
                   </tr>
                 </thead>
@@ -165,7 +165,7 @@ export default function AboutPage() {
               </table>
             </div>
             <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-              Public, non-hazardous fragments only. In exchange, BharatScreen sends many harmless
+              Public, non-hazardous fragments only. In exchange, Obex sends many harmless
               sequences to REVIEW rather than risk a false PASS. REVIEW is a request for triage, not
               a hazard call.
             </p>
@@ -227,7 +227,7 @@ export default function AboutPage() {
               ))}
             </ul>
             <p className="mt-5 text-[12.5px] leading-relaxed text-muted">
-              BharatScreen is a screening aid. It does not certify a sequence as safe or provide
+              Obex is a screening aid. It does not certify a sequence as safe or provide
               instructions to design, modify or synthesize a biological agent. A PI and the
               Institutional Biosafety Committee must review every REVIEW or BLOCK.
             </p>

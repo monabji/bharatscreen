@@ -4,7 +4,7 @@ PY := .venv/bin/python
 PIP := uv pip install --python $(PY)
 
 help:
-	@echo "BharatScreen targets"
+	@echo "Obex targets"
 	@echo "  make setup        create .venv, install Python + frontend deps, fetch MMseqs2"
 	@echo "  make test         run pytest"
 	@echo "  make lint         ruff + eslint"

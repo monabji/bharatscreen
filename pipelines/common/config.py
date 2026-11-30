@@ -97,7 +97,7 @@ REPORT_BUDGET_SECONDS = 30
 # ---------------------------------------------------------------------------
 # Models
 # ---------------------------------------------------------------------------
-ESM_MODEL = os.environ.get("BHARATSCREEN_ESM_MODEL", "facebook/esm2_t12_35M_UR50D")
+ESM_MODEL = os.environ.get("OBEX_ESM_MODEL", "facebook/esm2_t12_35M_UR50D")
 ESM_MAX_RESIDUES = 1024
 GO_K = 10
 GO_TOP_N = 5
@@ -117,9 +117,9 @@ MMSEQS_BIN = os.environ.get("MMSEQS_BIN", str(ROOT / "tools" / "mmseqs" / "bin" 
 # ---------------------------------------------------------------------------
 # Runtime paths / env (ARCHITECTURE §12.2)
 # ---------------------------------------------------------------------------
-DATASET_DIR = Path(os.environ.get("BHARATSCREEN_DATASET_DIR", ROOT / "datasets" / "v1"))
-MODEL_DIR = Path(os.environ.get("BHARATSCREEN_MODEL_DIR", ROOT / "models" / MODEL_VERSION))
-VAR_DIR = Path(os.environ.get("BHARATSCREEN_VAR_DIR", ROOT / "var"))
+DATASET_DIR = Path(os.environ.get("OBEX_DATASET_DIR", ROOT / "datasets" / "v1"))
+MODEL_DIR = Path(os.environ.get("OBEX_MODEL_DIR", ROOT / "models" / MODEL_VERSION))
+VAR_DIR = Path(os.environ.get("OBEX_VAR_DIR", ROOT / "var"))
 
 JOBS_TABLE = os.environ.get("JOBS_TABLE", "")
 DATA_BUCKET = os.environ.get("DATA_BUCKET", "")

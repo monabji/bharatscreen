@@ -89,7 +89,7 @@ def _run(args: list[str], *, timeout: float) -> None:
 
 def search_mmseqs(dna: str, *, timeout: float = 50.0) -> list[Hit]:
     labels = load_labels()
-    work = Path(tempfile.mkdtemp(prefix="bharat-mm-", dir="/tmp"))
+    work = Path(tempfile.mkdtemp(prefix="obex-mm-", dir="/tmp"))
     try:
         query = work / "query.fasta"
         query.write_text(f">query\n{dna}\n", encoding="utf-8")

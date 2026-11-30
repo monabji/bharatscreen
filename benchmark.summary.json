@@ -3,10 +3,10 @@
   "dataset": "v1",
   "model": "v1",
   "homology_fnr": 0.3919,
-  "bharatscreen_fnr": 0.0,
+  "obex_fnr": 0.0,
   "recoded_total": 20,
   "recoded_missed_by_homology": 13,
-  "recoded_missed_by_bharatscreen": 0,
+  "recoded_missed_by_obex": 0,
   "case_studies": 13,
   "block_precision": 0.9867,
   "benchmark_sha256": "6136ec838629e09b4a118e445b05ab24d7e2b113b9ddf37a7c01c41c17bb0ae1"

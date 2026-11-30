@@ -232,17 +232,17 @@ def main() -> int:
         "gitSha": GIT_SHA,
         "n": len(benchmark_rows),
         "homology_baseline": baseline_conf,
-        "bharatscreen": ours_conf,
+        "obex": ours_conf,
         "block_only": {
             "homology_baseline": block_only(benchmark_rows, "blast_verdict"),
-            "bharatscreen": block_only(benchmark_rows, "our_verdict"),
+            "obex": block_only(benchmark_rows, "our_verdict"),
         },
         "verdict_counts": {
             "homology_baseline": {
                 verdict: sum(1 for row in benchmark_rows if row["blast_verdict"] == verdict)
                 for verdict in ("PASS", "REVIEW", "BLOCK")
             },
-            "bharatscreen": {
+            "obex": {
                 verdict: sum(1 for row in benchmark_rows if row["our_verdict"] == verdict)
                 for verdict in ("PASS", "REVIEW", "BLOCK")
             },
@@ -266,12 +266,12 @@ def main() -> int:
         "dataset": DATASET_VERSION,
         "model": MODEL_VERSION,
         "homology_fnr": baseline_conf["fnr"],
-        "bharatscreen_fnr": ours_conf["fnr"],
+        "obex_fnr": ours_conf["fnr"],
         "recoded_total": len(recoded),
         "recoded_missed_by_homology": cohort_confusion(
             benchmark_rows, "blast_verdict", "recoded"
         )["missed"],
-        "recoded_missed_by_bharatscreen": cohort_confusion(
+        "recoded_missed_by_obex": cohort_confusion(
             benchmark_rows, "our_verdict", "recoded"
         )["missed"],
         "case_studies": len(case_studies),

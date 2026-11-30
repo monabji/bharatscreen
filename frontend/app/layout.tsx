@@ -20,14 +20,14 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BharatScreen | Check what a DNA order builds",
-    template: "%s | BharatScreen",
+    default: "Obex | Check what a DNA order builds",
+    template: "%s | Obex",
   },
   description:
     "Paste a DNA sequence and get a one-page PASS, REVIEW or BLOCK report for your PI or campus biosafety committee. Built for Indian university labs. Advisory only.",
-  metadataBase: new URL("https://bharatscreen.example"),
+  metadataBase: new URL("https://obex.example"),
   openGraph: {
-    title: "BharatScreen | Check what a DNA order builds",
+    title: "Obex | Check what a DNA order builds",
     description:
       "Translates a DNA sequence into the protein it encodes, then checks whether that protein behaves like a known toxin.",
     type: "website",
@@ -47,14 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SafetyBanner />
         <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <Link href="/" className="group flex items-center gap-2.5" aria-label="BharatScreen home">
+            <Link href="/" className="group flex items-center gap-2.5" aria-label="Obex home">
               <span aria-hidden="true" className="grid grid-cols-2 gap-[3px]">
                 <span className="h-2 w-2 bg-base-a" />
                 <span className="h-2 w-2 bg-base-c" />
                 <span className="h-2 w-2 bg-base-g" />
                 <span className="h-2 w-2 bg-base-t" />
               </span>
-              <span className="hidden text-[17px] font-semibold tracking-tight min-[420px]:inline">BharatScreen</span>
+              <span className="hidden text-[17px] font-semibold tracking-tight min-[420px]:inline">Obex</span>
             </Link>
             <SiteNav />
           </div>
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-24 border-t border-line bg-panel">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-[13px] leading-relaxed text-muted sm:grid-cols-3 sm:px-6">
             <div>
-              <p className="font-medium text-ink">BharatScreen</p>
+              <p className="font-medium text-ink">Obex</p>
               <p className="mt-2 max-w-xs">
                 A first-pass safety check for DNA orders at Indian university labs. Built around
                 DBT 2017 guidance and the campus biosafety committee review path.

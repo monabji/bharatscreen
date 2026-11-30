@@ -46,7 +46,7 @@ export default function HomePage() {
             Screen a DNA order.
           </h1>
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
-            Paste a FASTA sequence. BharatScreen translates it, scores the proteins it could build,
+            Paste a FASTA sequence. Obex translates it, scores the proteins it could build,
             and returns an advisory PASS, REVIEW or BLOCK report with the evidence behind it.
           </p>
         </div>

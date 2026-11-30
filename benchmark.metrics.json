@@ -16,7 +16,7 @@
     "fpr": 0.0189,
     "n": 286
   },
-  "bharatscreen": {
+  "obex": {
     "tp": 74,
     "fp": 114,
     "tn": 98,
@@ -37,7 +37,7 @@
       "recall": 0.0811,
       "fnr": 0.9189
     },
-    "bharatscreen": {
+    "obex": {
       "tp": 74,
       "fp": 1,
       "fn": 0,
@@ -52,7 +52,7 @@
       "REVIEW": 43,
       "BLOCK": 6
     },
-    "bharatscreen": {
+    "obex": {
       "PASS": 98,
       "REVIEW": 113,
       "BLOCK": 75

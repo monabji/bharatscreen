@@ -9,11 +9,11 @@ const data = benchmarkJson as unknown as BenchmarkData;
 const m = data.metrics;
 
 const baselineFnr = m.homology_baseline.fnr;
-const oursFnr = m.bharatscreen.fnr;
+const oursFnr = m.obex.fnr;
 const recoded = m.cohorts.baseline_recoded;
 const oursRecoded = m.cohorts.recoded;
-const blockPrecision = m.block_only.bharatscreen.precision;
-const blockRecall = m.block_only.bharatscreen.recall;
+const blockPrecision = m.block_only.obex.precision;
+const blockRecall = m.block_only.obex.recall;
 
 function ConfusionMatrix({
   title,
@@ -66,7 +66,7 @@ export default function BenchmarkPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <p className="text-[13px] font-medium text-base-c">Benchmark of {m.n} public sequences</p>
       <h1 className="mt-2 max-w-3xl text-[34px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[44px]">
-        A 70% DNA rule missed {recoded.missed} of {recoded.n} recoded toxins. BharatScreen missed{" "}
+        A 70% DNA rule missed {recoded.missed} of {recoded.n} recoded toxins. Obex missed{" "}
         {oursRecoded.missed === 0 ? "none" : oursRecoded.missed}.
       </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
@@ -84,7 +84,7 @@ export default function BenchmarkPage() {
           },
           {
             value: `${(oursFnr * 100).toFixed(1)}%`,
-            label: "of toxin records missed by BharatScreen",
+            label: "of toxin records missed by Obex",
             tone: "text-pass",
           },
           {
@@ -127,7 +127,7 @@ export default function BenchmarkPage() {
           </h2>
           <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
             Each recoded sequence encodes the same protein as its reference, but has 62–66% DNA
-            identity to it. The 70% rule passes 13 of these 20 sequences. BharatScreen also scores
+            identity to it. The 70% rule passes 13 of these 20 sequences. Obex also scores
             predicted protein function.
           </p>
           <div className="mt-5">
@@ -147,9 +147,9 @@ export default function BenchmarkPage() {
             confusion={m.homology_baseline}
           />
           <ConfusionMatrix
-            title="BharatScreen"
+            title="Obex"
             note="Combines function, GO, and homology scores. An unscored ORF raises the result to REVIEW."
-            confusion={m.bharatscreen}
+            confusion={m.obex}
           />
         </section>
       </div>
@@ -187,7 +187,7 @@ export default function BenchmarkPage() {
                   </div>
                 </dl>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                  Homology result: {row.blast_verdict}. BharatScreen result:{" "}
+                  Homology result: {row.blast_verdict}. Obex result:{" "}
                   <strong className="text-ink">{row.our_verdict}</strong>.
                 </p>
               </div>

@@ -8,7 +8,7 @@ export function SafetyBanner() {
         <p>
           <span className="font-medium text-ink">Advisory only.</span> A REVIEW or BLOCK needs your PI
           and campus biosafety committee to sign off.{" "}
-          <span className="text-muted">BharatScreen does not design, modify or synthesize DNA.</span>{" "}
+          <span className="text-muted">Obex does not design, modify or synthesize DNA.</span>{" "}
           <Link
             href="/policy"
             className="whitespace-nowrap underline decoration-line-strong underline-offset-2 hover:text-accent"

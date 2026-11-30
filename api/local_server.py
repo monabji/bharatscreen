@@ -15,7 +15,7 @@ from pipelines.pipeline import run_job
 from pipelines.store import LocalStore, get_store
 
 app = FastAPI(
-    title="BharatScreen API",
+    title="Obex API",
     version=service.versions()["pipeline"],
     description="Function-level biosecurity screening. Advisory only.",
 )
@@ -99,7 +99,7 @@ def download_report(job_id: str) -> Response:
     return FileResponse(
         path,
         media_type="application/pdf",
-        filename=f"bharatscreen-{job_id[:8]}.pdf",
+        filename=f"obex-{job_id[:8]}.pdf",
         headers={"cache-control": "no-store"},
     )
 
@@ -107,7 +107,7 @@ def download_report(job_id: str) -> Response:
 @app.get("/")
 def root() -> dict:
     return {
-        "service": "bharatscreen",
+        "service": "obex",
         "status": "ok",
         "docs": "/docs",
         "safety": "Advisory only. REVIEW/BLOCK require PI and IBSC sign-off.",

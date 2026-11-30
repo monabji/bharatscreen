@@ -157,7 +157,7 @@ export interface BenchmarkData {
   metrics: {
     n: number;
     homology_baseline: Confusion;
-    bharatscreen: Confusion;
+    obex: Confusion;
     block_only: {
       homology_baseline: {
         tp: number;
@@ -167,7 +167,7 @@ export interface BenchmarkData {
         recall: number;
         fnr: number;
       };
-      bharatscreen: {
+      obex: {
         tp: number;
         fp: number;
         fn: number;
