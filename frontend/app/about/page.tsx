@@ -11,6 +11,7 @@ import { RecodingPair } from "@/components/figures/RecodingPair";
 import { SixFrames } from "@/components/figures/SixFrames";
 import { Scatter } from "@/components/figures/Scatter";
 import { FailClosed } from "@/components/figures/FailClosed";
+import { SamplePair } from "@/components/figures/SamplePair";
 
 const benchmark = benchmarkJson as unknown as BenchmarkData;
 const recoding = recodingJson;
@@ -140,7 +141,7 @@ export default function AboutPage() {
 
       <Figure
         number={3}
-        className="wide"
+        className="fit"
         frame="rule"
         caption="The standard genetic code, grouped by the chemical class of each amino acid. Redundancy is not a corner case: it is the normal condition of the table. Any amino acid with more than one codon can be re-spelled without changing the protein."
       >
@@ -181,6 +182,22 @@ export default function AboutPage() {
         missed none.
       </p>
 
+      <Figure
+        number={5}
+        className="wide"
+        frame="rule"
+        caption={
+          <>
+            Two real runs, side by side, same code and same thresholds. The colour strip under each
+            name is the first stretch of actual sequence. The recoded phospholipase passes a 70% DNA
+            rule at <b>63.3% identity</b> and blocks at <b>0.99</b> function; the fluorescent protein
+            is unremarkable on both axes and passes.
+          </>
+        }
+      >
+        <SamplePair />
+      </Figure>
+
       <h2>What the screen computes instead</h2>
 
       <p>
@@ -199,7 +216,7 @@ export default function AboutPage() {
       </p>
 
       <Figure
-        number={5}
+        number={6}
         className="fit"
         frame="rule"
         caption="The decision step. Note the asymmetry: evidence can push a result towards caution, but a gap in coverage can never pull it towards PASS. That is the difference between a screening aid and a rubber stamp."
@@ -215,7 +232,7 @@ export default function AboutPage() {
       </p>
 
       <Figure
-        number={6}
+        number={7}
         className="wide"
         frame="rule"
         caption={
@@ -235,7 +252,7 @@ export default function AboutPage() {
       </p>
 
       <Figure
-        number={7}
+        number={8}
         className="wide"
         frame="rule"
         caption="Harmless records split by whether the pipeline could score them at all. Records it could read end to end have a 3.9% false-positive rate. The rest are not model errors; they are fragments too short or too truncated to analyse, which the rules refuse to pass."
